@@ -48,10 +48,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font:500 15px "Pixelify Sans"
 #info{font:500 16px "Pixelify Sans",sans-serif;color:var(--mute);min-height:1.4em;margin-top:8px}#info b{color:var(--gold);font-weight:600}
 .board{padding:18px max(2vw,10px) 8px}
 .rows{display:flex;flex-direction:column;gap:12px}
-.rowp{background:#1e2b38e8;border:3px solid var(--edge);border-radius:14px;box-shadow:0 5px 0 #0b1118;padding:10px 12px 14px}
+.rowp{background:#1e2b38e8;border:3px solid var(--edge);border-radius:14px;box-shadow:0 5px 0 #0b1118;padding:14px 12px 10px;display:flex;flex-direction:column;gap:4px}
 .rowp.ed-start{margin-top:10px}
-.rh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font:600 16px "Pixelify Sans",sans-serif}
-.rh .r{color:var(--gold)}.rh .s{color:var(--mute);font-size:14px;font-weight:500}
 .sc{overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
 .row{display:flex;gap:var(--gap);min-height:calc(var(--cw)*1.4)}
 .c{position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:7px;background:var(--card);color:#2c3440;border:0;padding:0;min-height:0;box-shadow:0 3px 0 #0009,inset 0 0 0 2px #fff8;cursor:grab;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Pixelify Sans",sans-serif;transition:transform .08s}
@@ -142,7 +140,7 @@ const EDC=['','ed-foil','ed-holo','ed-poly'];
 const ENH=[['none','No enhancement',0,'—'],['bonus','Bonus',107,'Bon'],['mult','Mult',108,'Mul'],['wild','Wild',109,'Wld'],['glass','Glass',113,'Gla'],['steel','Steel',112,'Stl'],['gold','Gold',110,'Gld'],['lucky','Lucky',111,'Lck'],['stone','Stone',106,'Stn']];
 const SEAL=[['none','No seal',0],['Gold','Gold seal',122],['Blue','Blue seal',131],['Purple','Purple seal',140],['Red','Red seal',149]];
 const UC=['#f6c453','#7fd3ff','#ff9fcf','#b6ef7c','#ffb070','#c8a8ff','#7fefcc','#ff8a80'];
-const CAP=[24,21,24,21,24,21,24,21],EDROW=['Polychrome','Polychrome','Holographic','Holographic','Foil','Foil','No edition','No edition'];
+const CAP=[24,21,24,21,24,21,24,21];
 const $=id=>document.getElementById(id);
 const parts=id=>[Math.floor(id/45),Math.floor(id/5)%9,id%5];
 const inner=id=>{const[,e,s]=parts(id);return ENH[e][2]+SEAL[s][2]};
@@ -168,9 +166,10 @@ function renderRows(){
  let seq=S.order.map((id,k)=>({id,k}));
  if(drag){seq=seq.filter(x=>x.id!==drag.id).map((x,k)=>({id:x.id,k}));seq.splice(drag.to,0,{ph:1})}
  const keep=[...document.querySelectorAll('.sc')].map(x=>x.scrollLeft);
- let at=0,html='';
- CAP.forEach((n,r)=>{const cells=seq.slice(at,at+n),from=at+1;at+=n;
-  html+=`<div class="rowp${r%2===0&&r?' ed-start':''}"><div class="rh"><span class="r">#${from}–${at}</span><span class="s">${r%2===0?EDROW[r]:''}</span></div><div class="sc"><div class="row" data-r="${r}">${cells.map(c=>c.ph?'<span class="ph" aria-hidden="true"></span>':card(c.id,c.k)).join('')}</div></div></div>`});
+ let at=0,html='<div class="rowp">';
+ CAP.forEach((n,r)=>{const cells=seq.slice(at,at+n);at+=n;
+  html+=`<div class="sc"><div class="row" data-r="${r}">${cells.map(c=>c.ph?'<span class="ph" aria-hidden="true"></span>':card(c.id,c.k)).join('')}</div></div>`});
+ html+='</div>';
  $('rows').innerHTML=html;
  document.querySelectorAll('.sc').forEach((x,i)=>x.scrollLeft=keep[i]||0);
 }
@@ -207,7 +206,7 @@ function target(x,y){
  const el=document.elementFromPoint(x,y);if(!el||el.closest('.ph'))return;
  const t=el.closest('.c');
  if(t&&rows.contains(t)){const r=t.getBoundingClientRect(),k=+t.dataset.k;return x>r.left+r.width/2?k+1:k}
- const p=el.closest('.rowp');if(!p)return;
+ const p=el.closest('.sc');if(!p)return;
  const cs=p.querySelectorAll('.c');if(!cs.length)return;
  const last=cs[cs.length-1],f=cs[0];
  if(x>last.getBoundingClientRect().right)return +last.dataset.k+1;
