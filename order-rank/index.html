@@ -149,9 +149,9 @@ const sealRank=(e,s)=>s===4?4:s===2?1:s===0?0:(s===3)===(e===4)?3:2;
 const inner=id=>{const[,e,s]=parts(id);return (e&&s?2000:s?1000:e?500:0)+sealRank(e,s)*100+ENH[e][2]};
 const label=id=>{const[d,e,s]=parts(id);return [d?ED[d][1]:'',e?ENH[e][1]:'',s?SEAL[s][1]:''].filter(Boolean).join(' · ')||'Plain card'};
 // start: editions in order Polychrome, Holo, Foil, none; within each, today's numbers
-// then pulled to the front: Poly+Red+Glass, Poly+Red, Poly+Glass, Red+Glass, Red+Steel, other Red seals, other Polychrome, other Glass (each keeps the order above);
+// then pulled to the front: Poly+Red+Glass, Poly+Red, Poly+Glass, Red+Glass, other Red seals, other Polychrome, other Glass (each keeps the order above);
 // finally each no-enhancement card moves to just after its Stone twin
-const tier=id=>{const[d,e,s]=parts(id),p=d===3,r=s===4,g=e===4,st=e===5;return p&&r&&g?0:p&&r?1:p&&g?2:r&&g?3:r&&st?3.5:r?4:p?5:g?6:7};
+const tier=id=>{const[d,e,s]=parts(id),p=d===3,r=s===4,g=e===4;return p&&r&&g?0:p&&r?1:p&&g?2:r&&g?3:r?4:p?5:g?6:7};
 const start=()=>{const o=[3,2,1,0].flatMap(d=>[...Array(45).keys()].map(i=>d*45+i).sort((a,b)=>inner(b)-inner(a)));const t=o.map((id,i)=>[tier(id),i,id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
  // no-enhancement cards rank the same as their Stone twin (same edition and seal), so each sits right after it
  return t.filter(id=>parts(id)[1]!==0).flatMap(id=>parts(id)[1]===8?[id,id-40]:[id])};
