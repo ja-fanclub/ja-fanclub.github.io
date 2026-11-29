@@ -159,6 +159,8 @@ const gName=i=>i<26?String.fromCharCode(65+i):'G'+(i+1);
 let S={name:'',order:start(),groups:[],moves:0,hidden:[]},H=[],sel=new Set(),anchor=null,drag=null;
 const validOrder=o=>Array.isArray(o)&&o.length===180&&new Set(o).size===180&&o.every(x=>Number.isInteger(x)&&x>=0&&x<180);
 try{const s=JSON.parse(localStorage.getItem('orderRankV3'));if(s&&validOrder(s.order)&&Array.isArray(s.groups))S=s}catch(e){}
+// an untouched board follows the newest default; one with your own moves stays as you left it
+const DEF=start().join(',');if(!S.moves&&!S.custom&&S.def!==DEF)S.order=start();S.def=DEF;
 if(!Array.isArray(S.hidden))S.hidden=[];S.hidden=S.hidden.filter(x=>Number.isInteger(x)&&x>=0&&x<180);
 const persist=()=>{try{localStorage.setItem('orderRankV3',JSON.stringify(S))}catch(e){}};
 const push=()=>{H.push(JSON.stringify({order:S.order,groups:S.groups,moves:S.moves}));if(H.length>100)H.shift()};
@@ -174,9 +176,9 @@ function sizeCards(){ // biggest card that lets every showing card fit the scree
  let opts=[];
  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),cw=Math.min(MAX,(W-(c-1)*g)/c,(H-(r-1)*g)/r/1.4);opts.push({c,cw,even:n%c===0})}
  let best=opts.reduce((a,b)=>b.cw>a.cw?b:a);
- const ev=opts.filter(o=>o.even&&o.cw>=best.cw*.9).sort((a,b)=>b.cw-a.cw)[0];if(ev)best=ev; // prefer rows that come out even
+ const ev=opts.filter(o=>o.even&&o.cw>=best.cw*.75).sort((a,b)=>b.cw-a.cw)[0];if(ev)best=ev; // prefer rows that come out even
  let c=best.c,cw=best.cw;
- if(cw<MIN){c=Math.max(1,Math.floor((W+g)/(MIN+g)));for(let k=c;k>=Math.max(1,c-2);k--)if(n%k===0){c=k;break}cw=Math.min(MAX,(W-(c-1)*g)/c)} // too many for one screen: scroll down instead
+ if(cw<MIN){c=Math.max(1,Math.floor((W+g)/(MIN+g)));for(let k=c;k>=Math.max(1,Math.ceil(c*.7));k--)if(n%k===0){c=k;break}cw=Math.min(MAX,(W-(c-1)*g)/c)} // too many for one screen: scroll down instead
  cols=Math.min(c,n);
  document.documentElement.style.setProperty('--cw',Math.floor(cw)+'px');
  document.documentElement.style.setProperty('--cols',cols);
@@ -300,7 +302,7 @@ $('groups').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');i
 $('undo').onclick=()=>{const s=H.pop();if(!s)return;Object.assign(S,JSON.parse(s));sel.clear();persist();render()};
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},3000);return}
- armed=false;$('reset').textContent='Start over';push();S.order=start();S.groups=[];S.moves=0;sel.clear();flip(()=>{S.hidden=[];persist()})};
+ armed=false;$('reset').textContent='Start over';push();S.order=start();S.groups=[];S.moves=0;S.custom=false;sel.clear();flip(()=>{S.hidden=[];persist()})};
 $('name').value=S.name||'';$('name').addEventListener('input',()=>{S.name=$('name').value.slice(0,40);persist();$('out').value=result()});
 
 /* ---- result ---- */
@@ -318,7 +320,7 @@ function decode(txt){
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result());$('cMsg').textContent='Copied.'}catch(e){$('out').focus();$('out').select();$('cMsg').textContent='Copy blocked, text is selected.'}};
 $('load').onclick=()=>{const r=decode($('inp').value);if(!r){$('lMsg').textContent='That code doesn\'t look right.';return}
- push();S={name:r.name==='Anonymous'?'':r.name,order:r.order,groups:r.groups,moves:0,hidden:[]};$('name').value=S.name;sizeCards();$('name').value=S.name;sel.clear();persist();render();$('lMsg').textContent='Loaded.'};
+ push();S={name:r.name==='Anonymous'?'':r.name,order:r.order,groups:r.groups,moves:0,hidden:[],custom:true,def:DEF};$('name').value=S.name;sizeCards();$('name').value=S.name;sel.clear();persist();render();$('lMsg').textContent='Loaded.'};
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('rows').clientWidth;if(w!==lastW){lastW=w;sizeCards()}});ro.observe($('rows'));
 addEventListener('resize',()=>sizeCards());
 sizeCards();render();
