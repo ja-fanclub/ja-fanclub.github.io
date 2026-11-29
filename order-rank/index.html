@@ -44,6 +44,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font:500 15px "Pixelify Sans"
 .legend .lc{display:flex;align-items:center;gap:10px}
 .tools{position:sticky;top:0;z-index:5;padding:10px max(3vw,12px);background:#1a2531f0;border-bottom:3px solid var(--edge);box-shadow:0 4px 0 #0b111888}
 .tools .btns{margin:0}
+.newdef{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding:8px 12px;background:#2f4a3e;border:3px solid var(--edge);border-radius:10px;font:500 15px "Pixelify Sans",sans-serif}.newdef[hidden]{display:none}.newdef .b{min-height:38px;font-size:15px;padding:0 12px}
 #stat{font:500 15px "Pixelify Sans",sans-serif;color:var(--mute)}
 #info{font:500 16px "Pixelify Sans",sans-serif;color:var(--mute);min-height:1.4em;margin-top:8px}#info b{color:var(--gold);font-weight:600}
 .board{padding:18px max(2vw,10px) 8px}
@@ -110,6 +111,7 @@ summary{cursor:pointer;font:600 17px "Pixelify Sans",sans-serif;min-height:28px}
   <button class="b red" id="reset">Start over</button>
   <span id="stat"></span>
  </div>
+ <div id="newdef" class="newdef" hidden><span>The default order has been updated since you started. Your board still shows your own order.</span><button class="b mint" id="useNew">Use the new default</button><button class="b grey" id="keepMine">Keep mine</button></div>
  <div id="info" aria-live="polite">Hover or tap a card.</div>
 </div>
 
@@ -160,7 +162,7 @@ let S={name:'',order:start(),groups:[],moves:0,hidden:[]},H=[],sel=new Set(),anc
 const validOrder=o=>Array.isArray(o)&&o.length===180&&new Set(o).size===180&&o.every(x=>Number.isInteger(x)&&x>=0&&x<180);
 try{const s=JSON.parse(localStorage.getItem('orderRankV3'));if(s&&validOrder(s.order)&&Array.isArray(s.groups))S=s}catch(e){}
 // an untouched board follows the newest default; one with your own moves stays as you left it
-const DEF=start().join(',');if(!S.moves&&!S.custom&&S.def!==DEF)S.order=start();S.def=DEF;
+const DEF=start().join(',');if(S.def!==DEF&&!S.moves&&!S.custom){S.order=start();S.def=DEF}
 if(!Array.isArray(S.hidden))S.hidden=[];S.hidden=S.hidden.filter(x=>Number.isInteger(x)&&x>=0&&x<180);
 const persist=()=>{try{localStorage.setItem('orderRankV3',JSON.stringify(S))}catch(e){}};
 const push=()=>{H.push(JSON.stringify({order:S.order,groups:S.groups,moves:S.moves}));if(H.length>100)H.shift()};
@@ -208,6 +210,7 @@ function flip(change){
   el.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sc})`},{transformOrigin:'0 0',transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})});
 }
 function renderRest(){
+ $('newdef').hidden=S.def===DEF;
  $('stat').textContent=`${sel.size} selected · ${S.hidden.length?S.hidden.length+' hidden · ':''}${S.moves} move${S.moves===1?'':'s'} · ${S.groups.length} unsure`;
  $('unsure').disabled=sel.size<2;$('desel').disabled=!sel.size;$('hide').disabled=!sel.size||busy;
  $('showAll').disabled=!S.hidden.length||busy;$('showAll').textContent=S.hidden.length?`Show all (${S.hidden.length} hidden)`:'Show all';
@@ -291,6 +294,8 @@ rows.addEventListener('keydown',e=>{ // Alt + arrows moves the focused card
 $('unsure').onclick=()=>{if(sel.size<2)return;push();S.groups.push([...sel].sort((a,b)=>S.order.indexOf(a)-S.order.indexOf(b)));sel.clear();persist();render()};
 $('clearU').onclick=()=>{push();S.groups=S.groups.map(g=>g.filter(id=>!sel.has(id))).filter(g=>g.length>1);sel.clear();persist();render()};
 $('desel').onclick=()=>{sel.clear();render()};
+$('useNew').onclick=()=>{push();S.def=DEF;S.custom=false;sel.clear();flip(()=>{S.order=start();S.groups=[];S.moves=0;S.hidden=[];persist()})};
+$('keepMine').onclick=()=>{S.def=DEF;persist();renderRest()};
 $('hide').onclick=async()=>{
  if(!sel.size||busy)return;busy=true;renderRest();
  const out=[...sel].map(id=>rows.querySelector(`[data-id="${id}"]`)).filter(Boolean);
@@ -302,7 +307,7 @@ $('groups').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');i
 $('undo').onclick=()=>{const s=H.pop();if(!s)return;Object.assign(S,JSON.parse(s));sel.clear();persist();render()};
 let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},3000);return}
- armed=false;$('reset').textContent='Start over';push();S.order=start();S.groups=[];S.moves=0;S.custom=false;sel.clear();flip(()=>{S.hidden=[];persist()})};
+ armed=false;$('reset').textContent='Start over';push();S.order=start();S.groups=[];S.moves=0;S.custom=false;S.def=DEF;sel.clear();flip(()=>{S.hidden=[];persist()})};
 $('name').value=S.name||'';$('name').addEventListener('input',()=>{S.name=$('name').value.slice(0,40);persist();$('out').value=result()});
 
 /* ---- result ---- */
