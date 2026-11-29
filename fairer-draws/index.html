@@ -76,7 +76,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 <div class="rules">
  <div><b>1 · Plain cards</b>Their own ticket list, like today.</div>
  <div><b>2 · Everything else</b>Upgraded cards, and plain cards you have 2+ identical copies of, are put into groups of identical cards.</div>
- <div><b>3 · One line</b>Groups go in a line: upgraded groups first, plain groups last. Within each, biggest first, then score, rank list and suit. Your 1st card in line meets their 1st.</div>
+ <div><b>3 · One line</b>Groups go in a line: upgraded groups first, plain groups last. Within each, biggest first, then upgrade order, rank list, Hiker chips and suit. Your 1st card in line meets their 1st.</div>
 </div>
 <div class="legend">
  <span><span class="c e-gold"><span class="rk">8</span><span class="su">♦</span><span class="en">GOLD</span></span>enhancement</span>
@@ -102,7 +102,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 <ol>
 <li><b>Plain cards with no identical copy</b> keep their own suit-and-rank list, like today.</li>
 <li><b>Every other card goes into a group:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
-<li><b>A group is a set of identical cards</b> (same rank, suit, enhancement, edition and seal). A group can be a single card if it's upgraded. Groups are put in order: groups with upgrades first and plain groups last (so decks full of natural duplicates, like Erratic, don't push the upgraded cards back). Then bigger groups first. Groups of the same size go by the old system's added-up score (highest first), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then suit (♠ ♥ ♣ ♦).</li>
+<li><b>A group is a set of identical cards</b> (same rank, suit, enhancement, edition and seal). A group can be a single card if it's upgraded. Groups are put in order: groups with upgrades first and plain groups last (so decks full of natural duplicates, like Erratic, don't push the upgraded cards back). Then bigger groups first. Groups of the same size go by a fixed list of all 180 upgrade combos (best first, e.g. Glass before Steel before Lucky before Gold), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
 <li><b>The groups form one line that takes tickets from one shared list in order,</b> so your 1st card in line meets their 1st, your 2nd meets their 2nd, and so on.</li>
 </ol>
 <h3>What it does</h3>
@@ -120,9 +120,9 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 </ul>
 <h3>Active questions</h3>
 <ul>
-<li><b>Size or score first?</b> Right now bigger groups go first and the score only breaks ties. It might be better to order every group by score and rank list, whatever its size.</li>
+<li><b>Size or upgrade first?</b> Right now bigger groups go first and the upgrade order only breaks ties. It might be better to order every group by upgrade, whatever its size.</li>
 <li><b>One line or one list per group?</b> Giving each group its own list (your 2nd group always meets their 2nd) stops size differences shifting later groups, but leaves a few more upgraded cards with no partner. In simulations it was slightly better for exact matches and slightly worse for leaving cards alone, with drift about the same.</li>
-<li><b>What should the score be?</b> It starts from the old system's numbers, which will be refined with community input.</li>
+<li><b>Is the upgrade order right?</b> The 180-combo list was ranked by top players and can still change with community input.</li>
 </ul>
 </div>
 <aside class="ex1">
@@ -172,18 +172,18 @@ function build({up={},add=[],death=[],kill=[]}={}){
 }
 const EX=[
  {t:'Gold on different cards',ch:['A: K♠ → Gold','B: 7♥ → Gold'],a:{up:{KS:{e:'gold'}}},b:{up:{'7H':{e:'gold'}}},
-  v:'New: each Gold card is first in its player\'s line, so they line up. Old: they land wherever K♠ and 7♥ land.'},
+  v:'<b>New:</b> each Gold card is the only upgraded card in its deck, so each is 1st in its player\'s line and takes the line\'s 1st ticket. Same ticket, same draw. <b>Old:</b> the Gold K♠ takes a ticket from the K♠ list and the Gold 7♥ from the 7♥ list, two unrelated numbers. A\'s Gold K♠ meets B\'s plain K♠ instead.'},
  {t:'Death builds',ch:['A: J♥ → Glass, Death turns 3♥ and 9♠ into Glass J♥, K♠ → Gold','B: Q♦ gets a Red seal, Death turns 8♦ and 4♣ into Red-seal Q♦, 7♥ → Steel'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH']]},b:{up:{QD:{sl:'Red'},'7H':{e:'steel'}},death:[['8D','QD'],['4C','QD']]},
-  v:'New: the Glass Jacks line up with the Red-seal Queens, and A\'s Gold K♠ meets B\'s Steel 7♥ because each is next in line. Old: the builds don\'t meet, the Gold K♠ meets B\'s plain K♠, and the Steel 7♥ meets A\'s plain 7♥.'},
+  v:'<b>New:</b> both builds are groups of 3, the biggest group in each deck, so they fill spots 1–3 of the line and take the same three tickets. The Gold K♠ and Steel 7♥ are the only other upgraded cards, so both are 4th in line and share the 4th ticket. <b>Old:</b> the three Glass J♥ take tickets from the J♥ list, where B only has one plain J♥. So one Jack meets that plain card and the other two meet nothing, and the same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ each meet the other player\'s plain copy.'},
  {t:'Several groups',ch:['A: J♥ → Glass, Death turns 3♥, 9♠ into Glass J♥, Red seal on 6♠, Death turns 8♣ into Red-seal 6♠, Death turns 2♣ into K♥','B: Q♦ → Steel, Death turns 8♦, 4♣ into Steel Q♦, 5♥ → Lucky, Death turns 3♦ into Lucky 5♥, 10♣ → Bonus, Death turns 6♦ into Bonus 10♣'],
   a:{up:{JH:{e:'glass'},'6S':{sl:'Red'}},death:[['3H','JH'],['9S','JH'],['8C','6S'],['2C','KH']]},
   b:{up:{QD:{e:'steel'},'5H':{e:'lucky'},'10C':{e:'bonus'}},death:[['8D','QD'],['4C','QD'],['3D','5H'],['6D','10C']]},
-  v:'Bigger groups go first, so the groups of 3 meet: Glass Jacks with Steel Queens. A\'s plain K♥s are a plain group, so they go last. B\'s groups of 2 tie on size, so the score decides: Lucky 5♥s (111) before Bonus 10♣s (107). So Red-seal 6♠ meets Lucky 5♥, and plain K♥ meets Bonus 10♣. Old: no group meets another group.'},
+  v:'<b>New:</b> spots 1–3 are each deck\'s group of 3, so the Glass Jacks meet the Steel Queens. A\'s only upgraded pair is the Red-seal 6♠s. B has two, so the upgrade order decides: Lucky before Bonus, and the Lucky 5♥s take spots 4–5 to meet the 6♠s. A\'s plain K♥ pair goes after every upgraded group, so it takes spots 6–7 and meets B\'s Bonus 10♣s. <b>Old:</b> every card stays in its own suit and rank list, and none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card meets another.'},
  {t:'Messy with builds',ch:['A: J♥ → Glass, Death turns 3♥, 9♠, 4♣ into Glass J♥, K♠ → Gold, adds Lucky J♣','B: Q♦ gets a Red seal, Death turns 8♦, 4♣ into Red-seal Q♦, adds a 2♥, Death turns 9♠ into 2♥, 7♥ → Gold, adds Lucky Q♣'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH'],['4C','JH']],add:[['J','C',{e:'lucky'}]]},
   b:{up:{QD:{sl:'Red'},'7H':{e:'gold'}},add:[['2','H',{}],['Q','C',{e:'lucky'}]],death:[['8D','QD'],['4C','QD'],['9S','2H']]},
-  v:'New: three Glass Jacks meet the Red-seal Queens. A\'s 4th Jack is one extra, so everything after it is shifted: it meets Lucky Q♣, Lucky J♣ meets Gold 7♥, and Gold K♠ meets one of B\'s plain 2♥, which go last as a plain group. The other 2♥ meets nothing. Old: none of the upgraded cards meet each other.'},
+  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. Both start the line, so the first three meet, but A\'s 4th Jack takes spot 4, which on B\'s side is the next group, the Lucky Q♣. From there A is one spot behind. Lucky comes before Gold in the upgrade order, so A\'s Lucky J♣ (spot 5) meets B\'s Gold 7♥, and A\'s Gold K♠ (spot 6) meets one of B\'s plain 2♥, which go last as a plain group. B\'s other 2♥ is 7th in a line where A only has 6, so it has no twin. <b>Old:</b> none of these cards share a suit and rank with an upgraded card of the other player, so none of the upgraded cards meet.'},
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
