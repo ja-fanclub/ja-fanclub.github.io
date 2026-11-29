@@ -146,7 +146,9 @@ const parts=id=>[Math.floor(id/45),Math.floor(id/5)%9,id%5];
 const inner=id=>{const[,e,s]=parts(id);return ENH[e][2]+SEAL[s][2]};
 const label=id=>{const[d,e,s]=parts(id);return [d?ED[d][1]:'',e?ENH[e][1]:'',s?SEAL[s][1]:''].filter(Boolean).join(' · ')||'Plain card'};
 // start: editions in order Polychrome, Holo, Foil, none; within each, today's numbers
-const start=()=>[3,2,1,0].flatMap(d=>[...Array(45).keys()].map(i=>d*45+i).sort((a,b)=>inner(b)-inner(a)));
+// then pulled to the front: Poly+Red+Glass, Poly+Red, Poly+Glass, Red+Glass (each keeps the order above)
+const tier=id=>{const[d,e,s]=parts(id),p=d===3,r=s===4,g=e===4;return p&&r&&g?0:p&&r?1:p&&g?2:r&&g?3:4};
+const start=()=>{const o=[3,2,1,0].flatMap(d=>[...Array(45).keys()].map(i=>d*45+i).sort((a,b)=>inner(b)-inner(a)));return o.map((id,i)=>[tier(id),i,id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])};
 const gName=i=>i<26?String.fromCharCode(65+i):'G'+(i+1);
 let S={name:'',order:start(),groups:[],moves:0},H=[],sel=new Set(),anchor=null,drag=null;
 const validOrder=o=>Array.isArray(o)&&o.length===180&&new Set(o).size===180&&o.every(x=>Number.isInteger(x)&&x>=0&&x<180);
