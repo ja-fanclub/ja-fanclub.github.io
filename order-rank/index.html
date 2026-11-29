@@ -143,8 +143,9 @@ const UC=['#f6c453','#7fd3ff','#ff9fcf','#b6ef7c','#ffb070','#c8a8ff','#7fefcc',
 const CAP=[24,21,24,21,24,21,24,21];
 const $=id=>document.getElementById(id);
 const parts=id=>[Math.floor(id/45),Math.floor(id/5)%9,id%5];
-// Purple beats Gold only on Glass; everywhere else Gold beats Purple (their numbers swap)
-const inner=id=>{const[,e,s]=parts(id),t=e!==4&&(s===1||s===3)?4-s:s;return ENH[e][2]+SEAL[t][2]};
+// Seal order: Red, then Purple > Gold on Glass but Gold > Purple elsewhere, then Blue, then none
+const sealRank=(e,s)=>s===4?4:s===2?1:s===0?0:(s===3)===(e===4)?3:2;
+const inner=id=>{const[,e,s]=parts(id);return sealRank(e,s)*100+ENH[e][2]};
 const label=id=>{const[d,e,s]=parts(id);return [d?ED[d][1]:'',e?ENH[e][1]:'',s?SEAL[s][1]:''].filter(Boolean).join(' · ')||'Plain card'};
 // start: editions in order Polychrome, Holo, Foil, none; within each, today's numbers
 // then pulled to the front: Poly+Red+Glass, Poly+Red, Poly+Glass, Red+Glass (each keeps the order above)
