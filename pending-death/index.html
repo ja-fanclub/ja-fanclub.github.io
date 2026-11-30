@@ -29,7 +29,6 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
 .legend>span{display:inline-flex;gap:8px;align-items:center}
 .seg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 16px}
-.seg span{font-size:15px;color:var(--mute);margin-right:4px}
 .blind{width:64px;height:64px;padding:0;display:grid;place-items:center;font:400 19px/1 var(--px);cursor:pointer;border:4px solid #0003;box-shadow:0 4px 0 #0b1118,inset 0 -5px 0 #0003;opacity:.45}
 @media(prefers-reduced-motion:no-preference){.blind{transition:opacity .15s}}
 .blind.s{border-radius:50%;background:#3f7fd1;color:#fff}
@@ -38,12 +37,14 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .blind:hover{opacity:.8}.blind[aria-pressed=true]:hover{opacity:1}
 .blind:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .scroll{overflow-x:auto}
-table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:600px}
 th{font:400 20px/1 var(--px);color:var(--gold);text-align:left;padding:4px 6px;white-space:nowrap}
-th.where{width:34%}
+th.where{width:40%}
 td{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:8px;font-size:14px}
-td.where{font-weight:600}
-td.where em{display:block;font-weight:400;font-style:normal;color:var(--mute);font-size:13px}
+td.where{font-weight:400}
+td.where i{font-style:normal;color:var(--mute);font-size:13px;margin:0 6px}
+.hud{display:inline-block;background:#141d27;border:2px solid var(--edge);border-radius:8px;padding:3px 8px;font:400 18px/1.1 var(--px);color:var(--ink);margin:2px 0;white-space:nowrap}
+.lbl small{font:400 14px Inter,system-ui,sans-serif;color:var(--mute);margin-left:6px}
 .b{display:inline-block;font:400 19px/1 var(--px);border-radius:7px;padding:4px 9px;white-space:nowrap}
 .b-win{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
 .b-wait{background:#4a5d70;color:var(--ink);box-shadow:0 3px 0 #2c3a47}
@@ -73,13 +74,14 @@ table.probs{min-width:0}
 
 <script>
 {
-// Stops in one ante. next: the blind you have to finish next (1 Small, 2 Big). play: you're in it.
+// Your location as the Enemy Location HUD shows it. next: the blind you have to finish next
+// (1 Small, 2 Big, 3 the PvP). play: you're in it.
 const STOPS=[
- {id:'shopS',name:'Small Blind shop',sub:'after the PvP',next:1,play:false,kind:'shop'},
- {id:'playS',name:'Small Blind',sub:'playing it',next:1,play:true,kind:'s'},
- {id:'shopB',name:'Big Blind shop',sub:'after the Small',next:2,play:false,kind:'shop'},
- {id:'playB',name:'Big Blind',sub:'playing it',next:2,play:true,kind:'b'},
- {id:'boss',name:'PvP Boss',sub:'',next:3,play:false,kind:'x'}
+ {hud:['Shopping before Small Blind','Selecting Small Blind'],next:1,play:false},
+ {hud:['Playing Small Blind'],next:1,play:true},
+ {hud:['Shopping before Big Blind','Selecting Big Blind'],next:2,play:false},
+ {hud:['Playing Big Blind'],next:2,play:true},
+ {hud:['Ready for PvP'],next:3,play:false}
 ];
 const B={win:['b-win','Win'],wait:['b-wait','Wait'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
 const badge=k=>`<span class="b ${B[k][0]}">${B[k][1]}</span>`;
@@ -114,20 +116,18 @@ const PROBLEMS=[
 const probs=fx=>`<div class="scroll"><table class="probs"><thead><tr><th></th><th class="st">Fixed?</th></tr></thead><tbody>${PROBLEMS.map(([t,d],i)=>`<tr><td><b>${i+1} \u00b7 ${t}</b><em>${d}</em></td><td class="st">${fx[i]?'<span class="ok" aria-label="Fixed">\u2713</span>':'<span class="no" aria-label="Not fixed">\u2717</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 const EX=['You\'re in the Big Blind shop on 2 lives','You\'re playing the Small Blind on 1 life and beat it','You\'re playing the Small Blind on 1 life and die on it'];
 function grid(p,x){
- const rows=STOPS.filter(s=>s.next<=x),past=x===1?'Big Blind shop or later':'PvP Boss shop or later';
- return `<table><thead><tr><th class="where">You're in</th><th>1 life</th><th>2 lives</th><th>3+ lives</th></tr></thead><tbody>
- ${rows.map(s=>`<tr><td class="where">${s.name}<em>${s.sub}</em></td>${[1,2,3].map(l=>`<td>${badge(p.out(x,s,l))}</td>`).join('')}</tr>`).join('')}
- <tr><td class="where">Already past it<em>${past}</em></td>${[1,2,3].map(()=>`<td>${badge('win')}</td>`).join('')}</tr></tbody></table>`;
+ return `<table><thead><tr><th class="where">Your location</th><th>1 life</th><th>2 lives</th><th>3+ lives</th></tr></thead><tbody>
+ ${STOPS.map(s=>`<tr><td class="where">${s.hud.map(h=>`<span class="hud">${h}</span>`).join('<i>or</i>')}</td>${[1,2,3].map(l=>`<td>${badge(p.out(x,s,l))}</td>`).join('')}</tr>`).join('')}
+ </tbody></table>`;
 }
 document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
  <h2>${p.n?`<span class="n">${p.n}</span>`:''}${p.t}</h2>
  <p>${p.rule}</p>
+ <div class="lbl">They died on the <small>(click to choose)</small></div>
  <div class="seg" role="group" aria-label="Which blind your opponent died on">
-  <span>They died on the</span>
   <button type="button" class="blind s" id="p${i}-small" data-p="${i}" data-x="1" aria-pressed="false" aria-label="Small Blind">Small</button>
   <button type="button" class="blind b" id="p${i}-big" data-p="${i}" data-x="2" aria-pressed="true" aria-label="Big Blind">Big</button>
  </div>
- <div class="lbl">Where you are when they die</div>
  <div class="scroll" id="grid${i}">${grid(p,2)}</div>
  <div class="lbl">Problems</div>
  ${probs(p.fx)}
