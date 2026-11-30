@@ -28,11 +28,15 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .lbl{font:400 22px/1 var(--px);color:var(--gold);margin:18px 0 8px}
 .legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
 .legend>span{display:inline-flex;gap:8px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 16px}
 .seg span{font-size:15px;color:var(--mute);margin-right:4px}
-.seg button{font:400 22px/1 var(--px);color:var(--ink);background:var(--panel2);border:3px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 #0b1118}
-.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
-.seg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.blind{width:64px;height:64px;padding:0;display:grid;place-items:center;font:400 19px/1 var(--px);cursor:pointer;border:4px solid #0003;box-shadow:0 4px 0 #0b1118,inset 0 -5px 0 #0003;opacity:.45}
+@media(prefers-reduced-motion:no-preference){.blind{transition:opacity .15s}}
+.blind.s{border-radius:50%;background:#3f7fd1;color:#fff}
+.blind.b{border-radius:12px;background:#e0a72c;color:#2a1a05}
+.blind[aria-pressed=true]{opacity:1;outline:3px solid #fff;outline-offset:3px}
+.blind:hover{opacity:.8}.blind[aria-pressed=true]:hover{opacity:1}
+.blind:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .scroll{overflow-x:auto}
 table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px}
 th{font:400 20px/1 var(--px);color:var(--gold);text-align:left;padding:4px 6px;white-space:nowrap}
@@ -47,7 +51,6 @@ td.where em{display:block;font-weight:400;font-style:normal;color:var(--mute);fo
 .b-hid{background:#6d5a9e;color:#fff;box-shadow:0 3px 0 #463a68}
 .b-lose{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
 .b-draw{background:#8b97a3;color:#15202b;box-shadow:0 3px 0 #5d6873}
-.seg.small button{font-size:19px;padding:6px 12px}
 table.probs{min-width:0}
 .probs td{vertical-align:top}.probs td b{display:block;font-weight:600}.probs td em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:2px}
 .probs th.st,.probs td.st{width:90px;text-align:center;vertical-align:middle}
@@ -125,12 +128,12 @@ function grid(p,x){
 document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
  <h2>${p.n?`<span class="n">${p.n}</span>`:''}${p.t}</h2>
  <p>${p.rule}</p>
- <div class="lbl">Where you are when they die</div>
- <div class="seg small" role="group" aria-label="Which blind your opponent died on">
+ <div class="seg" role="group" aria-label="Which blind your opponent died on">
   <span>They died on the</span>
-  <button type="button" id="p${i}-small" data-p="${i}" data-x="1" aria-pressed="false">Small Blind</button>
-  <button type="button" id="p${i}-big" data-p="${i}" data-x="2" aria-pressed="true">Big Blind</button>
+  <button type="button" class="blind s" id="p${i}-small" data-p="${i}" data-x="1" aria-pressed="false" aria-label="Small Blind">Small</button>
+  <button type="button" class="blind b" id="p${i}-big" data-p="${i}" data-x="2" aria-pressed="true" aria-label="Big Blind">Big</button>
  </div>
+ <div class="lbl">Where you are when they die</div>
  <div class="scroll" id="grid${i}">${grid(p,2)}</div>
  <div class="verdict">${p.v[0]}</div>
  <div class="verdict bad">${p.v[1]}</div>
