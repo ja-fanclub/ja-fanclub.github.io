@@ -54,13 +54,6 @@ td.where em{display:block;font-weight:400;font-style:normal;color:var(--mute);fo
 .b-hid{background:#6d5a9e;color:#fff;box-shadow:0 3px 0 #463a68}
 .b-lose{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
 .b-draw{background:#8b97a3;color:#15202b;box-shadow:0 3px 0 #5d6873}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
-.facts div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
-.facts b{display:block;font:400 20px/1 var(--px);color:var(--gold);margin-bottom:6px}
-.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ex div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
-.ex b{display:block;font:400 20px/1.05 var(--px);color:var(--mute);margin-bottom:6px}
-.ex .r{margin:0 0 6px}
 .seg.small button{font-size:19px;padding:6px 12px}
 table.probs{min-width:0}
 .probs td{vertical-align:top}.probs td b{display:block;font-weight:600}.probs td em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:2px}
@@ -69,8 +62,8 @@ table.probs{min-width:0}
 .ok{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}.no{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
 .verdict{background:var(--panel2);border-left:5px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:15px;margin-top:12px}
 .verdict.bad{border-left-color:var(--red)}
-@media(max-width:820px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.ex{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.rules,.facts,.ex{grid-template-columns:minmax(0,1fr)}.chip,.shop{width:54px;height:54px;font-size:15px}.stop{min-width:76px}}
+
+@media(max-width:600px){.chip,.shop{width:54px;height:54px;font-size:15px}.stop{min-width:76px}}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
@@ -156,12 +149,6 @@ document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
   <button type="button" id="p${i}-big" data-p="${i}" data-x="2" aria-pressed="true">Big Blind</button>
  </div>
  <div class="scroll" id="grid${i}">${grid(p,2)}</div>
- <div class="facts">
-  <div><b>When you find out</b>${p.told}</div>
-  <div><b>Lose your last life before getting past it</b>${badge(p.early)} ${p.early==='lose'?'unless it\'s on that same blind, then it\'s a draw':''}</div>
- </div>
- <div class="lbl">Examples (they died on the Big Blind)</div>
- <div class="ex">${p.ex.map(([k,t],j)=>`<div><b>${EX[j]}</b><p class="r">${badge(k)}</p>${t}</div>`).join('')}</div>
  <div class="verdict">${p.v[0]}</div>
  <div class="verdict bad">${p.v[1]}</div>
  <div class="lbl">Problems</div>
