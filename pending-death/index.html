@@ -6,7 +6,7 @@
 <style>
 /* VOICE: short rules explainer for Balatro MP players, same as Fairer Draws.
    IDEA: one panel per system, each a where-you-are x lives grid.
-   PICTURE: per system, its own Small/Big toggle, the grid, verdicts and a problems table.
+   PICTURE: per system, its own Small/Big toggle, the grid and a problems table.
    COLOUR and TYPE: midnight swirl, slate panels, gold for wins; Jersey 10 + Inter.
    LAYOUT: title, then one panel per system. */
 :root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--red:#ec6a5c;--px:"Jersey 10",system-ui,sans-serif}
@@ -56,8 +56,6 @@ table.probs{min-width:0}
 .probs th.st,.probs td.st{width:90px;text-align:center;vertical-align:middle}
 .ok,.no{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;font:400 24px/1 var(--px)}
 .ok{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}.no{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
-.verdict{background:var(--panel2);border-left:5px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:15px;margin-top:12px}
-.verdict.bad{border-left-color:var(--red)}
 
 
 </style></head><body>
@@ -93,23 +91,19 @@ const P=[
  {n:'',t:'Today',fx:[0,0,0,0],
   rule:'You\'re told right away, wherever you are. You must get past that blind (beat it or skip it). Lose your last life first and it\'s a draw.',
   out:(x,s,l)=>s.next>x?'win':'wait',told:'Right away',early:'draw',
-  ex:[['win','Told right away. You skip the Big Blind and win.'],['win','Told right away. You beat it, then skip the Big Blind and win.'],['draw','A draw, even though your opponent got further.']],
-  v:['Nothing good here: this is the system being replaced.','Being behind is a safety net (the worst you get is a draw), and you\'re told early, so you can play it safe.']},
+  ex:[['win','Told right away. You skip the Big Blind and win.'],['win','Told right away. You beat it, then skip the Big Blind and win.'],['draw','A draw, even though your opponent got further.']],},
  {n:'1',t:'Lives vs blinds left',fx:[1,0,0,0],
   rule:'Win right away if you have more lives than blinds left to finish, counting the one you\'re in. Each failed blind costs one life, so you can\'t run out first. Otherwise, get past that blind.',
   out:(x,s,l)=>s.next>x||l>left(x,s)?'win':'wait',told:'Right away',early:'draw',
-  ex:[['win','2 lives, 1 blind left: you win right away.'],['win','2 blinds left on 1 life, so you wait. You beat it, then skip the Big Blind and win.'],['draw','A draw, even though your opponent got further.']],
-  v:['Nobody waits when they can\'t lose.','Still told early, and dying first is still a draw, so being behind is still a safety net.']},
+  ex:[['win','2 lives, 1 blind left: you win right away.'],['win','2 blinds left on 1 life, so you wait. You beat it, then skip the Big Blind and win.'],['draw','A draw, even though your opponent got further.']],},
  {n:'2',t:'Could you skip past it?',fx:[1,1,0,0],
   rule:'Win right away if you could still skip past that blind. In a shop or on blind select you could skip there. In a blind with 2+ lives, failing it still leaves you a life to skip on. Only on your last life in a blind do you finish it: survive and you win, lose your last life and it\'s a draw.',
   out:(x,s,l)=>s.next>x||!s.play||l>1?'win':'fin',told:'Right away',early:'draw',
-  ex:[['win','You\'re in a shop, so you win right away.'],['win','On your last life in a blind, so you finish it. You beat it and win.'],['draw','You lost your last life in the blind, so it\'s a draw.']],
-  v:['Very simple: you only wait on your last life, and never more than the blind you\'re in.','You\'re still told early, and dying first is still a draw, so being behind is still a safety net.']},
+  ex:[['win','You\'re in a shop, so you win right away.'],['win','On your last life in a blind, so you finish it. You beat it and win.'],['draw','You lost your last life in the blind, so it\'s a draw.']],},
  {n:'3',t:'Hidden until you could lose',fx:[1,1,1,1],
   rule:'Win right away if you have more lives than blinds left, like Proposal 1, and that\'s checked again every time you move on. Otherwise you\'re told nothing until you enter that blind or get past it, so you choose to skip or play without knowing. Skip it and you win. Enter it on your last life and you\'re told, and must finish it. Lose your last life on an earlier blind and they win, because they got further.',
   out:(x,s,l)=>s.next>x||l>left(x,s)?'win':s.play&&s.next===x?'fin':'hid',told:'When the game ends, or when you enter that blind on your last life',early:'lose',
-  ex:[['win','2 lives, 1 blind left: you win right away.'],['hid','Not told. You beat it and reach the Big Blind shop on 1 life, still not told. Skip the Big Blind and you win. Enter it and you\'re told, and must finish it.'],['lose','Your opponent wins: they got further than you.']],
-  v:['You only ever wait when you could still lose, with no early info and no safety net for being behind. Whoever gets further wins.','Hidden on your own game, so a modified client could still read it.']}
+  ex:[['win','2 lives, 1 blind left: you win right away.'],['hid','Not told. You beat it and reach the Big Blind shop on 1 life, still not told. Skip the Big Blind and you win. Enter it and you\'re told, and must finish it.'],['lose','Your opponent wins: they got further than you.']],}
 ];
 const PROBLEMS=[
  ['Lives left aren\'t counted','With 3 lives, there\'s no way to lose 3 lives to 2 blinds, but you still have to play them.'],
@@ -117,7 +111,7 @@ const PROBLEMS=[
  ['Being behind gives you info','You find out early, and that tells you whether to skip blinds to insta-win. This encourages stalling.'],
  ['A draw is the worst you can get','If your opponent dies first, the worst result you can get is a draw. This also encourages stalling.']
 ];
-const probs=fx=>`<div class="scroll"><table class="probs"><thead><tr><th>Problem</th><th class="st">Fixed?</th></tr></thead><tbody>${PROBLEMS.map(([t,d],i)=>`<tr><td><b>${i+1} \u00b7 ${t}</b><em>${d}</em></td><td class="st">${fx[i]?'<span class="ok" aria-label="Fixed">\u2713</span>':'<span class="no" aria-label="Not fixed">\u2717</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+const probs=fx=>`<div class="scroll"><table class="probs"><thead><tr><th></th><th class="st">Fixed?</th></tr></thead><tbody>${PROBLEMS.map(([t,d],i)=>`<tr><td><b>${i+1} \u00b7 ${t}</b><em>${d}</em></td><td class="st">${fx[i]?'<span class="ok" aria-label="Fixed">\u2713</span>':'<span class="no" aria-label="Not fixed">\u2717</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 const EX=['You\'re in the Big Blind shop on 2 lives','You\'re playing the Small Blind on 1 life and beat it','You\'re playing the Small Blind on 1 life and die on it'];
 function grid(p,x){
  const rows=STOPS.filter(s=>s.next<=x),past=x===1?'Big Blind shop or later':'PvP Boss shop or later';
@@ -135,8 +129,6 @@ document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
  </div>
  <div class="lbl">Where you are when they die</div>
  <div class="scroll" id="grid${i}">${grid(p,2)}</div>
- <div class="verdict">${p.v[0]}</div>
- <div class="verdict bad">${p.v[1]}</div>
  <div class="lbl">Problems</div>
  ${probs(p.fx)}
 </div>`).join('');
