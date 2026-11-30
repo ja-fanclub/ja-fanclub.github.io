@@ -43,7 +43,7 @@ th.where{width:40%}
 td{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:8px;font-size:14px}
 td.where{font-weight:400}
 td.where i{font-style:normal;color:var(--mute);font-size:13px;margin:0 6px}
-.hud{display:inline-block;background:#141d27;border:2px solid var(--edge);border-radius:8px;padding:3px 8px;font:400 18px/1.1 var(--px);color:var(--ink);margin:2px 0;white-space:nowrap}
+.hud{display:inline-block;background:#3a4f63;border-radius:8px;padding:3px 9px;font:400 18px/1.1 var(--px);color:#d3dde6;margin:2px 0;white-space:nowrap}
 .lbl small{font:400 14px Inter,system-ui,sans-serif;color:var(--mute);margin-left:6px}
 .b{display:inline-block;font:400 19px/1 var(--px);border-radius:7px;padding:4px 9px;white-space:nowrap}
 .b-win{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
@@ -81,7 +81,7 @@ const STOPS=[
  {hud:['Playing Small Blind'],next:1,play:true},
  {hud:['Shopping before Big Blind','Selecting Big Blind'],next:2,play:false},
  {hud:['Playing Big Blind'],next:2,play:true},
- {hud:['Ready for PvP'],next:3,play:false}
+ {hud:['Shopping before PvP','Ready for PvP'],next:3,play:false}
 ];
 const B={win:['b-win','Win'],wait:['b-wait','Wait'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
 const badge=k=>`<span class="b ${B[k][0]}">${B[k][1]}</span>`;
