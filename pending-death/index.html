@@ -5,10 +5,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: short rules explainer for Balatro MP players, same as Fairer Draws.
-   IDEA: compare the systems side by side first; detail on demand.
-   PICTURE: a problems x systems summary, a scenarios x systems table, then per system a one-line rule and its full grid folded away.
+   IDEA: one rule, what it fixes, then what happens to you; detail on demand.
+   PICTURE: a ticked list of fixes, a scenarios table, the full grid folded away.
    COLOUR and TYPE: midnight swirl, slate panels, gold for wins; Jersey 10 + Inter.
-   LAYOUT: title, at a glance, what happens to you, then one panel per system. */
+   LAYOUT: title + rule, what it fixes, what happens to you. */
 :root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--red:#ec6a5c;--px:"Jersey 10",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#141d27}
@@ -65,8 +65,9 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-ra
 .sum td em,.scen td.where em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:3px}
 .sum td b{display:block;font-weight:600}
 .sum th,.scen th{white-space:nowrap}
-.sum td.st,.sum th:not(:first-child){text-align:center;width:13%}
-.scen td{vertical-align:top}
+.sum td.st{text-align:center;width:56px;vertical-align:top}
+.scen td{vertical-align:top}.scen td.where{width:42%}
+table.sum,table.scen{min-width:0}
 .scen .cap{display:block;font-size:13px;color:var(--mute);margin-top:6px}
 .ok,.no{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;font:400 24px/1 var(--px)}
 .ok{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}.no{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
@@ -78,12 +79,12 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-ra
 
 <div class="panel">
 <h1>Change what happens when opponent loses last life to blind <span class="tag">Proposal</span></h1>
-<p class="mute">Three proposals to fix this mechanic, each one going further than the last.</p>
+<p class="one">You only keep playing if you could still lose, and you aren't told why.</p>
+<p class="small mute">When your opponent loses their last life on the Small or Big Blind, you win right away if you have more lives than blinds left to finish (counting the one you're in), since each failed blind costs one life. That's checked again every time you move on. Otherwise you're told nothing until you enter that blind or get past it, so you choose to skip or play without knowing. Skip it and you win. Enter it on your last life and you're told, and must finish it: survive and you win, die on it and it's a draw. Lose your last life on an earlier blind and they win, because they got further.</p>
 </div>
 
 <div class="panel">
-<h2>At a glance</h2>
-<p class="mute">The four problems with how it works today, and which proposal fixes them.</p>
+<h2>What it fixes</h2>
 <div class="scroll" id="sum"></div>
 </div>
 
@@ -91,11 +92,17 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-ra
 <h2>What happens to you</h2>
 <p class="mute">Your opponent has just lost their last life on the Big Blind. Each row is where you are.</p>
 <div class="scroll" id="scen"></div>
+<details><summary>Show every situation</summary>
+ <div class="lbl">They died on the <small>(click to choose)</small></div>
+ <div class="seg" role="group" aria-label="Which blind your opponent died on">
+  <button type="button" class="blind s" id="die-small" data-x="1" aria-pressed="false" aria-label="Small Blind">Small</button>
+  <button type="button" class="blind b" id="die-big" data-x="2" aria-pressed="true" aria-label="Big Blind">Big</button>
+ </div>
+ <div class="scroll" id="grid"></div>
+</details>
 </div>
 
-<div id="props"></div>
-
-<p class="small mute">Covers 1v1 Nemesis only. If the Ante timer takes your opponent's last life, you've already readied for the PvP, so you should just win. Today that can softlock the game instead (if the Boss is next, it waits forever). A separate fix makes it a win right away under every proposal.</p>
+<p class="small mute">Covers 1v1 Nemesis only. If the Ante timer takes your opponent's last life, you've already readied for the PvP, so you should just win. Today that can softlock the game instead (if the Boss is next, it waits forever). A separate fix makes it a win right away.</p>
 </div>
 
 <script>
@@ -112,76 +119,43 @@ const STOPS=[
 ];
 const CHIP={s:'Small Blind',b:'Big Blind',x:'PvP Boss'};
 const hud=([t,c])=>`<span class="hud">${t}${c?` <span class="mc ${c}" role="img" aria-label="${CHIP[c]}" title="${CHIP[c]}"></span>`:''}</span>`;
-const B={win:['b-win','Win'],wait:['b-wait','Wait'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
+const B={win:['b-win','Win'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
 const badge=k=>`<span class="b ${B[k][0]}">${B[k][1]}</span>`;
-// In the full grids a win is the quiet default, so the exceptions stand out.
+// In the full grid a win is the quiet default, so the exceptions stand out.
 const cell=k=>k==='win'?'<span class="qw">✓ Win</span>':badge(k);
-const mark=f=>f?'<span class="ok" aria-label="Fixed">✓</span>':'<span class="no" aria-label="Not fixed">✗</span>';
 // Blinds you still have to finish, counting the one they died on (x) and the one you're in.
 const left=(x,s)=>x-s.next+1;
-// short: the rule in one sentence. rule: in full. out(x, location, lives): the full grid.
-// fx: which problems it fixes.
-const P=[
- {n:'',t:'Today',fx:[0,0,0,0],
-  short:'You\'re told right away, and must get past that blind. Die first and it\'s a draw.',
-  rule:'You\'re told right away, wherever you are. You must get past that blind (beat it or skip it). Lose your last life first and it\'s a draw.',
-  out:(x,s,l)=>s.next>x?'win':'wait'},
- {n:'1',t:'Lives vs blinds left',fx:[1,0,0,0],
-  short:'You win right away if you have more lives than blinds left.',
-  rule:'Win right away if you have more lives than blinds left to finish, counting the one you\'re in. Each failed blind costs one life, so you can\'t run out first. Otherwise, get past that blind. You\'re told right away, and dying first is a draw.',
-  out:(x,s,l)=>s.next>x||l>left(x,s)?'win':'wait'},
- {n:'2',t:'Could you skip past it?',fx:[1,1,0,0],
-  short:'You win right away unless you\'re in a blind on your last life.',
-  rule:'Win right away if you could still skip past that blind. In a shop or on blind select you could skip there. In a blind with 2+ lives, failing it still leaves you a life to skip on. Only on your last life in a blind do you finish it: survive and you win, lose your last life and it\'s a draw. You\'re told right away.',
-  out:(x,s,l)=>s.next>x||!s.play||l>1?'win':'fin'},
- {n:'3',t:'Hidden until you could lose',fx:[1,1,1,1],
-  short:'You only keep playing if you could still lose, and you aren\'t told why.',
-  rule:'Win right away if you have more lives than blinds left, like Proposal 1, and that\'s checked again every time you move on. Otherwise you\'re told nothing until you enter that blind or get past it, so you choose to skip or play without knowing. Skip it and you win. Enter it on your last life and you\'re told, and must finish it. Lose your last life on an earlier blind and they win, because they got further.',
-  out:(x,s,l)=>s.next>x||l>left(x,s)?'win':s.play&&s.next===x?'fin':'hid'}
-];
+const out=(x,s,l)=>s.next>x||l>left(x,s)?'win':s.play&&s.next===x?'fin':'hid';
 const PROBLEMS=[
- ['Lives left aren\'t counted','With 3 lives, there\'s no way to lose 3 lives to 2 blinds, but you still have to play them.'],
- ['You can skip to win once you know','If you\'re in a shop and see your opponent died, you can just skip to the boss and win. So you should just win if skipping to win is possible.'],
- ['Being behind gives you info','You find out early, and that tells you whether to skip blinds to insta-win. This encourages stalling.'],
- ['A draw is the worst you can get','If your opponent dies first, the worst result you can get is a draw. This also encourages stalling.']
+ ['Lives left weren\'t counted','With 3 lives, there\'s no way to lose 3 lives to 2 blinds, but you still had to play them. Now you win right away.'],
+ ['You could skip to win once you knew','If you were in a shop and saw your opponent died, you could just skip to the boss and win. Now you aren\'t told, and if you can\'t lose you just win.'],
+ ['Being behind gave you info','You found out early, and that told you whether to skip blinds to insta-win, which encouraged stalling. Now you aren\'t told until you enter that blind.'],
+ ['A draw was the worst you could get','If your opponent died first, the worst result you could get was a draw, which also encouraged stalling. Now if you die before getting as far as they did, they win.']
 ];
-// They died on the Big Blind. Per row: where you are, your lives, what happens next, and per
-// system [outcome, why].
+// They died on the Big Blind. Per row: where you are, your lives, what happens next, outcome, why.
 const SCEN=[
- {at:['Shopping before','b'],l:2,then:'',c:[['wait','Told, so you skip Big'],['win','1 blind left, 2 lives'],['win','You could skip'],['win','1 blind left, 2 lives']]},
- {at:['Shopping before','s'],l:2,then:'',c:[['wait','Told, so you skip both'],['wait','2 blinds left, 2 lives'],['win','You could skip'],['hid','Play on as normal']]},
- {at:['Playing','s'],l:1,then:'and beat it',c:[['wait','Still have to get past Big'],['wait','1 blind left, 1 life'],['win','You survived it'],['hid','Still not told: play on']]},
- {at:['Playing','s'],l:1,then:'and die on it',c:[['draw','Though they got further'],['draw','Though they got further'],['draw','Though they got further'],['lose','They got further']]}
+ {at:['Shopping before','b'],l:2,then:'',k:'win',w:'1 blind left and 2 lives, so you can\'t lose.'},
+ {at:['Shopping before','s'],l:2,then:'',k:'hid',w:'2 blinds left and 2 lives, so you could still lose. Play on as normal.'},
+ {at:['Playing','s'],l:1,then:'and beat it',k:'hid',w:'Still not told. You reach the Big Blind on 1 life.'},
+ {at:['Playing','s'],l:1,then:'and die on it',k:'lose',w:'You died before getting as far as they did.'},
+ {at:['Selecting','b'],l:1,then:'and skip it',k:'win',w:'You got past the blind they died on.'},
+ {at:['Playing','b'],l:1,then:'',k:'fin',w:'You\'re told now. Survive it and you win; die on it and it\'s a draw.'}
 ];
-const heads=`<th>Today</th>${P.slice(1).map(p=>`<th>Proposal ${p.n}</th>`).join('')}`;
-document.getElementById('sum').innerHTML=`<table class="sum"><thead><tr><th>Problem</th>${heads}</tr></thead><tbody>
- ${PROBLEMS.map(([t,d],i)=>`<tr><td><b>${t}</b><em>${d}</em></td>${P.map(p=>`<td class="st">${mark(p.fx[i])}</td>`).join('')}</tr>`).join('')}
+document.getElementById('sum').innerHTML=`<table class="sum"><tbody>
+ ${PROBLEMS.map(([t,d])=>`<tr><td class="st"><span class="ok" aria-label="Fixed">✓</span></td><td><b>${t}</b><em>${d}</em></td></tr>`).join('')}
  </tbody></table>`;
-document.getElementById('scen').innerHTML=`<table class="scen"><thead><tr><th>You're</th>${heads}</tr></thead><tbody>
- ${SCEN.map(r=>`<tr><td class="where">${hud(r.at)}<em>on ${r.l} ${r.l>1?'lives':'life'}${r.then?', '+r.then:''}</em></td>${r.c.map(([k,w])=>`<td>${badge(k)}<span class="cap">${w}</span></td>`).join('')}</tr>`).join('')}
+document.getElementById('scen').innerHTML=`<table class="scen"><thead><tr><th>You're</th><th>What happens</th></tr></thead><tbody>
+ ${SCEN.map(r=>`<tr><td class="where">${hud(r.at)}<em>on ${r.l} ${r.l>1?'lives':'life'}${r.then?', '+r.then:''}</em></td><td>${badge(r.k)}<span class="cap">${r.w}</span></td></tr>`).join('')}
  </tbody></table>`;
-function grid(p,x){
+function grid(x){
  return `<table><thead><tr><th class="where">Your location</th><th>1 life</th><th>2 lives</th><th>3+ lives</th></tr></thead><tbody>
- ${STOPS.map(s=>`<tr><td class="where">${s.hud.map(hud).join('<i>or</i>')}</td>${[1,2,3].map(l=>`<td>${cell(p.out(x,s,l))}</td>`).join('')}</tr>`).join('')}
+ ${STOPS.map(s=>`<tr><td class="where">${s.hud.map(hud).join('<i>or</i>')}</td>${[1,2,3].map(l=>`<td>${cell(out(x,s,l))}</td>`).join('')}</tr>`).join('')}
  </tbody></table>`;
 }
-document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
- <h2>${p.n?`<span class="n">Proposal ${p.n}:</span>`:''}${p.t}</h2>
- <p class="one">${p.short}</p>
- <p class="small mute">${p.rule}</p>
- <details><summary>Show every situation</summary>
- <div class="lbl">They died on the <small>(click to choose)</small></div>
- <div class="seg" role="group" aria-label="Which blind your opponent died on">
-  <button type="button" class="blind s" id="p${i}-small" data-p="${i}" data-x="1" aria-pressed="false" aria-label="Small Blind">Small</button>
-  <button type="button" class="blind b" id="p${i}-big" data-p="${i}" data-x="2" aria-pressed="true" aria-label="Big Blind">Big</button>
- </div>
- <div class="scroll" id="grid${i}">${grid(p,2)}</div>
- </details>
-</div>`).join('');
+document.getElementById('grid').innerHTML=grid(2);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
- const i=+b.dataset.p,x=+b.dataset.x;
- document.querySelectorAll(`.seg button[data-p="${i}"]`).forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
- document.getElementById('grid'+i).innerHTML=grid(P[i],x)}));
+ document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+ document.getElementById('grid').innerHTML=grid(+b.dataset.x)}));
 }
 </script>
 </body></html>
