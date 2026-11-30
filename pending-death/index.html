@@ -44,6 +44,8 @@ td{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;paddi
 td.where{font-weight:400}
 td.where i{font-style:normal;color:var(--mute);font-size:13px;margin:0 6px}
 .hud{display:inline-block;background:#3a4f63;border-radius:8px;padding:3px 9px;font:400 18px/1.1 var(--px);color:#d3dde6;margin:2px 0;white-space:nowrap}
+.hud .mc{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-left:3px;border:2px solid #0003;box-shadow:0 2px 0 #0b1118}
+.mc.s{border-radius:50%;background:#3f7fd1}.mc.b{border-radius:5px;background:#e0a72c}.mc.x{border-radius:50%;background:#c9463b}
 .lbl small{font:400 14px Inter,system-ui,sans-serif;color:var(--mute);margin-left:6px}
 .b{display:inline-block;font:400 19px/1 var(--px);border-radius:7px;padding:4px 9px;white-space:nowrap}
 .b-win{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
@@ -76,13 +78,16 @@ table.probs{min-width:0}
 {
 // Your location as the Enemy Location HUD shows it. next: the blind you have to finish next
 // (1 Small, 2 Big, 3 the PvP). play: you're in it.
+// HUD text, then the blind's chip (as the HUD draws it): s Small, b Big, x the PvP Boss.
 const STOPS=[
- {hud:['Shopping before Small Blind','Selecting Small Blind'],next:1,play:false},
- {hud:['Playing Small Blind'],next:1,play:true},
- {hud:['Shopping before Big Blind','Selecting Big Blind'],next:2,play:false},
- {hud:['Playing Big Blind'],next:2,play:true},
- {hud:['Shopping before PvP','Ready for PvP'],next:3,play:false}
+ {hud:[['Shopping before','s'],['Selecting','s']],next:1,play:false},
+ {hud:[['Playing','s']],next:1,play:true},
+ {hud:[['Shopping before','b'],['Selecting','b']],next:2,play:false},
+ {hud:[['Playing','b']],next:2,play:true},
+ {hud:[['Shopping before','x'],['Ready for PvP','']],next:3,play:false}
 ];
+const CHIP={s:'Small Blind',b:'Big Blind',x:'PvP Boss'};
+const hud=([t,c])=>`<span class="hud">${t}${c?` <span class="mc ${c}" role="img" aria-label="${CHIP[c]}" title="${CHIP[c]}"></span>`:''}</span>`;
 const B={win:['b-win','Win'],wait:['b-wait','Wait'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
 const badge=k=>`<span class="b ${B[k][0]}">${B[k][1]}</span>`;
 // left: blinds you still have to finish, counting the one they died on (x) and the one you're in.
@@ -117,7 +122,7 @@ const probs=fx=>`<div class="scroll"><table class="probs"><thead><tr><th></th><t
 const EX=['You\'re in the Big Blind shop on 2 lives','You\'re playing the Small Blind on 1 life and beat it','You\'re playing the Small Blind on 1 life and die on it'];
 function grid(p,x){
  return `<table><thead><tr><th class="where">Your location</th><th>1 life</th><th>2 lives</th><th>3+ lives</th></tr></thead><tbody>
- ${STOPS.map(s=>`<tr><td class="where">${s.hud.map(h=>`<span class="hud">${h}</span>`).join('<i>or</i>')}</td>${[1,2,3].map(l=>`<td>${badge(p.out(x,s,l))}</td>`).join('')}</tr>`).join('')}
+ ${STOPS.map(s=>`<tr><td class="where">${s.hud.map(hud).join('<i>or</i>')}</td>${[1,2,3].map(l=>`<td>${badge(p.out(x,s,l))}</td>`).join('')}</tr>`).join('')}
  </tbody></table>`;
 }
 document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
