@@ -150,7 +150,7 @@ const PROBLEMS=[
 const SCEN=[
  {at:['Shopping before','b'],l:2,then:'',c:[['wait','Told, so you skip Big'],['win','1 blind left, 2 lives'],['win','You could skip'],['win','1 blind left, 2 lives']]},
  {at:['Shopping before','s'],l:2,then:'',c:[['wait','Told, so you skip both'],['wait','2 blinds left, 2 lives'],['win','You could skip'],['hid','Play on as normal']]},
- {at:['Playing','s'],l:1,then:'and beat it',c:[['win','Then skip Big'],['win','Then skip Big'],['win','You survived it'],['hid','Still not told: play on']]},
+ {at:['Playing','s'],l:1,then:'and beat it',c:[['wait','Still have to get past Big'],['wait','1 blind left, 1 life'],['win','You survived it'],['hid','Still not told: play on']]},
  {at:['Playing','s'],l:1,then:'and die on it',c:[['draw','Though they got further'],['draw','Though they got further'],['draw','Though they got further'],['lose','They got further']]}
 ];
 const heads=`<th>Today</th>${P.slice(1).map(p=>`<th>Proposal ${p.n}</th>`).join('')}`;
