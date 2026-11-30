@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When Your Opponent Runs Out of Lives</title>
+<title>Change what happens when opponent loses last life to blind</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: short rules explainer for Balatro MP players, same as Fairer Draws.
-   IDEA: one ante laid out as a track of where you could be when your opponent dies.
-   PICTURE: the ante track up top, then one panel per system: its own Small/Big toggle, a where-you-are x lives grid, examples.
+   IDEA: one panel per system, each a where-you-are x lives grid.
+   PICTURE: per system, its own Small/Big toggle, the grid, verdicts and a problems table.
    COLOUR and TYPE: midnight swirl, slate panels, gold for wins; Jersey 10 + Inter.
-   LAYOUT: title + four rules, the track with its toggle, then one panel per system. */
+   LAYOUT: title, then one panel per system. */
 :root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--red:#ec6a5c;--px:"Jersey 10",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#141d27}
@@ -33,13 +33,6 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .seg button{font:400 22px/1 var(--px);color:var(--ink);background:var(--panel2);border:3px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 #0b1118}
 .seg button[aria-pressed=true]{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
 .seg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.track{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:8px 2px 6px}
-.stop{flex:1 1 0;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
-.arrow{align-self:center;color:var(--mute);font:400 26px var(--px);flex:none;margin-top:-22px}
-.chip{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:400 17px/.9 var(--px);border:4px solid #0003;box-shadow:0 4px 0 #0b1118,inset 0 -5px 0 #0003}
-.chip.s{background:#3f7fd1}.chip.b{background:#e0a72c;color:#2a1a05}.chip.x{background:#c9463b}
-.shop{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;background:#33485b;border:3px solid var(--edge);font:400 17px/.9 var(--px);color:var(--mute);box-shadow:0 4px 0 #0b1118}
-.stop small{font-size:13px;color:var(--mute);line-height:1.25;max-width:13ch}
 .scroll{overflow-x:auto}
 table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px}
 th{font:400 20px/1 var(--px);color:var(--gold);text-align:left;padding:4px 6px;white-space:nowrap}
@@ -63,20 +56,13 @@ table.probs{min-width:0}
 .verdict{background:var(--panel2);border-left:5px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:15px;margin-top:12px}
 .verdict.bad{border-left-color:var(--red)}
 
-@media(max-width:600px){.chip,.shop{width:54px;height:54px;font-size:15px}.stop{min-width:76px}}
+
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
 
 <div class="panel">
-<h1>When your opponent runs out of lives <span class="tag">Proposal</span></h1>
-</div>
-
-<div class="panel">
-<h2>One ante</h2>
-<p>Your opponent loses their last life on the Small or Big Blind. Here's where you could be.</p>
-<div class="track" id="track"></div>
-<p class="small mute">Shops are named after the blind that comes next, like the Enemy Location HUD: the Small Blind shop is the one straight after the PvP. Each failed blind costs one life.</p>
+<h1>Change what happens when opponent loses last life to blind <span class="tag">Proposal</span></h1>
 </div>
 
 <div id="props"></div>
@@ -130,9 +116,6 @@ const PROBLEMS=[
 ];
 const probs=fx=>`<div class="scroll"><table class="probs"><thead><tr><th>Problem</th><th class="st">Fixed?</th></tr></thead><tbody>${PROBLEMS.map(([t,d],i)=>`<tr><td><b>${i+1} \u00b7 ${t}</b><em>${d}</em></td><td class="st">${fx[i]?'<span class="ok" aria-label="Fixed">\u2713</span>':'<span class="no" aria-label="Not fixed">\u2717</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 const EX=['You\'re in the Big Blind shop on 2 lives','You\'re playing the Small Blind on 1 life and beat it','You\'re playing the Small Blind on 1 life and die on it'];
-document.getElementById('track').innerHTML=STOPS.map((s,i)=>{
- const pic=s.kind==='shop'?`<span class="shop">Shop</span>`:`<span class="chip ${s.kind}">${s.kind==='s'?'Small':s.kind==='b'?'Big':'Boss'}</span>`;
- return (i?'<span class="arrow" aria-hidden="true">›</span>':'')+`<div class="stop">${pic}<small>${s.name}${s.sub?'<br>'+s.sub:''}</small></div>`}).join('');
 function grid(p,x){
  const rows=STOPS.filter(s=>s.next<=x),past=x===1?'Big Blind shop or later':'PvP Boss shop or later';
  return `<table><thead><tr><th class="where">You're in</th><th>1 life</th><th>2 lives</th><th>3+ lives</th></tr></thead><tbody>
