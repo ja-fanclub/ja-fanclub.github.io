@@ -67,6 +67,7 @@ table.probs{min-width:0}
 
 <div class="panel">
 <h1>Change what happens when opponent loses last life to blind <span class="tag">Proposal</span></h1>
+<p class="mute">Three proposals to fix this mechanic, each one going further than the last.</p>
 </div>
 
 <div id="props"></div>
@@ -126,7 +127,7 @@ function grid(p,x){
  </tbody></table>`;
 }
 document.getElementById('props').innerHTML=P.map((p,i)=>`<div class="panel">
- <h2>${p.n?`<span class="n">${p.n}</span>`:''}${p.t}</h2>
+ <h2>${p.n?`<span class="n">Proposal ${p.n}:</span>`:''}${p.t}</h2>
  <p>${p.rule}</p>
  <div class="lbl">They died on the <small>(click to choose)</small></div>
  <div class="seg" role="group" aria-label="Which blind your opponent died on">
