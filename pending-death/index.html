@@ -77,7 +77,7 @@ td.where em{display:block;font-weight:400;font-style:normal;color:var(--mute);fo
 <div class="rules">
  <div><b>Today</b>You're told right away. Get past that blind to win. Lose your last life first and it's a draw.</div>
  <div><b>1 · Lives vs blinds</b>Win right away if you have more lives than blinds left to finish. Otherwise get past it.</div>
- <div><b>2 · Could you skip?</b>In a shop or on blind select you win right away. In a blind, finish it.</div>
+ <div><b>2 · Could you skip?</b>Win right away if you could still skip past it. Only finish a blind if you're on your last life.</div>
  <div><b>3 · Hidden</b>You're told nothing until you enter that blind or get past it. Die before it and they win.</div>
 </div>
 <div class="legend">
@@ -129,10 +129,10 @@ const P=[
   ex:['2 blinds left and 2 lives, so you wait. You know they\'re out, so you skip both and win.','A draw, even though your opponent got further.'],
   v:['Nobody waits when they can\'t lose.','Still told early, and dying first is still a draw, so being behind is still a safety net.'],bad:true},
  {n:'2',t:'Could you skip past it?',
-  rule:'If you\'re in a shop or on blind select, you win right away, since you could skip there anyway. If you\'re in a blind, finish it: survive and you win, lose your last life and it\'s a draw. Lives never matter.',
-  out:(x,s,l)=>s.next>x||!s.play?'win':'fin',told:'Right away',early:'draw',
+  rule:'Win right away if you could still skip past that blind. In a shop or on blind select you could skip there. In a blind with 2+ lives, failing it still leaves you a life to skip on. Only on your last life in a blind do you finish it: survive and you win, lose your last life and it\'s a draw.',
+  out:(x,s,l)=>s.next>x||!s.play||l>1?'win':'fin',told:'Right away',early:'draw',
   ex:['You\'re in a shop, so you win right away.','You were in a blind and lost your last life, so it\'s a draw.'],
-  v:['Very simple, and you never wait more than one blind.','It accepts that skipping makes the wait pointless. Being behind is still rewarded, and you\'re still told early.'],bad:true},
+  v:['Very simple: you only wait on your last life, and never more than the blind you\'re in.','It accepts that skipping makes the wait pointless. You\'re still told early, and dying first is still a draw, so being behind is still a safety net.'],bad:true},
  {n:'3',t:'Hidden until you enter it',
   rule:'You\'re told nothing until you enter that blind or get past it, so you choose to skip or play without knowing. Skip it and you win. Enter it with 2+ lives and you win. Enter it on your last life and you must finish it. Lose your last life on an earlier blind and they win, because they got further.',
   out:(x,s,l)=>s.next>x?'win':s.play&&s.next===x?(l>1?'win':'fin'):'hid',told:'When you enter it or get past it',early:'lose',
