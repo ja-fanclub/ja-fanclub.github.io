@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When Your Opponent Runs Out of Lives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: short rules explainer for Balatro MP players, same as Fairer Draws.
+   IDEA: one ante laid out as a track, with the blind your opponent died on flagged.
+   PICTURE: the ante track up top, then one panel per proposal with a where-you-are x lives grid.
+   COLOUR and TYPE: midnight swirl, slate panels, gold for wins; Jersey 10 + Inter.
+   LAYOUT: title + four rules, the track with its toggle, then one panel per system. */
+:root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--red:#ec6a5c;--px:"Jersey 10",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#141d27}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.swirl{position:fixed;inset:-30%;z-index:-1;background:radial-gradient(40% 35% at 30% 30%,#5b3474dd,transparent 70%),radial-gradient(45% 40% at 72% 62%,#1d6a72dd,transparent 70%),radial-gradient(30% 30% at 60% 20%,#7a3a4acc,transparent 70%),conic-gradient(from 0deg,#17222e,#1d2c3a,#1a2433,#17222e)}
+@media(prefers-reduced-motion:no-preference){.swirl{animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,12px) 40px}
+.panel{background:var(--panel);border:3px solid var(--edge);border-radius:14px;box-shadow:0 6px 0 #0b1118;padding:clamp(14px,2.5vw,24px);margin-bottom:22px}
+h1,h2{font-family:var(--px);font-weight:400;line-height:1;margin:0 0 .4em;text-wrap:balance;text-shadow:0 3px 0 #0b1118}
+h1{font-size:clamp(42px,7vw,60px)}h2{font-size:32px}
+h2 .n{color:var(--gold);margin-right:10px}
+p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px}
+.tag{display:inline-block;background:#f2a541;color:#2a1a05;font:400 20px var(--px);border-radius:8px;padding:0 10px;box-shadow:0 3px 0 #b2741f;text-shadow:none;vertical-align:middle;margin-left:6px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.rules div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.rules b{display:block;font:400 24px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.lbl{font:400 22px/1 var(--px);color:var(--gold);margin:18px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
+.legend>span{display:inline-flex;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.seg span{font-size:15px;color:var(--mute);margin-right:4px}
+.seg button{font:400 22px/1 var(--px);color:var(--ink);background:var(--panel2);border:3px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 #0b1118}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
+.seg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.track{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:26px 2px 6px}
+.stop{flex:1 1 0;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
+.arrow{align-self:center;color:var(--mute);font:400 26px var(--px);flex:none;margin-top:-22px}
+.chip{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:400 17px/.9 var(--px);border:4px solid #0003;box-shadow:0 4px 0 #0b1118,inset 0 -5px 0 #0003}
+.chip.s{background:#3f7fd1}.chip.b{background:#e0a72c;color:#2a1a05}.chip.x{background:#c9463b}
+.shop{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;background:#33485b;border:3px solid var(--edge);font:400 17px/.9 var(--px);color:var(--mute);box-shadow:0 4px 0 #0b1118}
+.stop small{font-size:13px;color:var(--mute);line-height:1.25;max-width:13ch}
+.flag{position:absolute;top:-24px;background:var(--red);color:#fff;font:400 16px/1 var(--px);padding:3px 8px;border-radius:6px;box-shadow:0 3px 0 #8f2f26;white-space:nowrap}
+.stop.dead .chip{outline:4px solid var(--red);outline-offset:3px}
+.stop.after{opacity:.45}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px}
+th{font:400 20px/1 var(--px);color:var(--gold);text-align:left;padding:4px 6px;white-space:nowrap}
+th.where{width:34%}
+td{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:8px;font-size:14px}
+td.where{font-weight:600}
+td.where em{display:block;font-weight:400;font-style:normal;color:var(--mute);font-size:13px}
+.b{display:inline-block;font:400 19px/1 var(--px);border-radius:7px;padding:4px 9px;white-space:nowrap}
+.b-win{background:var(--gold);color:#2a1a05;box-shadow:0 3px 0 #b2741f}
+.b-wait{background:#4a5d70;color:var(--ink);box-shadow:0 3px 0 #2c3a47}
+.b-fin{background:#f2a541;color:#2a1a05;box-shadow:0 3px 0 #b2741f}
+.b-hid{background:#6d5a9e;color:#fff;box-shadow:0 3px 0 #463a68}
+.b-lose{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f2f26}
+.b-draw{background:#8b97a3;color:#15202b;box-shadow:0 3px 0 #5d6873}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.facts div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.facts b{display:block;font:400 20px/1 var(--px);color:var(--gold);margin-bottom:6px}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ex div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.ex b{display:block;font:400 20px/1.05 var(--px);color:var(--mute);margin-bottom:6px}
+.verdict{background:var(--panel2);border-left:5px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:15px;margin-top:12px}
+.verdict.bad{border-left-color:var(--red)}
+@media(max-width:820px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rules,.facts,.ex{grid-template-columns:minmax(0,1fr)}.chip,.shop{width:54px;height:54px;font-size:15px}.stop{min-width:76px}}
+</style></head><body>
+<div class="swirl" aria-hidden="true"></div>
+<div class="wrap">
+
+<div class="panel">
+<h1>When your opponent runs out of lives <span class="tag">Proposal</span></h1>
+<p>In a 1v1, your opponent loses their last life on the Small or Big Blind while you're somewhere else in the ante. What happens to you? Here's how it works today and three ways to change it.</p>
+<div class="rules">
+ <div><b>Today</b>You're told right away. Get past that blind to win. Lose your last life first and it's a draw.</div>
+ <div><b>1 · Lives vs blinds</b>Win right away if you have more lives than blinds left to finish. Otherwise get past it.</div>
+ <div><b>2 · Could you skip?</b>In a shop or on blind select you win right away. In a blind, finish it.</div>
+ <div><b>3 · Hidden</b>You're told nothing until you enter that blind or get past it. Die before it and they win.</div>
+</div>
+<div class="legend">
+ <span><span class="b b-win">Win</span>you win right away</span>
+ <span><span class="b b-wait">Wait</span>get past that blind first</span>
+ <span><span class="b b-fin">Finish it</span>survive this blind to win</span>
+ <span><span class="b b-hid">Not told</span>play on as normal</span>
+</div>
+</div>
+
+<div class="panel">
+<h2>One ante</h2>
+<div class="seg" role="group" aria-label="Which blind your opponent died on">
+ <span>Your opponent died on the</span>
+ <button type="button" id="die-small" data-x="1" aria-pressed="false">Small Blind</button>
+ <button type="button" id="die-big" data-x="2" aria-pressed="true">Big Blind</button>
+</div>
+<div class="track" id="track"></div>
+<p class="small mute">Shops are named after the blind that comes next, like the Enemy Location HUD: the Small Blind shop is the one straight after the PvP. Each failed blind costs one life.</p>
+</div>
+
+<div id="props"></div>
+
+<p class="small mute">Covers 1v1 Nemesis only. If the Ante timer takes your opponent's last life, you've already readied for the PvP, so you win right away under every system.</p>
+</div>
+
+<script>
+{
+// Stops in one ante. next: the blind you have to finish next (1 Small, 2 Big). play: you're in it.
+const STOPS=[
+ {id:'shopS',name:'Small Blind shop',sub:'after the PvP',next:1,play:false,kind:'shop'},
+ {id:'playS',name:'Small Blind',sub:'playing it',next:1,play:true,kind:'s'},
+ {id:'shopB',name:'Big Blind shop',sub:'after the Small',next:2,play:false,kind:'shop'},
+ {id:'playB',name:'Big Blind',sub:'playing it',next:2,play:true,kind:'b'},
+ {id:'boss',name:'PvP Boss',sub:'',next:3,play:false,kind:'x'}
+];
+const B={win:['b-win','Win'],wait:['b-wait','Wait'],fin:['b-fin','Finish it'],hid:['b-hid','Not told'],lose:['b-lose','They win'],draw:['b-draw','Draw']};
+const badge=k=>`<span class="b ${B[k][0]}">${B[k][1]}</span>`;
+// x: the blind they died on (1 or 2); s: where you are; l: your lives.
+const P=[
+ {n:'',t:'Today',
+  rule:'You\'re told right away, wherever you are. You must get past that blind (beat it or skip it). Lose your last life first and it\'s a draw.',
+  out:(x,s,l)=>s.next>x?'win':'wait',told:'Right away',early:'draw',
+  ex:['You\'re told at once, so you skip the Small and Big Blinds and win.','A draw, even though your opponent got further.'],
+  v:['Being behind is a safety net: the worst you can get is a draw.','You\'re told early, so you can play around it, like skipping to safety.'],bad:true},
+ {n:'1',t:'Lives vs blinds left',
+  rule:'Win right away if you have more lives than blinds left to finish, counting the one you\'re in. Each failed blind costs one life, so you can\'t run out first. Otherwise, get past that blind.',
+  out:(x,s,l)=>s.next>x||l>x-s.next+1?'win':'wait',told:'Right away',early:'draw',
+  ex:['2 blinds left and 2 lives, so you wait. You know they\'re out, so you skip both and win.','A draw, even though your opponent got further.'],
+  v:['Nobody waits when they can\'t lose.','Still told early, and dying first is still a draw, so being behind is still a safety net.'],bad:true},
+ {n:'2',t:'Could you skip past it?',
+  rule:'If you\'re in a shop or on blind select, you win right away, since you could skip there anyway. If you\'re in a blind, finish it: survive and you win, lose your last life and it\'s a draw. Lives never matter.',
+  out:(x,s,l)=>s.next>x||!s.play?'win':'fin',told:'Right away',early:'draw',
+  ex:['You\'re in a shop, so you win right away.','You were in a blind and lost your last life, so it\'s a draw.'],
+  v:['Very simple, and you never wait more than one blind.','It accepts that skipping makes the wait pointless. Being behind is still rewarded, and you\'re still told early.'],bad:true},
+ {n:'3',t:'Hidden until you enter it',
+  rule:'You\'re told nothing until you enter that blind or get past it, so you choose to skip or play without knowing. Skip it and you win. Enter it with 2+ lives and you win. Enter it on your last life and you must finish it. Lose your last life on an earlier blind and they win, because they got further.',
+  out:(x,s,l)=>s.next>x?'win':s.play&&s.next===x?(l>1?'win':'fin'):'hid',told:'When you enter it or get past it',early:'lose',
+  ex:['You\'re told nothing and play on. Skip the Big Blind or enter it with 2+ lives and you win. Fail the Small Blind first and you enter the Big on 1 life, so you have to finish it.','Your opponent wins: they got further than you.'],
+  v:['No early info and no safety net for being behind, so there\'s no reason to stall. Whoever gets further wins.','Hidden on your own game, so a modified client could still read it.'],bad:false}
+];
+let X=2;
+function track(){
+ document.getElementById('track').innerHTML=STOPS.map((s,i)=>{
+  const dead=s.play&&s.next===X,after=s.next>X;
+  const pic=s.kind==='shop'?`<span class="shop">Shop</span>`:`<span class="chip ${s.kind}">${s.kind==='s'?'Small':s.kind==='b'?'Big':'Boss'}</span>`;
+  return (i?'<span class="arrow" aria-hidden="true">›</span>':'')+`<div class="stop${dead?' dead':''}${after?' after':''}">${dead?'<span class="flag">Opponent out</span>':''}${pic}<small>${s.name}${s.sub?'<br>'+s.sub:''}</small></div>`}).join('');
+}
+function props(){
+ const rows=STOPS.filter(s=>s.next<=X),past=X===1?'Big Blind shop or later':'PvP Boss shop or later';
+ document.getElementById('props').innerHTML=P.map(p=>`<div class="panel">
+ <h2>${p.n?`<span class="n">${p.n}</span>`:''}${p.t}</h2>
+ <p>${p.rule}</p>
+ <div class="lbl">Where you are when they die</div>
+ <div class="scroll"><table><thead><tr><th class="where">You're in</th><th>1 life</th><th>2 lives</th><th>3 lives</th></tr></thead><tbody>
+ ${rows.map(s=>`<tr><td class="where">${s.name}<em>${s.sub}</em></td>${[1,2,3].map(l=>`<td>${badge(p.out(X,s,l))}</td>`).join('')}</tr>`).join('')}
+ <tr><td class="where">Already past it<em>${past}</em></td>${[1,2,3].map(()=>`<td>${badge('win')}</td>`).join('')}</tr>
+ </tbody></table></div>
+ <div class="facts">
+  <div><b>When you find out</b>${p.told}</div>
+  <div><b>Lose your last life before getting past it</b>${badge(p.early)} ${p.early==='lose'?'unless it\'s on that same blind, then it\'s a draw':''}</div>
+ </div>
+ <div class="lbl">Examples (they died on the Big Blind)</div>
+ <div class="ex">
+  <div><b>You're in the Small Blind shop on 2 lives</b>${p.ex[0]}</div>
+  <div><b>You're playing the Small Blind on 1 life and lose it</b>${p.ex[1]}</div>
+ </div>
+ <div class="verdict">${p.v[0]}</div>
+ <div class="verdict bad">${p.v[1]}</div>
+</div>`).join('');
+}
+function pick(x){X=x;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.x===X)));track();props()}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.x)));
+pick(2);
+}
+</script>
+</body></html>
