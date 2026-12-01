@@ -6,7 +6,7 @@
 <style>
 /* VOICE: short rules explainer for Balatro MP players.
    IDEA: two decks side by side, before and after the shuffle, under both systems.
-   PICTURE: per example, unshuffled decks, then the new and old shuffles with lines joining cards that share a ticket.
+   PICTURE: per example, unshuffled decks, then the new and old shuffles with lines joining partners.
    COLOUR and TYPE: midnight swirl, slate panels, cream cards, gold for upgraded matches; Jersey 10 + Inter.
    LAYOUT: title + three rules, starting deck, then one panel per example. */
 :root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--px:"Jersey 10",system-ui,sans-serif}
@@ -72,13 +72,14 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
-<p>This is an attempt to show how the proposed change to The Order would affect your draws. In each example, players A and B start with the same deck below, then make a few changes, like upgrading cards, using Death or buying cards.</p>
-<p>You'll see both decks unshuffled, then shuffled with the new system and with the old one (the mod today). A line joins two cards that get the same ticket, which means they come up at about the same point in each player's deck. How it works is explained at the bottom.</p>
+<p>This is an attempt to show how the proposed change to The Order would affect your draws.</p>
+<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same point in the draw. The proposal only changes who your upgraded cards are partnered with. Today, a Gold K♠ is partnered with their K♠, whatever's been done to it. Under the proposal, upgraded cards are partnered by importance: your biggest build with their biggest build, your best upgrade with their best upgrade.</p>
+<p>In each example, A and B start with the deck below and make a few changes. You'll see both decks before the shuffle, then the draw order with the new system and with the old one (the mod today). A line joins two partners. A card with no line has no partner and comes up somewhere random. The exact rules are at the bottom.</p>
 <div class="legend">
  <span><span class="c e-gold"><span class="rk">8</span><span class="su">♦</span><span class="en">GOLD</span></span>enhancement</span>
  <span><span class="c"><span class="rk">K</span><span class="su">♠</span><span class="sl sl-Red"></span></span>seal</span>
- <span><span style="display:inline-block;width:6px;height:30px;border-radius:3px;background:var(--gold)"></span>two upgraded cards, same ticket</span>
- <span><span style="display:inline-block;width:4px;height:30px;border-radius:2px;background:#6b7b8a"></span>any other pair, same ticket</span>
+ <span><span style="display:inline-block;width:6px;height:30px;border-radius:3px;background:var(--gold)"></span>two upgraded partners</span>
+ <span><span style="display:inline-block;width:4px;height:30px;border-radius:2px;background:#6b7b8a"></span>other partners</span>
 </div>
 </div>
 
@@ -90,68 +91,44 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 
 <div id="ex"></div>
 
-<p class="small mute">Unshuffled rows show plain cards sorted like a hand, then the grouped cards, split by dashed lines. Ticket numbers are made up.</p>
+<p class="small mute">Before-shuffle rows show plain cards sorted like a hand, then the cards in the partner line, split by dashed lines into groups of identical cards.</p>
 
 <div class="panel how">
 <h2>Exactly how it works</h2>
-<div class="howgrid"><div>
-<h3>Both systems</h3>
-<p>A <b>ticket list</b> is a list of random numbers made from the seed, like 0.08, then 0.71, then 0.33. Every shuffle, each list gets new numbers, and both players get exactly the same ones.</p>
-<p>Each card is assigned to one ticket list and takes a number from it, its <b>ticket</b>. The 1st card assigned to a list gets its 1st number, the 2nd card its 2nd number, and so on. Then the deck is sorted by ticket, lowest drawn first. That's the whole shuffle.</p>
-<p>Two cards line up across players when they take the same number from the same list. The only difference between the two systems is which list each card uses, and in what order.</p>
 <h3>Old system (the mod today)</h3>
 <ul>
-<li><b>One ticket list per suit and rank.</b> K♠ has a list, 7♥ has a list. All Stone cards share one Stone list.</li>
-<li><b>Upgrades never change the list.</b> A Gold K♠ still uses the K♠ list.</li>
-<li><b>Copies line up by an added-up score.</b> If you have several K♠, the one with the highest edition + seal + enhancement score takes the 1st ticket.</li>
+<li><b>Your card's partner is their card with the same suit and rank.</b> All Stone cards count as one kind.</li>
+<li><b>Upgrades never change the partner.</b> A Gold K♠ is still partnered with their K♠.</li>
+<li><b>Copies pair up by an added-up score.</b> If you each have several K♠, your copy with the highest edition + seal + enhancement score partners their highest, and so on.</li>
 </ul>
 <h3>New system</h3>
 <ol>
-<li><b>Plain cards with no identical copy</b> keep their own suit-and-rank list, like today.</li>
-<li><b>Every other card goes into a group:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
-<li><b>A group is a set of identical cards</b> (same rank, suit, enhancement, edition and seal). A group can be a single card if it's upgraded. Groups are put in order: groups with upgrades first and plain groups last (so decks full of natural duplicates, like Erratic, don't push the upgraded cards back). Then bigger groups first. Groups of the same size go by a fixed list of all 180 upgrade combos (best first, e.g. Glass before Steel before Lucky before Gold), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
-<li><b>The groups form one line that takes tickets from one shared list in order,</b> so your 1st card in line meets their 1st, your 2nd meets their 2nd, and so on.</li>
+<li><b>Plain cards you have one copy of</b> keep the same partners as today.</li>
+<li><b>Every other card joins the partner line:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
+<li><b>The line is made of groups of identical cards</b> (same rank, suit, enhancement, edition and seal). A single upgraded card is a group of one. Upgraded groups go first and plain groups last, so decks full of natural duplicates, like Erratic, don't push the upgraded cards back. Then bigger groups first. Groups of the same size go by a fixed list of all 180 upgrade combos (best first, e.g. Glass before Steel before Lucky before Gold), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
+<li><b>Your 1st card in line partners their 1st,</b> your 2nd partners their 2nd, and so on.</li>
 </ol>
 <h3>What it does</h3>
 <ul>
-<li><b>Your most important cards meet theirs.</b> Your biggest Death build meets their biggest build, whatever the cards. Your best single upgrade meets their best single upgrade.</li>
-<li><b>Upgraded cards almost always meet something upgraded.</b> If you each have one Gold card, they meet. If you have Glass and they have Gold, those meet too.</li>
-<li><b>Death removes a card.</b> The converted card leaves its old list, so the opponent's copy of it has no twin.</li>
+<li><b>Your most important cards partner theirs.</b> Your biggest Death build partners their biggest build, whatever the cards. Your best single upgrade partners their best single upgrade.</li>
+<li><b>Upgraded cards are almost always partnered with something upgraded.</b> If you each have one Gold card, they're partners. If you have Glass and they have Gold, those are partners too.</li>
+<li><b>Death changes partners.</b> The converted card joins the line, so the opponent's copy of the card it used to be loses its partner.</li>
 </ul>
 <h3>Limits</h3>
-<p>The old system doesn't line up upgraded cards or builds at all. The first two limits below can't be fixed by any shuffle rule: each game shuffles its own deck without seeing the other player's, so it can't know which of your cards has a match on their side. Fixing them would need the server to see both decks and line them up.</p>
+<p>The old system doesn't partner upgraded cards or builds at all. The first two limits below can't be fixed by any shuffle rule: each game shuffles its own deck without seeing the other player's, so it can't know which of your cards has a match on their side. Fixing them would need the server to see both decks.</p>
 <ul>
-<li><b>Same upgrade isn't guaranteed to meet.</b> With Glass + Gold against a lone Gold, your Glass is first in line and meets their Gold.</li>
-<li><b>Size differences shift the line.</b> If your first group is bigger or smaller than theirs, the cards after it meet a card one or more places off.</li>
-<li><b>One real trade-off:</b> the old system lines up the same card with a different upgrade (your Gold K♠ with their plain or Steel K♠). The new one doesn't, because an upgraded card leaves its suit-and-rank list.</li>
+<li><b>The same upgrade isn't guaranteed to be partnered.</b> With Glass + Gold against a lone Gold, your Glass is first in line and partners their Gold.</li>
+<li><b>Size differences shift the line.</b> If your first group is bigger or smaller than theirs, the cards after it partner a card one or more places off.</li>
+<li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain or Steel K♠). The new one doesn't, because an upgraded card joins the line instead.</li>
 </ul>
 <h3>Active questions</h3>
 <ul>
 <li><b>Size or upgrade first?</b> Right now bigger groups go first and the upgrade order only breaks ties. It might be better to order every group by upgrade, whatever its size.</li>
-<li><b>One line or one list per group?</b> Giving each group its own list (your 2nd group always meets their 2nd) stops size differences shifting later groups, but leaves a few more upgraded cards with no partner. In simulations it was slightly better for exact matches and slightly worse for leaving cards alone, with drift about the same.</li>
+<li><b>One line or one per group?</b> Partnering group by group (your 2nd group always partners their 2nd) stops size differences shifting later groups, but leaves a few more upgraded cards with no partner. In simulations it was slightly better for exact matches and slightly worse for unpartnered cards, with drift about the same.</li>
 <li><b>Is the upgrade order right?</b> The 180-combo list was ranked by top players and can still change with community input.</li>
 </ul>
-</div>
-<aside class="ex1">
-<b class="t">Example</b>
-<p class="s">The seed makes these ticket lists:</p>
-<div class="lists"><span><b>K♠</b> .08</span><span><b>7♥</b> .71</span><span><b>Gold</b> .33, then .90</span></div>
-<p class="s">Each card takes a ticket:</p>
-<div class="take">
- <div><span class="c "><span class="rk">K</span><span class="su">♠</span></span><i>→</i><span class="n">.08</span><em>K♠ list</em></div>
- <div><span class="c "><span class="rk" style=color:#d0392f>7</span><span class="su" style=color:#d0392f>♥</span></span><i>→</i><span class="n">.71</span><em>7♥ list</em></div>
- <div><span class="c  e-gold up"><span class="rk" style=color:#d0392f>8</span><span class="su" style=color:#d0392f>♦</span><span class=en>GOLD</span></span><i>→</i><span class="n">.33</span><em>Gold list, 1st</em></div>
- <div><span class="c  e-gold up"><span class="rk">2</span><span class="su">♣</span><span class=en>GOLD</span></span><i>→</i><span class="n">.90</span><em>Gold list, 2nd</em></div>
-</div>
-<p class="s">Sort by ticket, lowest first:</p>
-<div class="sorted">
- <div><span class="c "><span class="rk">K</span><span class="su">♠</span></span><span class="n">1st</span></div>
- <div><span class="c  e-gold up"><span class="rk" style=color:#d0392f>8</span><span class="su" style=color:#d0392f>♦</span><span class=en>GOLD</span></span><span class="n">2nd</span></div>
- <div><span class="c "><span class="rk" style=color:#d0392f>7</span><span class="su" style=color:#d0392f>♥</span></span><span class="n">3rd</span></div>
- <div><span class="c  e-gold up"><span class="rk">2</span><span class="su">♣</span><span class=en>GOLD</span></span><span class="n">4th</span></div>
-</div>
-</aside>
-</div>
+<h3>Under the hood</h3>
+<p class="mute">For anyone curious: the seed makes lists of random numbers, one per suit and rank plus one for the partner line, and both players get the same lists. Each card takes the next number from its list, and the deck is drawn lowest number first. Partners are two cards that take the same number from the same list, which is why they come up at about the same point.</p>
 </div>
 </div>
 
@@ -169,21 +146,21 @@ function build({up={},add=[],death=[],kill=[]}={}){
 }
 const EX=[
  {t:'Gold on different cards',ch:['A: K♠ → Gold','B: 7♥ → Gold'],a:{up:{KS:{e:'gold'}}},b:{up:{'7H':{e:'gold'}}},
-  v:'<b>New:</b> each Gold card is the only upgraded card in its deck, so each is 1st in its player\'s line and takes the line\'s 1st ticket. Same ticket, same draw. <b>Old:</b> the Gold K♠ takes a ticket from the K♠ list and the Gold 7♥ from the 7♥ list, two unrelated numbers. A\'s Gold K♠ meets B\'s plain K♠ instead.'},
+  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.'},
  {t:'Death builds',ch:['A: J♥ → Glass, Death turns 3♥ and 9♠ into Glass J♥, K♠ → Gold','B: Q♦ gets a Red seal, Death turns 8♦ and 4♣ into Red-seal Q♦, 7♥ → Steel'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH']]},b:{up:{QD:{sl:'Red'},'7H':{e:'steel'}},death:[['8D','QD'],['4C','QD']]},
-  v:'<b>New:</b> both builds are groups of 3, the biggest group in each deck, so they fill spots 1–3 of the line and take the same three tickets. The Gold K♠ and Steel 7♥ are the only other upgraded cards, so both are 4th in line and share the 4th ticket. <b>Old:</b> the three Glass J♥ take tickets from the J♥ list, where B only has one plain J♥. So one Jack meets that plain card and the other two meet nothing, and the same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ each meet the other player\'s plain copy.'},
+  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.'},
  {t:'Several groups',ch:['A: J♥ → Glass, Death turns 3♥, 9♠ into Glass J♥, Red seal on 6♠, Death turns 8♦ into Red-seal 6♠, Death turns 4♣ into 9♥','B: Q♦ → Steel, Death turns 8♦, 4♣ into Steel Q♦, 5♥ → Lucky, Death turns 3♥ into Lucky 5♥, 10♣ → Bonus, Death turns 9♠ into Bonus 10♣'],
   a:{up:{JH:{e:'glass'},'6S':{sl:'Red'}},death:[['3H','JH'],['9S','JH'],['8D','6S'],['4C','9H']]},
   b:{up:{QD:{e:'steel'},'5H':{e:'lucky'},'10C':{e:'bonus'}},death:[['8D','QD'],['4C','QD'],['3H','5H'],['9S','10C']]},
-  v:'<b>New:</b> spots 1–3 are each deck\'s group of 3, so the Glass Jacks meet the Steel Queens. A\'s only upgraded pair is the Red-seal 6♠s. B has two, so the upgrade order decides: Lucky before Bonus, and the Lucky 5♥s take spots 4–5 to meet the 6♠s. A\'s plain 9♥ pair goes after every upgraded group, so it takes spots 6–7 and meets B\'s Bonus 10♣s. <b>Old:</b> every card stays in its own suit and rank list, and none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card meets another.'},
+  v:'<b>New:</b> the groups of 3 come first, so the Glass Jacks are partnered with the Steel Queens. Next, A has one upgraded pair (the Red-seal 6♠) and B has two. The upgrade order puts Lucky before Bonus, so the Lucky 5♥ partner the 6♠. A\'s plain 9♥ pair comes after every upgraded group, so it partners B\'s Bonus 10♣. <b>Old:</b> none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card is partnered with another.'},
  {t:'Messy with builds',ch:['A: J♥ → Glass, Death turns 3♥, 9♠, 4♣ into Glass J♥, K♠ → Gold, adds Lucky J♣','B: Q♦ gets a Red seal, Death turns 8♦, 4♣ into Red-seal Q♦, adds a 2♥, Death turns 9♠ into 2♥, 7♥ → Gold, adds Lucky Q♣'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH'],['4C','JH']],add:[['J','C',{e:'lucky'}]]},
   b:{up:{QD:{sl:'Red'},'7H':{e:'gold'}},add:[['2','H',{}],['Q','C',{e:'lucky'}]],death:[['8D','QD'],['4C','QD'],['9S','2H']]},
-  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. Both start the line, so the first three meet, but A\'s 4th Jack takes spot 4, which on B\'s side is the next group, the Lucky Q♣. From there A is one spot behind. Lucky comes before Gold in the upgrade order, so A\'s Lucky J♣ (spot 5) meets B\'s Gold 7♥, and A\'s Gold K♠ (spot 6) meets one of B\'s plain 2♥, which go last as a plain group. B\'s other 2♥ is 7th in a line where A only has 6, so it has no twin. <b>Old:</b> none of these cards share a suit and rank with an upgraded card of the other player, so none of the upgraded cards meet.'},
+  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.'},
  {t:'Different plain cards',ch:['A: Q♦ → Gold, Hanged Man destroys 4♣, 10♣ and 3♥','B: 6♠ → Gold, buys a plain 4♦, J♠ and 9♥'],
   a:{up:{QD:{e:'gold'}},kill:['4C','10C','3H']},b:{up:{'6S':{e:'gold'}},add:[['4','D',{}],['J','S',{}],['9','H',{}]]},
-  v:'<b>New:</b> the Gold Q♦ and Gold 6♠ are each 1st in line, so they still meet. Plain one-off cards keep their own lists, so every plain card both players have still meets its twin. Cards only one player has get a ticket with no twin: A\'s destroyed 4♣, 10♣ and 3♥, B\'s new 4♦ and J♠, and the plain Q♦ and 6♠ that only one side still has. B\'s bought 9♥ makes a pair with B\'s original 9♥, so both move into B\'s line after the Gold. That leaves A\'s 9♥ with no twin. Same ticket doesn\'t mean same draw, though: B\'s 6 extra cards slot in between, so the Golds come up 8th for A and 14th for B. <b>Old:</b> the plain cards meet the same way and the 9♥s meet, but each Gold card meets the other player\'s plain copy instead of the other Gold.'}
+  v:'<b>New:</b> the Gold Q♦ and Gold 6♠ are each deck\'s only upgrade, so they\'re still partners. Plain cards both players have keep their usual partners. Cards only one player has get no partner: B\'s copies of A\'s destroyed 4♣, 10♣ and 3♥, B\'s new 4♦ and J♠, and the plain Q♦ and 6♠ that only one side still has. B\'s bought 9♥ makes a pair with B\'s original, so both join B\'s line after the Gold, leaving A\'s 9♥ without a partner. Partners come up at about the same point, not exactly: B\'s 6 extra cards push things back, so the Golds come up 8th for A and 14th for B. <b>Old:</b> plain cards are partnered the same way and the 9♥ are partners, but each Gold card is partnered with the other player\'s plain copy.'}
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
@@ -205,12 +182,12 @@ document.getElementById('deck').innerHTML=BASE.map(([r,s])=>card({r,s})).join(''
 const fx=t=>t.toFixed(2).replace(/^0/,'');
 function track(A,B,n,shuffled){
  const cols=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`;
- const cellA=(c,k)=>`<div class="cell${c.sep?' sep':''}">${shuffled?`<span class="num">${ord(k+1)}</span><span class="tk">${fx(c.t)}</span>`:''}${card(c,shuffled)}</div>`;
- const cellB=(c,k)=>`<div class="cell${c.sep?' sep':''}">${card(c,shuffled)}${shuffled?`<span class="tk">${fx(c.t)}</span><span class="num">${ord(k+1)}</span>`:''}</div>`;
+ const cellA=(c,k)=>`<div class="cell${c.sep?' sep':''}">${shuffled?`<span class="num">${ord(k+1)}</span>`:''}${card(c,shuffled)}</div>`;
+ const cellB=(c,k)=>`<div class="cell${c.sep?' sep':''}">${card(c,shuffled)}${shuffled?`<span class="num">${ord(k+1)}</span>`:''}</div>`;
  return `<div class="scroll"><div class="track" style="--minw:${28+n*36}px">${shuffled?'<svg aria-hidden="true"></svg>':''}
-  <span class="who" style="top:${shuffled?26:8}px">A</span><div class="row${shuffled?'':' u'}" ${cols}>${A.map(cellA).join('')}</div>
+  <span class="who" style="top:${shuffled?18:8}px">A</span><div class="row${shuffled?'':' u'}" ${cols}>${A.map(cellA).join('')}</div>
   <div class="gap${shuffled?'':' s'}"></div>
-  <span class="who" style="bottom:${shuffled?26:8}px">B</span><div class="row b${shuffled?'':' u'}" ${cols}>${B.map(cellB).join('')}</div></div></div>`;
+  <span class="who" style="bottom:${shuffled?18:8}px">B</span><div class="row b${shuffled?'':' u'}" ${cols}>${B.map(cellB).join('')}</div></div></div>`;
 }
 const byT=d=>d.slice().sort((x,y)=>x.t-y.t);
 const hv=r=>RV[r]||+r;
@@ -227,9 +204,9 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
  return `<div class="panel"><h2><span class="n">${i}</span>${e.t}</h2>
  <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
- <div class="lbl">Unshuffled</div>${track(inHand(A),inHand(B),n,false)}
- <div class="lbl">Shuffled, new system</div>${track(...tidy(newShuffle(A),newShuffle(B),e.fix),n,true)}
- <div class="lbl">Shuffled, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
+ <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
+ <div class="lbl">Draw order, new system</div>${track(...tidy(newShuffle(A),newShuffle(B),e.fix),n,true)}
+ <div class="lbl">Draw order, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
  <div class="verdict${e.bad?' bad':''}">${e.v}</div></div>`}).join('');
 function lines(){
  document.querySelectorAll('.track').forEach(tr=>{const svg=tr.querySelector('svg');if(!svg)return;
