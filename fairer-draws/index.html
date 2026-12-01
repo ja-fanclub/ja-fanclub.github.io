@@ -85,6 +85,12 @@ details.idea>summary{color:#8fc3f0}
 .divbar{width:6px;margin:0 8px;border-radius:3px;background:#8fc3f0;flex:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
 .stats div{background:var(--panel2);border:2px solid var(--edge);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute)}.stats b{display:block;font:400 26px/1 var(--px);color:var(--ink)}
+.tiers{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.trow{display:flex;gap:10px;align-items:center;background:var(--panel2);border:2px solid var(--edge);border-radius:10px;padding:6px 8px;cursor:pointer}
+.trow>b{font:400 24px/1 var(--px);color:#8fc3f0;min-width:22px;text-align:center}.trow>div{display:flex;flex-wrap:wrap;gap:5px}
+.trow.new{border-style:dashed;opacity:.8}
+.chip{font:inherit;font-size:13px;background:#141d27;color:var(--ink);border:2px solid #3a4a5a;border-radius:8px;padding:3px 8px;cursor:pointer}
+.chip.pick{border-color:#8fc3f0;background:#8fc3f033}.chip.bad{border-color:#ec6a5c}
 .verdict.idea{border-left-color:#8fc3f0}.idea-part{margin-top:18px;padding-top:6px;border-top:3px dashed #8fc3f055}.idea-part .lbl{color:#8fc3f0}
 .legend{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
 .legend>span{display:inline-flex;gap:8px;align-items:center}
@@ -188,7 +194,7 @@ const EX=[
  {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. New: the Glass builds meet, but the Red seals miss each other by one place. Old: nothing upgraded meets.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥ (the one to copy with DNA), Lucky 5♠, Lucky 7♣, Gold 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠ (the one to copy with DNA), Steel 3♥, Steel 10♣, Bonus K♦'],
   la:['JH glass x3','JH glass Red','5S lucky','7C lucky','8D gold','2C','6H','9S','4D','8C'],
   lb:['QS glass x2','QS glass Red','3H steel','10C steel','KD bonus','2C','6H','9S','4D','8C'],
-  v:'<b>New:</b> the Glass groups go first: A has 3 Glass J♥ and B has 2 Glass Q♠, so two of A\'s Jacks meet B\'s Queens. Next in line is each player\'s best single upgrade, the Red-seal Glass card. But A\'s Glass group is one card longer, so B\'s Red-seal Q♠ meets A\'s 3rd Glass J♥, and A\'s Red-seal J♥ meets a Steel 3♥. After that, A\'s two Luckies meet B\'s Steel 10♣ and Bonus K♦, and A\'s Gold 8♦ has no partner. Sorting by upgrade before size would put both Red seals first in line, so they\'d meet; you can try that in the idea lab. <b>Old:</b> none of A\'s upgraded cards shares a suit and rank with one of B\'s, so no upgraded card has a partner, and whether the Red seals come up together is pure chance.'}
+  v:'<b>New:</b> the Glass groups go first: A has 3 Glass J♥ and B has 2 Glass Q♠, so two of A\'s Jacks meet B\'s Queens. Next in line is each player\'s best single upgrade, the Red-seal Glass card. But A\'s Glass group is one card longer, so B\'s Red-seal Q♠ meets A\'s 3rd Glass J♥, and A\'s Red-seal J♥ meets a Steel 3♥. After that, A\'s two Luckies meet B\'s Steel 10♣ and Bonus K♦, and A\'s Gold 8♦ has no partner. Sorting by larger groups first, where a Red-seal Glass card always goes ahead of a plain Glass one, would put both Red seals first in line, so they\'d meet. You can try it in the idea lab. <b>Old:</b> none of A\'s upgraded cards shares a suit and rank with one of B\'s, so no upgraded card has a partner, and whether the Red seals come up together is pure chance.'}
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
@@ -270,10 +276,10 @@ const DECKS=[
  {t:'Gold on different cards',note:'The simplest case: both players have the same 12 cards, and each turns a different one Gold. A golds the K♠, B golds the 7♥.',
   a:['KS gold','3H','9S','8D','QD','4C','7H','JH','10C','9H','6S','5H'],
   b:['KS','3H','9S','8D','QD','4C','7H gold','JH','10C','9H','6S','5H']},
- {t:'Post Deja-vu, with dna',note:'Each player has one Red-seal card they want to draw so they can copy it with DNA. A\'s is a Red-seal Glass J♥ among 4 Glass J♥. B\'s is a Red-seal Glass Q♠ among 3 Glass Q♠. Do the two Red seals come up together?',
+ {t:'Post Deja-vu, with dna',note:'The same decks as example 3. Each player has one Red-seal card they want to draw so they can copy it with DNA: A\'s Red-seal Glass J♥ among 3 Glass J♥, and B\'s Red-seal Glass Q♠ among 2 Glass Q♠. Do the two Red seals come up together?',
   watch:'Red',
-  a:['JH glass x4','JH glass Red','KS lucky','7C Purple','3D Purple','8D gold','QH holo','5S bonus x2','2C','6H','9S','10D'],
-  b:['QS glass x3','QS glass Red','9C steel Purple','2H Blue','6D bonus x2','10H foil','4C mult','KD gold','AH lucky','2C','6H','9S','7S','8H']},
+  a:['JH glass x3','JH glass Red','5S lucky','7C lucky','8D gold','2C','6H','9S','4D','8C'],
+  b:['QS glass x2','QS glass Red','3H steel','10C steel','KD bonus','2C','6H','9S','4D','8C']},
  {t:'Mid-game builds',note:'Different builds of different sizes, and a spread of single upgrades.',
   a:['JH glass x5','KS lucky Red','7C lucky Red','2S bonus Red','8D gold','8C gold','QH holo','5S Purple x2','10D steel Blue','3C','9H','4D','6S'],
   b:['5H lucky x4','KD steel Red x3','QS glass','3C mult Red','10H foil','7S poly','JC gold','JS gold Purple','2H Blue','AS lucky','9H','4D','6S','8C','2D']},
@@ -291,15 +297,30 @@ const CFGS=[
  {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0}},
  {t:'+ divider per upgrade tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0}},
  {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1}},
- {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}}];
+ {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}},
+ {t:'Larger groups first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0,useTiers:1}}];
 const TN=['','Polychrome','Glass or Red seal','Holo','Foil','Other upgrades','Plain'];
-const S={deck:0,cfg:0,seed:1,...CFGS[0].c};
+// larger groups: every combination of edition, seal and Glass-or-not
+const EDS=['poly','holo','foil','none'],SLS=['Red','Gold','Purple','Blue','none'];
+const ALLC=[];for(const ed of EDS)for(const sl of SLS)for(const g of [1,0])ALLC.push(ed+'|'+sl+'|'+g);
+const cpart=k=>{const [ed,sl,g]=k.split('|');return {ed,sl,g:+g}};
+const ckey=c=>(c.ed||'none')+'|'+(c.sl||'none')+'|'+(c.e==='glass'?1:0);
+const clabel=k=>{const {ed,sl,g}=cpart(k);return [{poly:'Poly',holo:'Holo',foil:'Foil'}[ed],sl!=='none'?sl+' seal':'',g?'Glass':''].filter(Boolean).join(' + ')||'Nothing'};
+// X is strictly better than Y: same or better on every part, and not identical
+const dom=(x,y)=>{const X=cpart(x),Y=cpart(y);return x!==y&&(Y.ed==='none'||X.ed===Y.ed)&&(Y.sl==='none'||X.sl===Y.sl)&&X.g>=Y.g};
+const defTier=k=>{const {ed,sl,g}=cpart(k),P=ed==='poly',R=sl==='Red';return P&&R&&g?0:P&&R?1:P&&g?2:R&&g?3:R?4:P?5:g?6:(ed!=='none')?7:8};
+const TDEF=()=>{const t=Array.from({length:9},()=>[]);ALLC.forEach(k=>t[defTier(k)].push(k));return t};
+let TIERS=TDEF();try{const v=JSON.parse(localStorage.getItem('fd-tiers')||'null');if(Array.isArray(v)&&v.flat().length===ALLC.length)TIERS=v}catch(e){}
+const saveT=()=>{TIERS=TIERS.filter(t=>t.length);try{localStorage.setItem('fd-tiers',JSON.stringify(TIERS))}catch(e){}};
+const tierOf=k=>TIERS.findIndex(t=>t.includes(k));
+const badSet=()=>{const b=new Set();for(const x of ALLC)for(const y of ALLC)if(dom(x,y)&&tierOf(x)>tierOf(y))b.add(x);return b};
+const S={deck:0,cfg:0,seed:1,useTiers:0,pick:null,...CFGS[0].c};
 const tk=(key,i)=>(h(S.seed+'|'+key+'#'+i)%1000003)/1000003;
 function labShuffle(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
  const inLine=c=>!S.twins||isUp(c)||n[ik(c)]>1,gk=c=>S.group==='same'?ik(c):c.r+c.s;
  const G=new Map();d.filter(inLine).forEach(c=>{const k=gk(c);if(!G.has(k))G.set(k,[]);G.get(k).push(c)});
  const gs=[...G.entries()].map(([k,cs])=>{cs.sort((a,b)=>qcmp(q7(a),q7(b))||a.sid-b.sid);const up=cs.some(isUp);return {k,cs,up,size:cs.length,q:q7(cs[0]),tier:up?q7(cs[0])[0]:6,r:cs[0].r,s:cs[0].s}});
- gs.sort((a,b)=>(S.upFirst?(b.up-a.up):0)||(S.order==='size'?(b.size-a.size)||qcmp(a.q,b.q):qcmp(a.q,b.q)||(b.size-a.size))||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||(a.k<b.k?-1:1));
+ gs.sort((a,b)=>(S.upFirst?(b.up-a.up):0)||(S.useTiers?tierOf(ckey(a.cs[0]))-tierOf(ckey(b.cs[0])):0)||(S.order==='size'?(b.size-a.size)||qcmp(a.q,b.q):qcmp(a.q,b.q)||(b.size-a.size))||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||(a.k<b.k?-1:1));
  const segs=new Map(),cnt={};
  for(const g of gs){const base=(S.dUp?(g.up?'Upgraded':'Plain groups'):'')+(S.dTier?(S.dUp&&!g.up?'':(S.dUp?': ':'')+TN[g.tier]):'');
   let key=base||'The line',label=key;if(S.dGroup){cnt[base]=(cnt[base]||0)+1;key=base+'#'+cnt[base];label=(base?base+', ':'')+'group '+cnt[base]}
@@ -339,6 +360,7 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
  <div class="ctl"><span class="t">Or set</span>
   <label><input type="checkbox" data-k="twins" ${S.twins?'checked':''}>plain one-offs keep their twin</label>
   <label><input type="checkbox" data-k="upFirst" ${S.upFirst?'checked':''}>upgraded groups first</label>
+  <label><input type="checkbox" data-k="useTiers" ${S.useTiers?'checked':''}>larger groups first</label>
   <label>sort by <select data-k="order"><option value="size" ${S.order==='size'?'selected':''}>size, then upgrade</option><option value="quality" ${S.order==='quality'?'selected':''}>upgrade, then size</option></select></label>
   <label><input type="checkbox" data-k="dUp" ${S.dUp?'checked':''}>divider before plain groups</label>
   <label><input type="checkbox" data-k="dTier" ${S.dTier?'checked':''}>divider per upgrade tier</label>
@@ -357,9 +379,26 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
  <div class="scroll"><div class="segs">${segView(SA,SB)}</div></div>
  <p class="small mute">Each blue bar is a divider. Within a section, cards in the same column are partners. A dashed gap means the other player has no card there.</p>
  <div class="lbl">Draw order</div>${aligned([SA.cards,SB.cards],30)}
+ ${tierEditor()}
  </div>`}
+function tierEditor(){const bad=badSet();
+ return `<div class="lbl" style="font-size:28px;margin-top:26px">Larger groups</div>
+ <p>Some cards are strictly better than others: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card, and any seal or edition beats none. With <b>larger groups first</b> on, every card goes by its larger group before anything else, then by size and upgrade as usual inside it. Each combination of edition, seal and Glass (or not Glass) is listed below. Lucky, Steel and the other enhancements count as "not Glass" here; they still decide the order inside a group.</p>
+ <p class="small mute">Click a combination to pick it up, then click a group to drop it there, or "new group" to start one. A red outline means that combination is in a lower group than a card it's strictly better than.</p>
+ <div class="tiers">${TIERS.map((t,i)=>`<div class="trow" data-tier="${i}"><b>${i+1}</b><div>${t.map(k=>`<button class="chip${S.pick===k?' pick':''}${bad.has(k)?' bad':''}" data-combo="${k}">${clabel(k)}</button>`).join('')}</div></div>`).join('')}
+ <div class="trow new" data-tier="new"><b>+</b><div class="small mute">new group</div></div></div>
+ <div class="ctl"><button data-treset="1">Reset to the default groups</button><button data-tcopy="1">Copy as text</button>${bad.size?`<span class="small" style="color:#ec6a5c">${bad.size} combination${bad.size>1?'s are':' is'} below a card ${bad.size>1?'they\'re':'it\'s'} strictly better than</span>`:'<span class="small mute">No conflicts: every strictly better card is in the same group or higher.</span>'}</div>`}
+const tierText=()=>TIERS.map((t,i)=>`${i+1}. ${t.map(clabel).join(', ')}`).join('\n');
 el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.deck!=null)S.deck=+b.dataset.deck;else if(b.dataset.cfg!=null){S.cfg=+b.dataset.cfg;Object.assign(S,CFGS[S.cfg].c)}else if(b.dataset.seed)S.seed++;render()});
+ if(b.dataset.deck!=null)S.deck=+b.dataset.deck;else if(b.dataset.cfg!=null){S.cfg=+b.dataset.cfg;Object.assign(S,{useTiers:0},CFGS[S.cfg].c)}else if(b.dataset.seed)S.seed++;
+ else if(b.dataset.combo){S.pick=S.pick===b.dataset.combo?null:b.dataset.combo}
+ else if(b.dataset.treset){TIERS=TDEF();saveT();S.pick=null}
+ else if(b.dataset.tcopy){try{navigator.clipboard.writeText(tierText());b.textContent='Copied'}catch(e){};return}
+ render()});
+el.addEventListener('click',e=>{if(e.target.closest('button')||!S.pick)return;const r=e.target.closest('[data-tier]');if(!r)return;
+ const from=tierOf(S.pick);TIERS[from]=TIERS[from].filter(k=>k!==S.pick);
+ if(r.dataset.tier==='new')TIERS.push([S.pick]);else TIERS[+r.dataset.tier].push(S.pick);
+ S.pick=null;saveT();render()});
 el.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;S.cfg=-1;render()});
 render();
 globalThis.__lab={S,DECKS,CFGS,labBuild,labShuffle,stats,render};
