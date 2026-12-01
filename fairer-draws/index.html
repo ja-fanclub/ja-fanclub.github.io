@@ -328,6 +328,9 @@ function labBuild(list){const d=[];let i=0;for(const line of list){const t=line.
   if(/^x\d+$/.test(t[t.length-1]))n=+t.pop().slice(1);const k=t.shift(),o=upg(t.join(' '));
   for(let j=0;j<n;j++)d.push({r:k.slice(0,-1),s:k.slice(-1),sid:i++,...o})}return d}
 const DECKS=[
+ {t:'Gold on different cards',note:'The simplest case: both players have the same 12 cards, and each turns a different one Gold. A golds the K♠, B golds the 7♥.',
+  a:['KS gold','3H','9S','8D','QD','4C','7H','JH','10C','9H','6S','5H'],
+  b:['KS','3H','9S','8D','QD','4C','7H gold','JH','10C','9H','6S','5H']},
  {t:'Post Deja-vu, with dna',note:'Each player has one Red-seal card they want to draw so they can copy it with DNA. A\'s is a Red-seal Glass J♥ among 4 Glass J♥. B\'s is a Red-seal Glass Q♠ among 3 Glass Q♠. Do the two Red seals come up together?',
   watch:'Red',
   a:['JH glass x4','JH glass Red','KS lucky','7C Purple','3D Purple','8D gold','QH holo','5S bonus x2','2C','6H','9S','10D'],
