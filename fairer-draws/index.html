@@ -61,6 +61,8 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 @media(max-width:820px){.howgrid{grid-template-columns:minmax(0,1fr)}.ex1{position:static}}
 .verdict{background:var(--panel2);border-left:5px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:15px;margin-top:12px}
 .verdict.bad{border-left-color:#ec6a5c}
+.verdict ul{margin:.3em 0 .2em;padding-left:1.2em}.verdict li{margin:.25em 0}
+.tag.idea{background:#8fc3f0;box-shadow:0 3px 0 #4f86b8}
 .legend{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
 .legend>span{display:inline-flex;gap:8px;align-items:center}
 .legend .c{width:34px}.legend .c .rk{font-size:17px}.legend .c .su{font-size:12px}.legend .c .en{font-size:9px}
@@ -91,7 +93,11 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 
 <div id="ex"></div>
 
+
 <p class="small mute">Before-shuffle rows show plain cards sorted like a hand, then the cards in the partner line, split by dashed lines into groups of identical cards.</p>
+
+<div id="idol"></div>
+
 
 <div class="panel how">
 <h2>Exactly how it works</h2>
@@ -208,6 +214,45 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  <div class="lbl">Draw order, new system</div>${track(...tidy(newShuffle(A),newShuffle(B),e.fix),n,true)}
  <div class="lbl">Draw order, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
  <div class="verdict${e.bad?' bad':''}">${e.v}</div></div>`}).join('');
+
+// The Order's Idol ranking (api/the_order/idol_scoring.lua), vanilla ranks and suits
+function idolRank(d,jk={}){
+ const O=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SO2=['S','H','C','D'];
+ const nom=r=>({J:10,Q:10,K:10,A:11}[r]||+r),grp=r=>'JQK'.includes(r)&&r.length===1?'face':(nom(r)>=2&&nom(r)<=5?'low':null);
+ const EN={glass:.5,lucky:.01,bonus:.01,mult:.01},ED={poly:.5,holo:.25,foil:.25};
+ const by={},C=[];for(const c of d){if(c.e==='stone')continue;const k=c.r+c.s;let e=by[k];if(!e){e=by[k]={r:c.r,s:c.s,count:0,cards:[],wild:0};C.push(e)}e.count++;e.cards.push(c);if(c.e==='wild')e.wild++}
+ const rt={},wr={};let dr=0,tot=0;for(const e of C){if(rt[e.r]==null)dr++;rt[e.r]=(rt[e.r]||0)+e.count;wr[e.r]=(wr[e.r]||0)+e.wild;tot+=e.count}
+ const mean=tot/dr,pool={face:0,low:0},gr={face:0,low:0};for(const r in rt){const g=grp(r);if(g){pool[g]+=rt[r];gr[g]++}}
+ const r05=x=>Math.floor(x*20+.5)/20,sur=g=>Math.max(0,pool[g]-r05(mean*gr[g]));
+ const gs={face:.05*1.1*sur('face'),low:.05*sur('low')},rtg={face:jk.sb,low:jk.hack};
+ for(const e of C){const g=grp(e.r),we=(wr[e.r]||0)-e.wild,eff=e.count+we,rs=g?gs[g]:0;let seal=0,edn=0;
+  for(const c of e.cards){seal+=c.sl==='Red'?1:0;edn+=(ED[c.ed]||0)+(EN[c.e]||0)}
+  if(eff>=3&&g&&rtg[g])seal+=Math.min(eff,5);const q=seal+edn;e.hit=eff>=5;
+  if(e.hit)e.score=eff+rs+q;else{const need=5-eff,conv=(rt[e.r]||0)-e.count-we,pr=O[(O.indexOf(e.r)+12)%13],nb=by[pr+e.s];
+   const below=(nb?nb.count:0)+(wr[pr]||0)-(nb?nb.wild:0);
+   e.score=2*eff+.8*Math.min(3,Math.max(0,conv),need)+.7*Math.min(2,below,need)+rs+q*.5}}
+ return C.sort((a,b)=>(b.hit-a.hit)||(b.score-a.score)||(O.indexOf(b.r)-O.indexOf(a.r))||(SO2.indexOf(b.s)-SO2.indexOf(a.s)))}
+const idolPos=d=>{const p={};idolRank(d).forEach((e,i)=>p[e.r+e.s]=i);return p};
+function idolShuffle(d){const p=idolPos(d);return assign(d,c=>c.e==='stone'?'Stone':'Idol',()=>(a,b)=>p[a.r+a.s]-p[b.r+b.s]||sv(b)-sv(a)||a.sid-b.sid)}
+function inIdol(d){const p=idolPos(d),n={};d.forEach(c=>n[c.r+c.s]=(n[c.r+c.s]||0)+1);
+ const L=d.filter(c=>c.e!=='stone').sort((a,b)=>p[a.r+a.s]-p[b.r+b.s]||sv(b)-sv(a)||a.sid-b.sid);
+ return L.map((c,i)=>{const k=c.r+c.s,pk=i?L[i-1].r+L[i-1].s:k;return {...c,sep:k!==pk&&(n[k]>1||n[pk]>1)}})}
+{const e=EX[2],A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
+ document.getElementById('idol').innerHTML=`<div class="panel"><h2>What if the whole deck used the Idol order? <span class="tag idea">Idea</span></h2>
+ <p>The Order already ranks your deck for The Idol. It groups cards by suit and rank and puts the best group first: copies count most, then room to grow (cards a suit-change tarot or Strength could turn into copies), then quality like Red seals and Glass. This idea uses that same ranking for the whole draw: every card goes in one line in Idol order, and your 1st card partners their 1st.</p>
+ <p>Same decks as example 2, Several groups:</p>
+ <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
+ <div class="lbl">Before the shuffle, in Idol order</div>${track(inIdol(A),inIdol(B),n,false)}
+ <div class="lbl">Draw order, Idol line</div>${track(...tidy(idolShuffle(A),idolShuffle(B)),n,true)}
+ <div class="verdict"><b>The case for it:</b><ul>
+ <li><b>Every card has a partner.</b> With decks the same size, nothing comes up at random: all 12 of A's cards are partnered here, where the new system leaves 3 alone.</li>
+ <li><b>Builds still meet builds.</b> The Glass Jacks partner the Steel Queens, the Red-seal 6♠ partner the Lucky 5♥, and the 9♥ pair partners the Bonus 10♣, the same big matches as the new system.</li>
+ <li><b>Your Idol card partners theirs.</b> The Idol roll and the draw use the same order, weighted the same way, so the card the Idol picks for you is partnered with the card it picks for them. If the roll lands at 0.30, A's Idol card is the Red-seal 6♠ and B's is the Lucky 5♥, and those come up together.</li>
+ <li><b>One ranking to learn and tune.</b> It already exists, it already decides The Idol, and it ranks what you're building toward, not only what you hold.</li></ul></div>
+ <div class="verdict bad"><b>Where it struggles:</b><ul>
+ <li><b>Most upgrades count for nothing.</b> The Idol score ignores Gold, Steel and Stone and barely counts Lucky, Bonus and Mult, so a lone Gold card sits among the plain cards. In example 0, A's Gold K♠ would partner B's plain K♠, the same as today. Giving every upgrade a weight, like the 180-combo list, would fix this.</li>
+ <li><b>Plain cards lose their twins.</b> Everything shares one line, so one extra or missing card near the front shifts everything after it. In example 4, not one card would be partnered with its twin, and the Golds wouldn't meet.</li>
+ <li><b>Small changes can reorder the line.</b> A group's score depends on other cards, like a same-suit card one rank lower for Strength, so adding or removing one card can move groups you didn't touch.</li></ul></div></div>`}
 function lines(){
  document.querySelectorAll('.track').forEach(tr=>{const svg=tr.querySelector('svg');if(!svg)return;
   const box=tr.getBoundingClientRect(),bs=[...tr.querySelectorAll('.row.b .c')];let out='';
@@ -216,7 +261,7 @@ function lines(){
    out+=`<line x1="${ra.left+ra.width/2-box.left}" y1="${ra.bottom-box.top+2}" x2="${rb.left+rb.width/2-box.left}" y2="${rb.top-box.top-2}" stroke="${hot?'#f6c453':'#6b7b8a'}" stroke-width="${hot?5:2.5}" stroke-linecap="round"/>`});
   svg.innerHTML=out});
 }
-const ro=new ResizeObserver(lines);ro.observe(document.getElementById('ex'));
+const ro=new ResizeObserver(lines);ro.observe(document.getElementById('ex'));ro.observe(document.getElementById('idol'));
 if(document.fonts)document.fonts.ready.then(lines);
 lines();
 }
