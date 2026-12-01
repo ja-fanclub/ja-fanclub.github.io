@@ -63,7 +63,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .verdict.bad{border-left-color:#ec6a5c}
 .verdict ul{margin:.3em 0 .2em;padding-left:1.2em}.verdict li{margin:.25em 0}
 .tag.idea{background:#8fc3f0;box-shadow:0 3px 0 #4f86b8}
-.big{font-size:19px}.c.dim{opacity:.5}
+.big{font-size:19px}.lbl.sys{font-size:32px;margin-top:22px}.c.dim{opacity:.5}
 .swatch{display:inline-block;width:22px;height:30px;border-radius:5px}.swatch.hot{background:#f6c45333;border:2px solid var(--gold)}.swatch.gapc{border:2px dashed #6b7b8a}
 .al{display:grid;gap:3px 4px;align-items:center;padding-left:28px;position:relative}
 .al .col{display:grid;grid-template-rows:14px auto auto 14px;justify-items:center;align-items:center;gap:4px;border-radius:7px;padding:3px 2px}.al .num{height:14px;line-height:14px}
@@ -108,11 +108,11 @@ details.idea>summary{color:#8fc3f0}
 </div>
 </div>
 
-<p class="small mute" style="margin:-10px 4px 18px">Each example also has a folded idea in blue (the whole deck sorted like The Idol). The idea lab at the bottom lets you try other ways of sorting on big, messy decks.</p>
+<p class="small mute" style="margin:-10px 4px 18px">The idea lab at the bottom lets you try other ways of sorting on bigger, messier decks.</p>
 
 <div class="panel">
 <h2>Starting deck</h2>
-<p>Both players start with these 12 cards.</p>
+<p>In examples 0–3, both players start with these 12 cards. Example 4 uses bigger decks of its own.</p>
 <div class="deck" id="deck"></div>
 </div>
 
@@ -121,7 +121,6 @@ details.idea>summary{color:#8fc3f0}
 
 
 
-<div id="idol"></div>
 
 
 <div class="panel how">
@@ -178,37 +177,22 @@ function build({up={},add=[],death=[],kill=[]}={}){
 }
 const EX=[
  {t:'Gold on different cards',hd:'Each player golds a different card. New: the two Golds come up together. Old: they don\'t.',ch:['A: K♠ → Gold','B: 7♥ → Gold'],a:{up:{KS:{e:'gold'}}},b:{up:{'7H':{e:'gold'}}},
-  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.',
-  iv:'<b>Idol order:</b> each Gold card is the best upgrade among single cards, so each is 1st in line and they\'re partners, and the Idol picks them on the same rolls. Every card has a partner, but A has no plain K♠ and B has no plain 7♥, so the plain cards from Q down to 7 are one place off. Only 4 of the 10 shared plain cards meet their twin.'},
+  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.'},
  {t:'Death builds',hd:'Both players build with Death. New: the builds come up together, and so do the other upgrades.',ch:['A: J♥ → Glass, Death turns 3♥ and 9♠ into Glass J♥, K♠ → Gold','B: Q♦ gets a Red seal, Death turns 8♦ and 4♣ into Red-seal Q♦, 7♥ → Steel'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH']]},b:{up:{QD:{sl:'Red'},'7H':{e:'steel'}},death:[['8D','QD'],['4C','QD']]},
-  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.',
-  iv:'<b>Idol order:</b> the builds have the most copies, so they come first and partner each other. The Gold K♠ and Steel 7♥ are the best single upgrades, so they\'re next and partner too. All 12 of A\'s cards have a partner (the new system leaves 4 alone), but only the 6♠ and 5♥ meet their twins. The Idol lines up: a roll of 0.10 gives both players their build, and 0.30 gives the Gold K♠ and Steel 7♥.'},
- {t:'Several groups',hd:'Several builds each. New: they pair off biggest first.',ch:['A: J♥ → Glass, Death turns 3♥, 9♠ into Glass J♥, Red seal on 6♠, Death turns 8♦ into Red-seal 6♠, Death turns 4♣ into 9♥','B: Q♦ → Steel, Death turns 8♦, 4♣ into Steel Q♦, 5♥ → Lucky, Death turns 3♥ into Lucky 5♥, 10♣ → Bonus, Death turns 9♠ into Bonus 10♣'],
-  a:{up:{JH:{e:'glass'},'6S':{sl:'Red'}},death:[['3H','JH'],['9S','JH'],['8D','6S'],['4C','9H']]},
-  b:{up:{QD:{e:'steel'},'5H':{e:'lucky'},'10C':{e:'bonus'}},death:[['8D','QD'],['4C','QD'],['3H','5H'],['9S','10C']]},
-  v:'<b>New:</b> the groups of 3 come first, so the Glass Jacks are partnered with the Steel Queens. Next, A has one upgraded pair (the Red-seal 6♠) and B has two. The upgrade order puts Lucky before Bonus, so the Lucky 5♥ partner the 6♠. A\'s plain 9♥ pair comes after every upgraded group, so it partners B\'s Bonus 10♣. <b>Old:</b> none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card is partnered with another.',
-  iv:'<b>Idol order:</b> the groups of 3 come first, then the pairs by upgrade: Red-seal 6♠ partner Lucky 5♥, and A\'s plain 9♥ pair partners the Bonus 10♣. All 12 of A\'s cards have a partner (the new system leaves 3 alone), and the plain 7♥ and K♠ still meet their twins. The Idol lines up for any roll under 0.58, because both bars start with the same three groups.'},
+  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.'},
  {t:'Messy with builds',hd:'Builds of different sizes. New: the builds meet, but after them A is one place behind.',ch:['A: J♥ → Glass, Death turns 3♥, 9♠, 4♣ into Glass J♥, K♠ → Gold, adds Lucky J♣','B: Q♦ gets a Red seal, Death turns 8♦, 4♣ into Red-seal Q♦, adds a 2♥, Death turns 9♠ into 2♥, 7♥ → Gold, adds Lucky Q♣'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH'],['4C','JH']],add:[['J','C',{e:'lucky'}]]},
   b:{up:{QD:{sl:'Red'},'7H':{e:'gold'}},add:[['2','H',{}],['Q','C',{e:'lucky'}]],death:[['8D','QD'],['4C','QD'],['9S','2H']]},
-  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.',
-  iv:'<b>Idol order:</b> the first three Glass Jacks partner the Red-seal Queens. Then copies beat upgrades: B\'s plain 2♥ pair goes ahead of B\'s Lucky Q♣ and Gold 7♥, so A\'s 4th Jack and Lucky J♣ partner plain 2♥s, and B\'s Gold 7♥ partners a plain Q♦. All 13 of A\'s cards have a partner (B\'s plain 3♥ has none), and a roll of 0.40 gives A the Gold K♠ and B the Lucky Q♣, which are partners.'},
+  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.'},
  {t:'Red seals everywhere',hd:'Red seals everywhere. New: every upgrade meets an upgrade, but rarely the same one.',ch:['A: Red-seal Lucky K♠, Death turns 10♣ into Red-seal Lucky K♠, Red-seal Bonus 3♥, Red-seal Steel 9♠, Purple-seal Glass Q♦, Gold-seal Mult 8♦, Lucky 4♣, Blue seal on 7♥, Holo J♥, buys a Bonus 2♦','B: Red-seal Steel Q♦, Death turns 7♥ into Red-seal Steel Q♦, Red-seal Lucky 5♥, Death turns J♥ into Red-seal Lucky 5♥, Red-seal Bonus 6♠, Purple seal on 9♥, Purple-seal Steel 10♣, Gold-seal Glass 3♥, Foil Lucky 4♣, Mult 8♦, Hanged Man destroys 9♠, buys a Red-seal Lucky A♠ and a Steel 2♣'],
   a:{up:{KS:{e:'lucky',sl:'Red'},'3H':{e:'bonus',sl:'Red'},'9S':{e:'steel',sl:'Red'},QD:{e:'glass',sl:'Purple'},'8D':{e:'mult',sl:'Gold'},'4C':{e:'lucky'},'7H':{sl:'Blue'},JH:{ed:'holo'}},death:[['10C','KS']],add:[['2','D',{e:'bonus'}]]},
   b:{up:{QD:{e:'steel',sl:'Red'},'5H':{e:'lucky',sl:'Red'},'6S':{e:'bonus',sl:'Red'},'9H':{sl:'Purple'},'10C':{e:'steel',sl:'Purple'},'3H':{e:'glass',sl:'Gold'},'4C':{e:'lucky',ed:'foil'},'8D':{e:'mult'}},death:[['7H','QD'],['JH','5H']],kill:['9S'],add:[['A','S',{e:'lucky',sl:'Red'}],['2','C',{e:'steel'}]]},
-  v:'<b>New:</b> both decks are mostly upgrades. Each player\'s pair goes first, so A\'s Red-seal Lucky K♠ partner B\'s Red-seal Steel Q♦. Then the singles pair off by upgrade score, so all 10 of A\'s upgraded cards meet an upgraded card, but never the same upgrade: A\'s Red-seal Bonus 3♥ and Red-seal Steel 9♠ both meet a Red-seal Lucky 5♥. A\'s plain 9♥, 6♠ and 5♥ have no partner, and neither do B\'s plain K♠, Steel 2♣ and Mult 8♦. <b>Old:</b> cards partner by suit and rank, so upgrades only meet upgrades by luck, like the Purple-seal Glass Q♦ with a Red-seal Steel Q♦. 5 of B\'s upgraded cards have no partner, including a Red-seal Lucky 5♥ and the Red-seal Lucky A♠.',
-  iv:'<b>Idol order:</b> each player\'s biggest group is a Red-seal Lucky pair (K♠ for A, 5♥ for B), so they come first and partner, and any roll under 0.15 gives both players their Red-seal Lucky. Next, A\'s Red-seal Steel 9♠ meets B\'s Red-seal Steel Q♦, so 3 cards meet the exact same upgrade, which the new system never manages here. Every card has a partner, though A\'s plain cards meet B\'s leftovers rather than their twins.'},
- {t:'Lopsided',hd:'Lopsided decks. New: A has more upgrades than B, so A\'s extras have no one to meet.',ch:['A: Red-seal Lucky K♠, 9♥ and 4♣, Red-seal Bonus 5♥ and 3♥, Red-seal Steel Q♦, Death turns 6♠ into Red-seal Steel Q♦, Purple-seal Steel J♥, Polychrome 8♦, Hanged Man destroys 10♣ and 7♥','B: Red-seal Lucky 7♥, Purple-seal Bonus 10♣, Gold 6♠, buys a plain 2♠, 2♥, 2♣ and 2♦ and a Lucky 9♣'],
-  a:{up:{KS:{e:'lucky',sl:'Red'},'9H':{e:'lucky',sl:'Red'},'4C':{e:'lucky',sl:'Red'},'5H':{e:'bonus',sl:'Red'},'3H':{e:'bonus',sl:'Red'},QD:{e:'steel',sl:'Red'},JH:{e:'steel',sl:'Purple'},'8D':{ed:'poly'}},death:[['6S','QD']],kill:['10C','7H']},
-  b:{up:{'7H':{e:'lucky',sl:'Red'},'10C':{e:'bonus',sl:'Purple'},'6S':{e:'gold'}},add:[['2','S',{}],['2','H',{}],['2','C',{}],['2','D',{}],['9','C',{e:'lucky'}]]},
-  v:'<b>New:</b> A has 9 upgrades and B has 4, so only 4 of A\'s upgrades find an upgraded partner: the Red-seal Steel Q♦ pair meets B\'s Purple-seal Bonus 10♣ and Red-seal Lucky 7♥, and two of A\'s Red-seal Luckies meet the Gold 6♠ and Lucky 9♣. A\'s other 5 upgrades, including the Polychrome 8♦, have no partner, and 12 of B\'s 13 plain cards have none either. <b>Old:</b> 8 of A\'s upgrades meet B\'s plain copies, and none of B\'s 4 upgrades has a partner.',
-  iv:'<b>Idol order:</b> four of A\'s upgrades meet B\'s four, as in the new system, and A\'s other 5 upgrades meet plain cards instead of nothing, like the Red-seal Lucky 9♥ with a plain 5♥. Every one of A\'s 10 cards has a partner, but B\'s deck is 7 cards longer, so 7 of B\'s plain cards have none. B\'s best card, the Red-seal Lucky 7♥, partners A\'s Red-seal Steel Q♦, and a roll under 0.06 makes them both players\' Idol cards.'},
- {t:'Mixed copies',hd:'The same card with different upgrades. New: only identical copies count as a build.',ch:['A: Red-seal Lucky K♠, Death turns Q♦ into Red-seal Lucky K♠, buys a Purple-seal Steel K♠, Red-seal Bonus 5♥, buys a plain 5♥, Gold-seal Glass J♥, Blue-seal Steel 9♠, Mult 7♥','B: Red-seal Steel Q♦, Death turns 8♦ and 4♣ into Red-seal Steel Q♦, buys a Purple-seal Lucky Q♦, Red-seal Bonus 3♥, buys a Lucky 3♥, Red-seal Mult 7♥, Holo Gold-seal 10♣, Purple seal on 6♠'],
-  a:{up:{KS:{e:'lucky',sl:'Red'},'5H':{e:'bonus',sl:'Red'},JH:{e:'glass',sl:'Gold'},'9S':{e:'steel',sl:'Blue'},'7H':{e:'mult'}},death:[['QD','KS']],add:[['K','S',{e:'steel',sl:'Purple'}],['5','H',{}]]},
-  b:{up:{QD:{e:'steel',sl:'Red'},'3H':{e:'bonus',sl:'Red'},'7H':{e:'mult',sl:'Red'},'10C':{ed:'holo',sl:'Gold'},'6S':{sl:'Purple'}},death:[['8D','QD'],['4C','QD']],add:[['Q','D',{e:'lucky',sl:'Purple'}],['3','H',{e:'lucky'}]]},
-  v:'<b>New:</b> only identical cards form a group, so A\'s two Red-seal Lucky K♠ are a pair but the Purple-seal Steel K♠ is on its own, and B\'s three Red-seal Steel Q♦ are a group with the Purple-seal Lucky Q♦ on its own. The groups go first: A\'s pair meets two of B\'s Queens, and since A has no third copy, A\'s best single, the Red-seal Bonus 5♥, takes the third Queen. The other singles pair off by upgrade, so all 7 of A\'s upgrades meet an upgraded card. B\'s Purple-seal 6♠ and Lucky 3♥ have no partner. <b>Old:</b> A\'s three K♠ share one list, so only one meets B\'s plain K♠. A turned its Q♦ into a K♠, so none of B\'s four upgraded Q♦ has a partner.',
-  iv:'<b>Idol order:</b> the Idol groups by suit and rank, so all three K♠ are one group and all four Q♦ another, whatever their upgrades. They come first and partner: the two Red-seal Lucky K♠ and the Purple-seal Steel K♠ meet the three Red-seal Steel Q♦, and A\'s Red-seal Bonus 5♥ meets the Purple-seal Lucky Q♦. Any roll under 0.21 gives both players their K♠ or Q♦ build. Every card has a partner and all 7 of A\'s upgrades meet upgrades, but no plain card meets its twin.'}
+  v:'<b>New:</b> both decks are mostly upgrades. Each player\'s pair goes first, so A\'s Red-seal Lucky K♠ partner B\'s Red-seal Steel Q♦. Then the singles pair off by upgrade score, so all 10 of A\'s upgraded cards meet an upgraded card, but never the same upgrade: A\'s Red-seal Bonus 3♥ and Red-seal Steel 9♠ both meet a Red-seal Lucky 5♥. A\'s plain 9♥, 6♠ and 5♥ have no partner, and neither do B\'s plain K♠, Steel 2♣ and Mult 8♦. <b>Old:</b> cards partner by suit and rank, so upgrades only meet upgrades by luck, like the Purple-seal Glass Q♦ with a Red-seal Steel Q♦. 5 of B\'s upgraded cards have no partner, including a Red-seal Lucky 5♥ and the Red-seal Lucky A♠.'},
+ {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. New: the builds meet, but the Red seals just miss each other. Old: nothing upgraded meets at all.',ch:['A: 4 Glass J♥ and one Red-seal Glass J♥ (the one to copy with DNA), Lucky K♠, Purple seals on 7♣ and 3♦, Gold 8♦, Holo Q♥, two Bonus 5♠','B: 3 Glass Q♠ and one Red-seal Glass Q♠ (the one to copy with DNA), Purple-seal Steel 9♣, Blue seal on 2♥, two Bonus 6♦, Foil 10♥, Mult 4♣, Gold K♦, Lucky A♥'],
+  la:['JH glass x4','JH glass Red','KS lucky','7C Purple','3D Purple','8D gold','QH holo','5S bonus x2','2C','6H','9S','10D'],
+  lb:['QS glass x3','QS glass Red','9C steel Purple','2H Blue','6D bonus x2','10H foil','4C mult','KD gold','AH lucky','2C','6H','9S','7S','8H'],
+  v:'<b>New:</b> the biggest groups go first, so A\'s 4 Glass J♥ line up against B\'s 3 Glass Q♠, and A\'s 4th Jack meets one of B\'s Bonus 6♦. Then come the pairs of Bonus cards, then the single upgrades, best first. Both Red-seal Glass cards are the best single upgrade in their deck, but A\'s builds are one card longer, so A\'s Red seal is 7th in line and B\'s is 6th. They miss each other by one place: A\'s Red seal partners B\'s Purple-seal Steel 9♣, and B\'s partners A\'s second Bonus 5♠. Sorting by upgrade before size would put both Red seals first in line, so they\'d meet; you can try it in the idea lab. <b>Old:</b> partners go by suit and rank, and none of A\'s upgraded cards shares a suit and rank with one of B\'s, so no upgraded card has a partner. Whether the two Red seals come up together is pure chance.'}
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
@@ -239,11 +223,11 @@ function track(A,B,n,shuffled){
 }
 const byT=d=>d.slice().sort((x,y)=>x.t-y.t);
 // one column per moment in the draw: partners share a column, a card with no partner faces a gap
-function aligned([A,B],cw=36){const m=new Map();
+function aligned([A,B],cw=44){const m=new Map();
  A.forEach((c,i)=>m.set(c.slot,{t:c.t,a:c,ai:i}));B.forEach((c,i)=>{const o=m.get(c.slot)||{t:c.t};o.b=c;o.bi=i;m.set(c.slot,o)});
  const C=[...m.values()].sort((x,y)=>x.t-y.t),n=C.length;
  const crd=c=>c?card(isUp(c)?c:{...c,dim:1}):'<span class="hole"></span>',lab=(c,i)=>`<span class="num">${c?ord(i+1):''}</span>`;
- return `<div class="scroll"><div class="al" style="grid-template-columns:repeat(${n},minmax(${cw-8}px,1fr));min-width:${28+n*cw}px"><span class="who" style="top:18px">A</span><span class="who" style="bottom:18px">B</span>
+ return `<div class="scroll"><div class="al" style="grid-template-columns:repeat(${n},minmax(${cw}px,1fr));min-width:${28+n*(cw+4)}px"><span class="who" style="top:18px">A</span><span class="who" style="bottom:18px">B</span>
   ${C.map(o=>`<div class="col${o.a&&o.b&&isUp(o.a)&&isUp(o.b)?' hot':''}">${lab(o.a,o.ai)}${crd(o.a)}${crd(o.b)}${lab(o.b,o.bi)}</div>`).join('')}</div></div>`}
 const hv=r=>RV[r]||+r;
 function inHand(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
@@ -255,9 +239,12 @@ function inHand(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
 function tidy(A,B,fix={}){const m=new Map();[...A,...B].forEach(c=>{if(!m.has(c.slot))m.set(c.slot,Math.round((fix[c.slot]??c.t)*100))});
  const used=new Set(),fixed={};[...m.keys()].sort().forEach(k=>{let v=m.get(k);while(used.has(v))v=v%97+2;used.add(v);fixed[k]=v/100});
  [...A,...B].forEach(c=>c.t=fixed[c.slot]);return[byT(A),byT(B)]}
-// Idol order with: room to grow removed, quality = the 7 upgrade rules
-const IO=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],ISO=['S','H','C','D'];
-const inom=r=>({J:10,Q:10,K:10,A:11}[r]||+r),igrp=r=>(r==='J'||r==='Q'||r==='K')?'face':(inom(r)>=2&&inom(r)<=5?'low':null);
+const upg=str=>{const o={};for(const t of (str||'').split(/\s+/).filter(Boolean)){if(['poly','holo','foil'].includes(t))o.ed=t;else if(['Red','Gold','Purple','Blue'].includes(t))o.sl=t;else o.e=t}return o};
+// a deck is a list like 'JH glass Red', 'QS glass x3', '7C Purple', '2C' (plain)
+function labBuild(list){const d=[];let i=0;for(const line of list){const t=line.split(/\s+/);let n=1;
+  if(/^x\d+$/.test(t[t.length-1]))n=+t.pop().slice(1);const k=t.shift(),o=upg(t.join(' '));
+  for(let j=0;j<n;j++)d.push({r:k.slice(0,-1),s:k.slice(-1),sid:i++,...o})}return d}
+// upgrade quality from the 7 rules
 // 7 rules -> sortable key, smaller = better
 function q7(c,black){const ed=c.ed||'none',en=c.e||'plain',sl=c.sl||'none',glass=en==='glass',red=sl==='Red';
  const hf=black?{foil:3,holo:4}:{holo:3,foil:4};
@@ -267,61 +254,22 @@ function q7(c,black){const ed=c.ed||'none',en=c.e||'plain',sl=c.sl||'none',glass
  const edn=(black?{poly:0,foil:1,holo:2,none:3}:{poly:0,holo:1,foil:2,none:3})[ed]??4;
  return [lvl,seal,enh,edn]}
 const qcmp=(a,b)=>{for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
-function idol7(d,jk={}){
- const by={},C=[];for(const c of d){if(c.e==='stone')continue;const k=c.r+c.s;let e=by[k];if(!e){e=by[k]={r:c.r,s:c.s,count:0,cards:[],wild:0};C.push(e)}e.count++;e.cards.push(c);if(c.e==='wild')e.wild++}
- const rt={},wr={};let dr=0,tot=0;for(const e of C){if(rt[e.r]==null)dr++;rt[e.r]=(rt[e.r]||0)+e.count;wr[e.r]=(wr[e.r]||0)+e.wild;tot+=e.count}
- const mean=tot/dr,pool={face:0,low:0},gr={face:0,low:0};for(const r in rt){const g=igrp(r);if(g){pool[g]+=rt[r];gr[g]++}}
- const r05=x=>Math.floor(x*20+.5)/20,sur=g=>Math.max(0,pool[g]-r05(mean*gr[g]));
- const gs={face:.05*1.1*sur('face'),low:.05*sur('low')},rtg={face:jk.sb,low:jk.hack};
- for(const e of C){const g=igrp(e.r),eff=e.count+(wr[e.r]||0)-e.wild;e.hit=eff>=5;
-  e.score=(e.hit?1:2)*eff+(eff>=3&&g&&rtg[g]?Math.min(eff,5)*(e.hit?1:.5):0);e.bonus=g?gs[g]:0;
-  e.cards.sort((a,b)=>qcmp(q7(a),q7(b)));e.q=q7(e.cards[0])}
- return C.sort((a,b)=>(b.hit-a.hit)||(b.score-a.score)||qcmp(a.q,b.q)||(b.bonus-a.bonus)||(IO.indexOf(b.r)-IO.indexOf(a.r))||(ISO.indexOf(b.s)-ISO.indexOf(a.s)))}
-
-const idolPos=d=>{const p={};idol7(d).forEach((e,i)=>p[e.r+e.s]=i);return p};
-const idolCmp=p=>(a,b)=>p[a.r+a.s]-p[b.r+b.s]||qcmp(q7(a),q7(b))||a.sid-b.sid;
-const idolShuffle=d=>{const p=idolPos(d);return assign(d,c=>c.e==='stone'?'Stone':'Idol',()=>idolCmp(p))};
-function inIdol(d){const p=idolPos(d),n={};d.forEach(c=>n[c.r+c.s]=(n[c.r+c.s]||0)+1);
- const L=d.filter(c=>c.e!=='stone').sort(idolCmp(p));
- return L.map((c,i)=>{const k=c.r+c.s,pk=i?L[i-1].r+L[i-1].s:k;return {...c,sep:k!==pk&&(n[k]>1||n[pk]>1)}})}
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
- const A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
+ const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
  return `<div class="panel"><h2><span class="n">${i}</span>${e.t}</h2>
  <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
  <p class="head">${e.hd}</p>
- <div class="lbl">Draw order, new system</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
- <div class="lbl">Draw order, old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
+ <div class="lbl sys">New system (proposed)</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
+ <div class="lbl sys">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
  <details class="more"><summary>Why, in detail</summary><div class="verdict${e.bad?' bad':''}">${e.v}</div>
  <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
  <p class="small mute">Plain cards sorted like a hand, then the cards in the partner line, split by dashed lines into groups of identical cards.</p></details>
- <details class="more idea"><summary>Idea: the whole deck in Idol order</summary>
- <div class="lbl">Idea: draw order, Idol line</div>${aligned(tidy(idolShuffle(A),idolShuffle(B)))}
- <div class="verdict idea">${e.iv}</div>
- <div class="lbl">Idea: before the shuffle, in Idol order</div>${track(inIdol(A),inIdol(B),n,false)}</details></div></div>`}).join('');
-{document.getElementById('idol').innerHTML=`<div class="panel"><h2>The Idol order idea <span class="tag idea">Idea</span></h2>
- <p>The blue folded part of each example. The Order already sorts your deck for The Idol: it groups cards by suit and rank, puts the group with the most copies first, and one shared roll picks from that order. This idea uses that same order for the whole draw: every card goes in one line, and your 1st card partners their 1st.</p>
- <p>For this version, the Idol's quality score is swapped for the 7 upgrade rules, so when two groups have the same number of copies, the better upgrade goes first:</p>
- <ol class="small"><li>Polychrome</li><li>Glass or Red seal</li><li>Holo</li><li>Foil</li><li>Everything else</li>
- <li>Ties go by seal: Red, Gold, Purple, Blue, none (on Glass, Purple beats Gold)</li>
- <li>Then by enhancement (Glass, Lucky, Steel, Wild, Mult, Bonus, Stone, plain), then by edition (Poly, Holo, Foil, none)</li></ol>
- <div class="verdict idea"><b>The case for it:</b><ul>
- <li><b>Almost every card has a partner.</b> When decks are the same size, nothing comes up at random.</li>
- <li><b>Builds still meet builds,</b> because the groups with the most copies come first.</li>
- <li><b>Your Idol card partners theirs.</b> The Idol and the draw use the same order, both weighted by copies, so the card the Idol picks for you comes up with the card it picks for them.</li>
- <li><b>One order for everything.</b> The Idol and the shuffle would share one ranking, so there's one thing to learn and tune.</li></ul></div>
- <div class="verdict bad"><b>Where it struggles:</b><ul>
- <li><b>Copies beat upgrades.</b> A plain pair goes ahead of any single upgraded card, as in example 3.</li>
- <li><b>Plain cards lose their twins.</b> Plain cards are partnered by place in line, not by suit and rank, so one difference shifts them. The new system keeps them with their twins.</li></ul></div></div>`}
+</div></div>`}).join('');
 
 // ---------- Idea lab: dividers and sorting on big decks ----------
 {
 const L52=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const base52=()=>{const d=[];let i=0;for(const s of 'SHCD')for(const r of L52)d.push({r,s,sid:i++});return d};
-const upg=str=>{const o={};for(const t of (str||'').split(/\s+/).filter(Boolean)){if(['poly','holo','foil'].includes(t))o.ed=t;else if(['Red','Gold','Purple','Blue'].includes(t))o.sl=t;else o.e=t}return o};
-// a deck is a list like 'JH glass Red', 'QS glass x3', '7C Purple', '2C' (plain)
-function labBuild(list){const d=[];let i=0;for(const line of list){const t=line.split(/\s+/);let n=1;
-  if(/^x\d+$/.test(t[t.length-1]))n=+t.pop().slice(1);const k=t.shift(),o=upg(t.join(' '));
-  for(let j=0;j<n;j++)d.push({r:k.slice(0,-1),s:k.slice(-1),sid:i++,...o})}return d}
 const DECKS=[
  {t:'Gold on different cards',note:'The simplest case: both players have the same 12 cards, and each turns a different one Gold. A golds the K♠, B golds the 7♥.',
   a:['KS gold','3H','9S','8D','QD','4C','7H','JH','10C','9H','6S','5H'],
@@ -347,8 +295,7 @@ const CFGS=[
  {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0}},
  {t:'+ divider per upgrade tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0}},
  {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1}},
- {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}},
- {t:'Idol order',c:{twins:0,group:'rank',upFirst:0,order:'size',dUp:0,dTier:0,dGroup:0}}];
+ {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}}];
 const TN=['','Polychrome','Glass or Red seal','Holo','Foil','Other upgrades','Plain'];
 const S={deck:0,cfg:0,seed:1,...CFGS[0].c};
 const tk=(key,i)=>(h(S.seed+'|'+key+'#'+i)%1000003)/1000003;
@@ -395,7 +342,6 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
  <div class="ctl"><span class="t">Try</span>${CFGS.map((x,i)=>btn(S.cfg===i,`data-cfg="${i}"`,x.t)).join('')}</div>
  <div class="ctl"><span class="t">Or set</span>
   <label><input type="checkbox" data-k="twins" ${S.twins?'checked':''}>plain one-offs keep their twin</label>
-  <label>group by <select data-k="group"><option value="same" ${S.group==='same'?'selected':''}>identical cards</option><option value="rank" ${S.group==='rank'?'selected':''}>suit and rank</option></select></label>
   <label><input type="checkbox" data-k="upFirst" ${S.upFirst?'checked':''}>upgraded groups first</label>
   <label>sort by <select data-k="order"><option value="size" ${S.order==='size'?'selected':''}>size, then upgrade</option><option value="quality" ${S.order==='quality'?'selected':''}>upgrade, then size</option></select></label>
   <label><input type="checkbox" data-k="dUp" ${S.dUp?'checked':''}>divider before plain groups</label>
@@ -430,7 +376,7 @@ function lines(){
    out+=`<line x1="${ra.left+ra.width/2-box.left}" y1="${ra.bottom-box.top+2}" x2="${rb.left+rb.width/2-box.left}" y2="${rb.top-box.top-2}" stroke="${hot?'#f6c453':'#6b7b8a'}" stroke-width="${hot?5:2.5}" stroke-linecap="round"/>`});
   svg.innerHTML=out});
 }
-const ro=new ResizeObserver(lines);ro.observe(document.getElementById('ex'));ro.observe(document.getElementById('idol'));
+const ro=new ResizeObserver(lines);ro.observe(document.getElementById('ex'));
 if(document.fonts)document.fonts.ready.then(lines);
 lines();
 }
