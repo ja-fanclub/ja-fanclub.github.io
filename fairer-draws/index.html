@@ -63,6 +63,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .verdict.bad{border-left-color:#ec6a5c}
 .verdict ul{margin:.3em 0 .2em;padding-left:1.2em}.verdict li{margin:.25em 0}
 .tag.idea{background:#8fc3f0;box-shadow:0 3px 0 #4f86b8}
+.verdict.idea{border-left-color:#8fc3f0}.idea-part{margin-top:18px;padding-top:6px;border-top:3px dashed #8fc3f055}.idea-part .lbl{color:#8fc3f0}
 .legend{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
 .legend>span{display:inline-flex;gap:8px;align-items:center}
 .legend .c{width:34px}.legend .c .rk{font-size:17px}.legend .c .su{font-size:12px}.legend .c .en{font-size:9px}
@@ -77,6 +78,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 <p>This is an attempt to show how the proposed change to The Order would affect your draws.</p>
 <p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same point in the draw. The proposal only changes who your upgraded cards are partnered with. Today, a Gold K♠ is partnered with their K♠, whatever's been done to it. Under the proposal, upgraded cards are partnered by importance: your biggest build with their biggest build, your best upgrade with their best upgrade.</p>
 <p>In each example, A and B start with the deck below and make a few changes. You'll see both decks before the shuffle, then the draw order with the new system and with the old one (the mod today). A line joins two partners. A card with no line has no partner and comes up somewhere random. The exact rules are at the bottom.</p>
+<p>Each example also shows an idea in blue: the whole deck sorted like The Idol. It's explained under the examples.</p>
 <div class="legend">
  <span><span class="c e-gold"><span class="rk">8</span><span class="su">♦</span><span class="en">GOLD</span></span>enhancement</span>
  <span><span class="c"><span class="rk">K</span><span class="su">♠</span><span class="sl sl-Red"></span></span>seal</span>
@@ -152,21 +154,26 @@ function build({up={},add=[],death=[],kill=[]}={}){
 }
 const EX=[
  {t:'Gold on different cards',ch:['A: K♠ → Gold','B: 7♥ → Gold'],a:{up:{KS:{e:'gold'}}},b:{up:{'7H':{e:'gold'}}},
-  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.'},
+  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.',
+  iv:'<b>Idol order:</b> each Gold card is the best upgrade among single cards, so each is 1st in line and they\'re partners, and the Idol picks them on the same rolls. Every card has a partner, but A has no plain K♠ and B has no plain 7♥, so the plain cards from Q down to 7 are one place off. Only 4 of the 10 shared plain cards meet their twin.'},
  {t:'Death builds',ch:['A: J♥ → Glass, Death turns 3♥ and 9♠ into Glass J♥, K♠ → Gold','B: Q♦ gets a Red seal, Death turns 8♦ and 4♣ into Red-seal Q♦, 7♥ → Steel'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH']]},b:{up:{QD:{sl:'Red'},'7H':{e:'steel'}},death:[['8D','QD'],['4C','QD']]},
-  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.'},
+  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.',
+  iv:'<b>Idol order:</b> the builds have the most copies, so they come first and partner each other. The Gold K♠ and Steel 7♥ are the best single upgrades, so they\'re next and partner too. All 12 of A\'s cards have a partner (the new system leaves 4 alone), but only the 6♠ and 5♥ meet their twins. The Idol lines up: a roll of 0.10 gives both players their build, and 0.30 gives the Gold K♠ and Steel 7♥.'},
  {t:'Several groups',ch:['A: J♥ → Glass, Death turns 3♥, 9♠ into Glass J♥, Red seal on 6♠, Death turns 8♦ into Red-seal 6♠, Death turns 4♣ into 9♥','B: Q♦ → Steel, Death turns 8♦, 4♣ into Steel Q♦, 5♥ → Lucky, Death turns 3♥ into Lucky 5♥, 10♣ → Bonus, Death turns 9♠ into Bonus 10♣'],
   a:{up:{JH:{e:'glass'},'6S':{sl:'Red'}},death:[['3H','JH'],['9S','JH'],['8D','6S'],['4C','9H']]},
   b:{up:{QD:{e:'steel'},'5H':{e:'lucky'},'10C':{e:'bonus'}},death:[['8D','QD'],['4C','QD'],['3H','5H'],['9S','10C']]},
-  v:'<b>New:</b> the groups of 3 come first, so the Glass Jacks are partnered with the Steel Queens. Next, A has one upgraded pair (the Red-seal 6♠) and B has two. The upgrade order puts Lucky before Bonus, so the Lucky 5♥ partner the 6♠. A\'s plain 9♥ pair comes after every upgraded group, so it partners B\'s Bonus 10♣. <b>Old:</b> none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card is partnered with another.'},
+  v:'<b>New:</b> the groups of 3 come first, so the Glass Jacks are partnered with the Steel Queens. Next, A has one upgraded pair (the Red-seal 6♠) and B has two. The upgrade order puts Lucky before Bonus, so the Lucky 5♥ partner the 6♠. A\'s plain 9♥ pair comes after every upgraded group, so it partners B\'s Bonus 10♣. <b>Old:</b> none of B\'s upgraded cards share a suit and rank with A\'s, so no upgraded card is partnered with another.',
+  iv:'<b>Idol order:</b> the groups of 3 come first, then the pairs by upgrade: Red-seal 6♠ partner Lucky 5♥, and A\'s plain 9♥ pair partners the Bonus 10♣. All 12 of A\'s cards have a partner (the new system leaves 3 alone), and the plain 7♥ and K♠ still meet their twins. The Idol lines up for any roll under 0.58, because both bars start with the same three groups.'},
  {t:'Messy with builds',ch:['A: J♥ → Glass, Death turns 3♥, 9♠, 4♣ into Glass J♥, K♠ → Gold, adds Lucky J♣','B: Q♦ gets a Red seal, Death turns 8♦, 4♣ into Red-seal Q♦, adds a 2♥, Death turns 9♠ into 2♥, 7♥ → Gold, adds Lucky Q♣'],
   a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH'],['4C','JH']],add:[['J','C',{e:'lucky'}]]},
   b:{up:{QD:{sl:'Red'},'7H':{e:'gold'}},add:[['2','H',{}],['Q','C',{e:'lucky'}]],death:[['8D','QD'],['4C','QD'],['9S','2H']]},
-  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.'},
+  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.',
+  iv:'<b>Idol order:</b> the first three Glass Jacks partner the Red-seal Queens. Then copies beat upgrades: B\'s plain 2♥ pair goes ahead of B\'s Lucky Q♣ and Gold 7♥, so A\'s 4th Jack and Lucky J♣ partner plain 2♥s, and B\'s Gold 7♥ partners a plain Q♦. All 13 of A\'s cards have a partner (B\'s plain 3♥ has none), and a roll of 0.40 gives A the Gold K♠ and B the Lucky Q♣, which are partners.'},
  {t:'Different plain cards',ch:['A: Q♦ → Gold, Hanged Man destroys 4♣, 10♣ and 3♥','B: 6♠ → Gold, buys a plain 4♦, J♠ and 9♥'],
   a:{up:{QD:{e:'gold'}},kill:['4C','10C','3H']},b:{up:{'6S':{e:'gold'}},add:[['4','D',{}],['J','S',{}],['9','H',{}]]},
-  v:'<b>New:</b> the Gold Q♦ and Gold 6♠ are each deck\'s only upgrade, so they\'re still partners. Plain cards both players have keep their usual partners. Cards only one player has get no partner: B\'s copies of A\'s destroyed 4♣, 10♣ and 3♥, B\'s new 4♦ and J♠, and the plain Q♦ and 6♠ that only one side still has. B\'s bought 9♥ makes a pair with B\'s original, so both join B\'s line after the Gold, leaving A\'s 9♥ without a partner. Partners come up at about the same point, not exactly: B\'s 6 extra cards push things back, so the Golds come up 8th for A and 14th for B. <b>Old:</b> plain cards are partnered the same way and the 9♥ are partners, but each Gold card is partnered with the other player\'s plain copy.'}
+  v:'<b>New:</b> the Gold Q♦ and Gold 6♠ are each deck\'s only upgrade, so they\'re still partners. Plain cards both players have keep their usual partners. Cards only one player has get no partner: B\'s copies of A\'s destroyed 4♣, 10♣ and 3♥, B\'s new 4♦ and J♠, and the plain Q♦ and 6♠ that only one side still has. B\'s bought 9♥ makes a pair with B\'s original, so both join B\'s line after the Gold, leaving A\'s 9♥ without a partner. Partners come up at about the same point, not exactly: B\'s 6 extra cards push things back, so the Golds come up 8th for A and 14th for B. <b>Old:</b> plain cards are partnered the same way and the 9♥ are partners, but each Gold card is partnered with the other player\'s plain copy.',
+  iv:'<b>Idol order:</b> B\'s bought 9♥ makes a pair, and copies come first, so B\'s line starts with the plain 9♥ pair and A\'s Gold Q♦ partners a plain 9♥. The two Golds don\'t meet, and no plain card meets its twin, because B\'s extra cards shift everything. This is where the Idol order does worst.'}
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
@@ -206,15 +213,6 @@ function inHand(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
 function tidy(A,B,fix={}){const m=new Map();[...A,...B].forEach(c=>{if(!m.has(c.slot))m.set(c.slot,Math.round((fix[c.slot]??c.t)*100))});
  const used=new Set(),fixed={};[...m.keys()].sort().forEach(k=>{let v=m.get(k);while(used.has(v))v=v%97+2;used.add(v);fixed[k]=v/100});
  [...A,...B].forEach(c=>c.t=fixed[c.slot]);return[byT(A),byT(B)]}
-document.getElementById('ex').innerHTML=EX.map((e,i)=>{
- const A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
- return `<div class="panel"><h2><span class="n">${i}</span>${e.t}</h2>
- <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
- <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
- <div class="lbl">Draw order, new system</div>${track(...tidy(newShuffle(A),newShuffle(B),e.fix),n,true)}
- <div class="lbl">Draw order, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
- <div class="verdict${e.bad?' bad':''}">${e.v}</div></div>`}).join('');
-
 // Idol order with: room to grow removed, quality = the 7 upgrade rules
 const IO=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],ISO=['S','H','C','D'];
 const inom=r=>({J:10,Q:10,K:10,A:11}[r]||+r),igrp=r=>(r==='J'||r==='Q'||r==='K')?'face':(inom(r)>=2&&inom(r)<=5?'low':null);
@@ -244,25 +242,31 @@ const idolShuffle=d=>{const p=idolPos(d);return assign(d,c=>c.e==='stone'?'Stone
 function inIdol(d){const p=idolPos(d),n={};d.forEach(c=>n[c.r+c.s]=(n[c.r+c.s]||0)+1);
  const L=d.filter(c=>c.e!=='stone').sort(idolCmp(p));
  return L.map((c,i)=>{const k=c.r+c.s,pk=i?L[i-1].r+L[i-1].s:k;return {...c,sep:k!==pk&&(n[k]>1||n[pk]>1)}})}
-{const e=EX[3],A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
- document.getElementById('idol').innerHTML=`<div class="panel"><h2>What if the whole deck used the Idol order? <span class="tag idea">Idea</span></h2>
- <p>The Order already sorts your deck for The Idol: it groups cards by suit and rank, puts the group with the most copies first, and one shared roll picks from that order. This idea uses that same order for the whole draw: every card goes in one line, and your 1st card partners their 1st.</p>
+document.getElementById('ex').innerHTML=EX.map((e,i)=>{
+ const A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
+ return `<div class="panel"><h2><span class="n">${i}</span>${e.t}</h2>
+ <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
+ <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
+ <div class="lbl">Draw order, new system</div>${track(...tidy(newShuffle(A),newShuffle(B),e.fix),n,true)}
+ <div class="lbl">Draw order, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
+ <div class="verdict${e.bad?' bad':''}">${e.v}</div>
+ <div class="idea-part"><div class="lbl">Idea: before the shuffle, in Idol order</div>${track(inIdol(A),inIdol(B),n,false)}
+ <div class="lbl">Idea: draw order, Idol line</div>${track(...tidy(idolShuffle(A),idolShuffle(B)),n,true)}
+ <div class="verdict idea">${e.iv}</div></div></div>`}).join('');
+{document.getElementById('idol').innerHTML=`<div class="panel"><h2>The Idol order idea <span class="tag idea">Idea</span></h2>
+ <p>The blue part of each example. The Order already sorts your deck for The Idol: it groups cards by suit and rank, puts the group with the most copies first, and one shared roll picks from that order. This idea uses that same order for the whole draw: every card goes in one line, and your 1st card partners their 1st.</p>
  <p>For this version, the Idol's quality score is swapped for the 7 upgrade rules, so when two groups have the same number of copies, the better upgrade goes first:</p>
  <ol class="small"><li>Polychrome</li><li>Glass or Red seal</li><li>Holo</li><li>Foil</li><li>Everything else</li>
  <li>Ties go by seal: Red, Gold, Purple, Blue, none (on Glass, Purple beats Gold)</li>
  <li>Then by enhancement (Glass, Lucky, Steel, Wild, Mult, Bonus, Stone, plain), then by edition (Poly, Holo, Foil, none)</li></ol>
- <p>Same decks as example 3, Messy with builds:</p>
- <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
- <div class="lbl">Before the shuffle, in Idol order</div>${track(inIdol(A),inIdol(B),n,false)}
- <div class="lbl">Draw order, Idol line</div>${track(...tidy(idolShuffle(A),idolShuffle(B)),n,true)}
- <div class="verdict"><b>The case for it:</b><ul>
- <li><b>Almost every card has a partner.</b> All 13 of A's cards are partnered here, where the new system leaves 3 alone. Only B's 14th card, a plain 3♥, has none.</li>
- <li><b>Builds still meet builds.</b> The first three Glass Jacks partner the three Red-seal Queens.</li>
- <li><b>Your Idol card partners theirs.</b> The Idol and the draw use the same order, both weighted by copies, so the card the Idol picks for you comes up with the card it picks for them. A roll of 0.10 gives A the Glass J♥ and B the Red-seal Q♦; a roll of 0.40 gives A the Gold K♠ and B the Lucky Q♣. Both pairs are partners in the draw.</li>
+ <div class="verdict idea"><b>The case for it:</b><ul>
+ <li><b>Almost every card has a partner.</b> When decks are the same size, nothing comes up at random.</li>
+ <li><b>Builds still meet builds,</b> because the groups with the most copies come first.</li>
+ <li><b>Your Idol card partners theirs.</b> The Idol and the draw use the same order, both weighted by copies, so the card the Idol picks for you comes up with the card it picks for them.</li>
  <li><b>One order for everything.</b> The Idol and the shuffle would share one ranking, so there's one thing to learn and tune.</li></ul></div>
  <div class="verdict bad"><b>Where it struggles:</b><ul>
- <li><b>Copies beat upgrades.</b> B's plain 2♥ pair goes ahead of B's single Lucky Q♣ and Gold 7♥. So A's 4th Jack and Lucky J♣ partner plain 2♥s, and B's Gold 7♥ partners a plain Q♦. In the new system the Lucky J♣ partners the Gold 7♥.</li>
- <li><b>Plain cards lose their twins.</b> Plain cards are partnered by place in line, not by suit and rank, so one difference shifts them. Here only the 6♠ and 5♥ meet their twins (4 in the new system). In example 0 only 4 of the 10 shared plain cards would, against all 10 in the new system, and in example 4 none do and the Golds don't meet.</li></ul></div></div>`}
+ <li><b>Copies beat upgrades.</b> A plain pair goes ahead of any single upgraded card, as in examples 3 and 4.</li>
+ <li><b>Plain cards lose their twins.</b> Plain cards are partnered by place in line, not by suit and rank, so one difference shifts them. The new system keeps them with their twins.</li></ul></div></div>`}
 function lines(){
  document.querySelectorAll('.track').forEach(tr=>{const svg=tr.querySelector('svg');if(!svg)return;
   const box=tr.getBoundingClientRect(),bs=[...tr.querySelectorAll('.row.b .c')];let out='';
