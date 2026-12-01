@@ -66,16 +66,15 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .big{font-size:19px}.c.dim{opacity:.5}
 .swatch{display:inline-block;width:22px;height:30px;border-radius:5px}.swatch.hot{background:#f6c45333;border:2px solid var(--gold)}.swatch.gapc{border:2px dashed #6b7b8a}
 .al{display:grid;gap:3px 4px;align-items:center;padding-left:28px;position:relative}
-.al .col{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:7px;padding:3px 1px}
-.al .col>div{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.al .col{display:grid;grid-template-rows:14px auto auto 14px;justify-items:center;align-items:center;gap:4px;border-radius:7px;padding:3px 2px}.al .num{height:14px;line-height:14px}
 .al .col.hot{background:#f6c45324;box-shadow:inset 0 0 0 2px #f6c45399}
-.al .hole{width:100%;max-width:52px;aspect-ratio:1/1.42;border:2px dashed #6b7b8a88;border-radius:7px;margin:15px 0}
+.al .hole{display:block;width:100%;max-width:52px;aspect-ratio:1/1.42;border:2px dashed #6b7b8a88;border-radius:7px;box-sizing:border-box}
 .al .who{position:absolute;left:0}
 .head{font-size:17px;margin:2px 0 6px}
 details.more{margin-top:12px}details.more>summary{cursor:pointer;color:var(--mute);font-size:14px}
 details.idea>summary{color:#8fc3f0}
 .lab .c{max-width:34px}.lab .c .rk{font-size:15px}.lab .c .su{font-size:11px}.lab .c .en,.lab .c .ed{font-size:8px}.lab .c .sl{width:7px;height:7px;bottom:10px;right:3px}
-.lab .al .hole{max-width:34px;margin:13px 0}.lab .num{font-size:11px}
+.lab .al .hole{max-width:34px}.lab .num{font-size:11px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ctl button,.ctl label{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:2px solid var(--edge);border-radius:9px;padding:5px 10px;cursor:pointer}
 .ctl button.on{background:#8fc3f0;color:#12202c;border-color:#4f86b8}.ctl label{display:inline-flex;gap:6px;align-items:center}
 .ctl select{font:inherit;font-size:14px;background:#141d27;color:var(--ink);border:1px solid #445;border-radius:6px}
@@ -247,9 +246,9 @@ const byT=d=>d.slice().sort((x,y)=>x.t-y.t);
 function aligned([A,B],cw=36){const m=new Map();
  A.forEach((c,i)=>m.set(c.slot,{t:c.t,a:c,ai:i}));B.forEach((c,i)=>{const o=m.get(c.slot)||{t:c.t};o.b=c;o.bi=i;m.set(c.slot,o)});
  const C=[...m.values()].sort((x,y)=>x.t-y.t),n=C.length;
- const cell=(c,i,top)=>c?`<div>${top?`<span class="num">${ord(i+1)}</span>`:''}${card(isUp(c)?c:{...c,dim:1})}${top?'':`<span class="num">${ord(i+1)}</span>`}</div>`:`<div class="hole"></div>`;
+ const crd=c=>c?card(isUp(c)?c:{...c,dim:1}):'<span class="hole"></span>',lab=(c,i)=>`<span class="num">${c?ord(i+1):''}</span>`;
  return `<div class="scroll"><div class="al" style="grid-template-columns:repeat(${n},minmax(${cw-8}px,1fr));min-width:${28+n*cw}px"><span class="who" style="top:18px">A</span><span class="who" style="bottom:18px">B</span>
-  ${C.map(o=>`<div class="col${o.a&&o.b&&isUp(o.a)&&isUp(o.b)?' hot':''}">${cell(o.a,o.ai,1)}${cell(o.b,o.bi,0)}</div>`).join('')}</div></div>`}
+  ${C.map(o=>`<div class="col${o.a&&o.b&&isUp(o.a)&&isUp(o.b)?' hot':''}">${lab(o.a,o.ai)}${crd(o.a)}${crd(o.b)}${lab(o.b,o.bi)}</div>`).join('')}</div></div>`}
 const hv=r=>RV[r]||+r;
 function inHand(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
  const inLine=c=>n[ik(c)]>1||isUp(c),hand=(a,b)=>hv(b.r)-hv(a.r)||sp(a.s)-sp(b.s);
