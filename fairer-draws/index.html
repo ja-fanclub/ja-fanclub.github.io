@@ -323,20 +323,27 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
 const L52=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const base52=()=>{const d=[];let i=0;for(const s of 'SHCD')for(const r of L52)d.push({r,s,sid:i++});return d};
 const upg=str=>{const o={};for(const t of (str||'').split(/\s+/).filter(Boolean)){if(['poly','holo','foil'].includes(t))o.ed=t;else if(['Red','Gold','Purple','Blue'].includes(t))o.sl=t;else o.e=t}return o};
-function labBuild(sp){let d=base52();const find=k=>d.find(c=>c.r+c.s===k&&!c.dead);
- for(const [k,u] of Object.entries(sp.up||{}))Object.assign(find(k),upg(u));
- (sp.add||[]).forEach(([k,u],i)=>d.push({r:k.slice(0,-1),s:k.slice(-1),sid:200+i,...upg(u)}));
- for(const [v,t] of sp.death||[]){const tc=find(t),vc=find(v);Object.assign(vc,{r:tc.r,s:tc.s,e:tc.e,ed:tc.ed,sl:tc.sl,dead:1})}
- return d.filter(c=>c.dead||!(sp.kill||[]).includes(c.r+c.s))}
+// a deck is a list like 'JH glass Red', 'QS glass x3', '7C Purple', '2C' (plain)
+function labBuild(list){const d=[];let i=0;for(const line of list){const t=line.split(/\s+/);let n=1;
+  if(/^x\d+$/.test(t[t.length-1]))n=+t.pop().slice(1);const k=t.shift(),o=upg(t.join(' '));
+  for(let j=0;j<n;j++)d.push({r:k.slice(0,-1),s:k.slice(-1),sid:i++,...o})}return d}
 const DECKS=[
- {t:'Mid-game builds',a:{up:{JH:'glass',KS:'lucky Red','7C':'lucky Red','2S':'bonus Red','8D':'gold','8C':'gold',QH:'holo','5S':'Purple','10D':'steel Blue'},death:[['3H','JH'],['9S','JH'],['4C','JH'],['2D','JH']],kill:['AS','AC','AD','6H','6C','6D']},
-  b:{up:{'5H':'lucky',KD:'steel Red',QS:'glass','3C':'mult Red','10H':'foil','7S':'poly',JC:'gold',JS:'gold Purple','2H':'Blue'},death:[['9D','5H'],['9C','5H'],['4H','5H'],['KH','KD'],['KC','KD']],add:[['AS','lucky']],kill:['8S','8H']}},
- {t:'Late-game chaos',a:{up:{KS:'lucky Red',QS:'lucky Red',JS:'lucky Red','3H':'bonus Red','4H':'bonus Red','5H':'bonus Red',QD:'steel Red','7C':'glass Purple','8D':'mult Gold','9H':'poly','2C':'holo','6S':'lucky foil',AH:'glass Red','10S':'Blue'},death:[['10C','KS'],['10D','KS'],['JD','QD'],['JC','QD'],['6C','7C']],kill:['2D','3D','4D','5D','6D','7D','9D','2H','6H','8H'],add:[['2S','steel'],['2S','steel'],['AS','poly glass']]},
-  b:{up:{KH:'steel Red','5C':'lucky Red',JD:'bonus Purple',AH:'glass Red',QC:'glass poly','7D':'holo Red','9S':'steel Blue','4D':'lucky','3D':'lucky','2D':'lucky','10C':'gold','8S':'mult','6H':'foil'},death:[['KC','KH'],['KD','KH'],['KS','KH'],['5S','5C'],['5D','5C'],['9C','9S']],kill:['2C','3C','4C','6C'],add:[['5S',''],['5S',''],['5S',''],['JH','lucky'],['QH','Red']]}},
- {t:'Lucky Jacks vs Lucky 5s',a:{up:{JS:'lucky',JH:'lucky',JC:'lucky',JD:'lucky',QS:'glass','3D':'Red'},kill:['2C','2D']},
-  b:{up:{'5S':'lucky','5H':'lucky','5C':'lucky','5D':'lucky',QS:'glass','9C':'Red'},add:[['7H','']]}},
- {t:'Lopsided',a:{up:{KS:'lucky Red',QS:'steel Red',JS:'glass','10S':'bonus Red',AS:'poly',KH:'lucky Red',QH:'gold',JH:'gold','9H':'holo','5H':'mult Purple'},death:[['2S','KS'],['3S','KS']],kill:L52.flatMap(r=>[r+'D',r+'C'])},
-  b:{up:{'7D':'lucky Red','10C':'bonus Purple','6S':'gold'},add:['2S','2H','2C','2D','3S','3H','3C','3D','4S','4H','4C','4D'].map(k=>[k,''])}}];
+ {t:'Post Deja-vu, with dna',note:'Each player has one Red-seal card they want to draw so they can copy it with DNA. A\'s is a Red-seal Glass J♥ among 4 Glass J♥. B\'s is a Red-seal Glass Q♠ among 3 Glass Q♠. Do the two Red seals come up together?',
+  watch:'Red',
+  a:['JH glass x4','JH glass Red','KS lucky','7C Purple','3D Purple','8D gold','QH holo','5S bonus x2','2C','6H','9S','10D'],
+  b:['QS glass x3','QS glass Red','9C steel Purple','2H Blue','6D bonus x2','10H foil','4C mult','KD gold','AH lucky','2C','6H','9S','7S','8H']},
+ {t:'Mid-game builds',note:'Different builds of different sizes, and a spread of single upgrades.',
+  a:['JH glass x5','KS lucky Red','7C lucky Red','2S bonus Red','8D gold','8C gold','QH holo','5S Purple x2','10D steel Blue','3C','9H','4D','6S'],
+  b:['5H lucky x4','KD steel Red x3','QS glass','3C mult Red','10H foil','7S poly','JC gold','JS gold Purple','2H Blue','AS lucky','9H','4D','6S','8C','2D']},
+ {t:'Late-game chaos',note:'Lots of Red seals on different enhancements, Polychrome and Holo, and only a few plain cards.',
+  a:['KS lucky Red x3','QS lucky Red','JS lucky Red','3H bonus Red','4H bonus Red','5H bonus Red','QD steel Red x3','7C glass Purple x2','8D mult Gold','9H poly','2C holo','6S lucky foil','AH glass Red','10S Blue','2S steel x2','AS poly glass','4C','8S','JH'],
+  b:['KH steel Red x4','5C lucky Red x3','JD bonus Purple','AH glass Red','QC poly glass','7D holo Red','9S steel Blue x2','4D lucky','3D lucky','2D lucky','10C gold','8S mult','6H foil','JH lucky','QH Red','5S x3','4C','8S']},
+ {t:'Lucky Jacks vs Lucky 5s',note:'The same build on different ranks, plus a Glass Q♠ each and one Red-seal card each.',watch:'Red',
+  a:['JS lucky','JH lucky','JC lucky','JD lucky','QS glass','3D Red','4H','8C','10S','6D'],
+  b:['5S lucky','5H lucky','5C lucky','5D lucky','QS glass','9C Red','4H','8C','10S','6D','7H']},
+ {t:'Lopsided',note:'A has lots of upgrades and a small deck. B has 3 upgrades and lots of plain cards.',
+  a:['KS lucky Red x3','QS steel Red','JS glass','10S bonus Red','AS poly','KH lucky Red','QH gold','JH gold','9H holo','5H mult Purple','4S','7H'],
+  b:['7D lucky Red','10C bonus Purple','6S gold','2S x2','2H','2C','2D','3S','3H','3C','3D','4S','4H','4C','4D','8C','9D']}];
 const CFGS=[
  {t:'The proposal',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
  {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0}},
@@ -372,6 +379,12 @@ function segView(SA,SB){const all=new Map();[...SA.segs,...SB.segs].forEach(x=>a
  return keys.map((k,j)=>{const a=get(SA,k),b=get(SB,k),n=Math.max(a?a.cs.length:0,b?b.cs.length:0);
   const row=x=>`<div class="r">${Array.from({length:n},(_,i)=>x&&x.cs[i]?card(x.cs[i]):'<span class="hole"></span>').join('')}</div>`;
   return (j?'<span class="divbar" title="divider: fresh random numbers"></span>':'')+`<div class="seg"><h4>${(a||b).label}</h4>${row(a)}${row(b)}</div>`}).join('')}
+const nm=c=>[c.sl?c.sl+'-seal':'',{poly:'Polychrome',holo:'Holo',foil:'Foil'}[c.ed]||'',c.e?c.e[0].toUpperCase()+c.e.slice(1):'',c.r+SU[c.s]].filter(Boolean).join(' ');
+function watch(D,A,B){if(!D.watch)return '';const out=[],seen=new Set();
+ for(const [P,Q,w,o] of [[A,B,'A','B'],[B,A,'B','A']])P.forEach((c,i)=>{if(c.sl!==D.watch||seen.has(c.slot))return;seen.add(c.slot);const j=Q.findIndex(x=>x.slot===c.slot);
+  out.push(j<0?`${w}'s ${nm(c)} (${ord(i+1)} for ${w}) has <b>no partner</b>.`:`${w}'s ${nm(c)} (${ord(i+1)} for ${w}) partners ${o}'s <b>${nm(Q[j])}</b> (${ord(j+1)} for ${o}).`)});
+ const hit=A.some((c,i)=>c.sl===D.watch&&(B.find(x=>x.slot===c.slot)||{}).sl===D.watch);
+ return `<div class="verdict ${hit?'':'bad'}">${hit?'<b>The Red seals come up together.</b>':'<b>The Red seals don\'t come up together.</b>'} ${out.join(' ')}</div>`}
 const el=document.getElementById('lab');
 function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labShuffle(A),SB=labShuffle(B),st=stats(SA.cards,SB.cards);
  const nu=A.filter(isUp).length+B.filter(isUp).length,pc=x=>nu?Math.round(100*x/nu)+'%':'–';
@@ -391,6 +404,7 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
   <label><input type="checkbox" data-k="dTier" ${S.dTier?'checked':''}>divider per upgrade tier</label>
   <label><input type="checkbox" data-k="dGroup" ${S.dGroup?'checked':''}>divider after every group</label>
   <button data-seed="1">New shuffle</button></div>
+ <p>${D.note}</p>${watch(D,SA.cards,SB.cards)}
  <p class="small mute">A has ${A.length} cards (${A.filter(isUp).length} upgraded), B has ${B.length} (${B.filter(isUp).length} upgraded). Upgrade tiers follow the 7 rules: Polychrome, then Glass or Red seal, then Holo, then Foil, then everything else.</p>
  <div class="stats">
   <div><b>${pc(st.same)}</b>of upgraded cards meet the exact same upgrade</div>
