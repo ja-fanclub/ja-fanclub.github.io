@@ -215,27 +215,54 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  <div class="lbl">Draw order, old system</div>${track(...tidy(oldShuffle(A),oldShuffle(B)),n,true)}
  <div class="verdict${e.bad?' bad':''}">${e.v}</div></div>`}).join('');
 
-// Idea: the whole deck in one line, sorted by the partner line's rules
-const lineCmp=n=>(a,b)=>isUp(b)-isUp(a)||n[ik(b)]-n[ik(a)]||sv(b)-sv(a)||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||ik(a).localeCompare(ik(b))||a.sid-b.sid;
-const counts=d=>{const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);return n};
-const wholeShuffle=d=>{const n=counts(d);return assign(d,()=>'Line',()=>lineCmp(n))};
-function inWhole(d){const n=counts(d),L=d.slice().sort(lineCmp(n));
- return L.map((c,i)=>{const pk=i?ik(L[i-1]):ik(c);return {...c,sep:ik(c)!==pk&&(n[ik(c)]>1||n[pk]>1||isUp(c)!==isUp(L[i-1]))}})}
-{const e=EX[2],A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
- document.getElementById('idol').innerHTML=`<div class="panel"><h2>What if the whole deck was one line, like the Idol? <span class="tag idea">Idea</span></h2>
- <p>The Order already sorts your whole deck into one order for The Idol, and one shared roll picks from it. This idea does the same for the draw: every card, plain or not, goes into one line, and your 1st card partners their 1st. The line is sorted by the same 7 rules as the partner line: upgraded groups first, plain groups last, then bigger groups first, then the upgrade order, then the rank list, then Hiker chips, then suit.</p>
- <p>Same decks as example 2, Several groups:</p>
+// Idol order with: room to grow removed, quality = the 7 upgrade rules
+const IO=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],ISO=['S','H','C','D'];
+const inom=r=>({J:10,Q:10,K:10,A:11}[r]||+r),igrp=r=>(r==='J'||r==='Q'||r==='K')?'face':(inom(r)>=2&&inom(r)<=5?'low':null);
+// 7 rules -> sortable key, smaller = better
+function q7(c,black){const ed=c.ed||'none',en=c.e||'plain',sl=c.sl||'none',glass=en==='glass',red=sl==='Red';
+ const hf=black?{foil:3,holo:4}:{holo:3,foil:4};
+ const lvl=ed==='poly'?1:(glass||red)?2:(hf[ed]||5);
+ const seal=(glass?{Red:0,Purple:1,Gold:2,Blue:3,none:4}:{Red:0,Gold:1,Purple:2,Blue:3,none:4})[sl]??5;
+ const enh={glass:0,lucky:1,steel:2,wild:3,gold:4,mult:5,bonus:6,stone:7,plain:8}[en]??9;
+ const edn=(black?{poly:0,foil:1,holo:2,none:3}:{poly:0,holo:1,foil:2,none:3})[ed]??4;
+ return [lvl,seal,enh,edn]}
+const qcmp=(a,b)=>{for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
+function idol7(d,jk={}){
+ const by={},C=[];for(const c of d){if(c.e==='stone')continue;const k=c.r+c.s;let e=by[k];if(!e){e=by[k]={r:c.r,s:c.s,count:0,cards:[],wild:0};C.push(e)}e.count++;e.cards.push(c);if(c.e==='wild')e.wild++}
+ const rt={},wr={};let dr=0,tot=0;for(const e of C){if(rt[e.r]==null)dr++;rt[e.r]=(rt[e.r]||0)+e.count;wr[e.r]=(wr[e.r]||0)+e.wild;tot+=e.count}
+ const mean=tot/dr,pool={face:0,low:0},gr={face:0,low:0};for(const r in rt){const g=igrp(r);if(g){pool[g]+=rt[r];gr[g]++}}
+ const r05=x=>Math.floor(x*20+.5)/20,sur=g=>Math.max(0,pool[g]-r05(mean*gr[g]));
+ const gs={face:.05*1.1*sur('face'),low:.05*sur('low')},rtg={face:jk.sb,low:jk.hack};
+ for(const e of C){const g=igrp(e.r),eff=e.count+(wr[e.r]||0)-e.wild;e.hit=eff>=5;
+  e.score=(e.hit?1:2)*eff+(eff>=3&&g&&rtg[g]?Math.min(eff,5)*(e.hit?1:.5):0);e.bonus=g?gs[g]:0;
+  e.cards.sort((a,b)=>qcmp(q7(a),q7(b)));e.q=q7(e.cards[0])}
+ return C.sort((a,b)=>(b.hit-a.hit)||(b.score-a.score)||qcmp(a.q,b.q)||(b.bonus-a.bonus)||(IO.indexOf(b.r)-IO.indexOf(a.r))||(ISO.indexOf(b.s)-ISO.indexOf(a.s)))}
+
+const idolPos=d=>{const p={};idol7(d).forEach((e,i)=>p[e.r+e.s]=i);return p};
+const idolCmp=p=>(a,b)=>p[a.r+a.s]-p[b.r+b.s]||qcmp(q7(a),q7(b))||a.sid-b.sid;
+const idolShuffle=d=>{const p=idolPos(d);return assign(d,c=>c.e==='stone'?'Stone':'Idol',()=>idolCmp(p))};
+function inIdol(d){const p=idolPos(d),n={};d.forEach(c=>n[c.r+c.s]=(n[c.r+c.s]||0)+1);
+ const L=d.filter(c=>c.e!=='stone').sort(idolCmp(p));
+ return L.map((c,i)=>{const k=c.r+c.s,pk=i?L[i-1].r+L[i-1].s:k;return {...c,sep:k!==pk&&(n[k]>1||n[pk]>1)}})}
+{const e=EX[1],A=build(e.a),B=build(e.b),n=Math.max(A.length,B.length);
+ document.getElementById('idol').innerHTML=`<div class="panel"><h2>What if the whole deck used the Idol order? <span class="tag idea">Idea</span></h2>
+ <p>The Order already sorts your deck for The Idol: it groups cards by suit and rank, puts the group with the most copies first, and one shared roll picks from that order. This idea uses that same order for the whole draw: every card goes in one line, and your 1st card partners their 1st.</p>
+ <p>For this version, the Idol's quality score is swapped for the 7 upgrade rules, so when two groups have the same number of copies, the better upgrade goes first:</p>
+ <ol class="small"><li>Polychrome</li><li>Glass or Red seal</li><li>Holo</li><li>Foil</li><li>Everything else</li>
+ <li>Ties go by seal: Red, Gold, Purple, Blue, none (on Glass, Purple beats Gold)</li>
+ <li>Then by enhancement (Glass, Lucky, Steel, Wild, Mult, Bonus, Stone, plain), then by edition (Poly, Holo, Foil, none)</li></ol>
+ <p>Same decks as example 1, Death builds:</p>
  <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
- <div class="lbl">Before the shuffle, in line order</div>${track(inWhole(A),inWhole(B),n,false)}
- <div class="lbl">Draw order, one line</div>${track(...tidy(wholeShuffle(A),wholeShuffle(B)),n,true)}
+ <div class="lbl">Before the shuffle, in Idol order</div>${track(inIdol(A),inIdol(B),n,false)}
+ <div class="lbl">Draw order, Idol line</div>${track(...tidy(idolShuffle(A),idolShuffle(B)),n,true)}
  <div class="verdict"><b>The case for it:</b><ul>
- <li><b>Every card has a partner.</b> With decks the same size, nothing comes up at random: all 12 of A's cards are partnered here, where the new system leaves 3 alone.</li>
- <li><b>Upgrades meet upgrades, same as the new system.</b> The Glass Jacks partner the Steel Queens, the Red-seal 6♠ partner the Lucky 5♥, and the 9♥ pair partners the Bonus 10♣. In example 0 the two Gold cards still partner, because upgraded cards always go first.</li>
- <li><b>One rule instead of two.</b> No separate lists for plain cards, so there's one order to explain and to code.</li>
- <li><b>It could line up The Idol too.</b> If The Idol picked from this same order, your Idol card would be partnered with theirs. A roll of 0.30 would give A the Red-seal 6♠ and B the Lucky 5♥, and those come up together.</li></ul></div>
+ <li><b>Every card has a partner.</b> With decks the same size, nothing comes up at random: all 12 of A's cards are partnered here, where the new system leaves 4 alone.</li>
+ <li><b>Upgrades meet upgrades.</b> The Glass Jacks partner the Red-seal Queens, and the Gold K♠ partners the Steel 7♥, the same matches as the new system. In example 0 the two Gold cards would partner too.</li>
+ <li><b>Your Idol card partners theirs.</b> The Idol and the draw use the same order, both weighted by copies, so the card the Idol picks for you comes up with the card it picks for them. A roll of 0.10 gives A the Glass J♥ and B the Red-seal Q♦; a roll of 0.30 gives A the Gold K♠ and B the Steel 7♥. Both pairs are partners in the draw.</li>
+ <li><b>One order for everything.</b> The Idol and the shuffle would share one ranking, so there's one thing to learn and tune.</li></ul></div>
  <div class="verdict bad"><b>Where it struggles:</b><ul>
- <li><b>Plain cards lose their twins.</b> Plain cards are partnered by place in line, not by suit and rank, so one difference shifts them all. In example 0 the decks differ by a single Gold card, yet none of the 10 plain cards both players have partners its twin. The new system keeps all 10.</li>
- <li><b>Any change moves the plain cards.</b> Adding, removing or upgrading one card moves every plain card after it one place. A plain card then partners the next card in the rank list rather than its own twin.</li></ul></div></div>`}
+ <li><b>Copies beat upgrades.</b> A plain pair goes ahead of any single upgraded card. In example 3, B's plain 2♥ pair jumps ahead of the Lucky Q♣ and Gold 7♥, so A's Lucky J♣ partners a plain 2♥ and B's Gold 7♥ partners a plain Q♦.</li>
+ <li><b>Plain cards lose their twins.</b> Plain cards are partnered by place in line, not by suit and rank, so one difference shifts them. In example 0 only 4 of the 10 shared plain cards would partner their twin (the new system keeps all 10). In example 4, B's bought 9♥ pair jumps to the front, no card meets its twin, and the Golds don't meet.</li></ul></div></div>`}
 function lines(){
  document.querySelectorAll('.track').forEach(tr=>{const svg=tr.querySelector('svg');if(!svg)return;
   const box=tr.getBoundingClientRect(),bs=[...tr.querySelectorAll('.row.b .c')];let out='';
