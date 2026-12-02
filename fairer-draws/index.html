@@ -158,7 +158,7 @@ a{color:var(--chips-t)}
 
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
-<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 8 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 14 today</b>.</p>
+<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 6 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 9 today</b>.</p>
 
 <p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
@@ -205,6 +205,7 @@ a{color:var(--chips-t)}
 <li><b>Who joins the queue:</b> every upgraded card, plus any plain card you have two or more of (those stand at the very back).</li>
 <li><b>How the queue is sorted.</b> Each step only matters if everything before it is a tie:
 <ol class="small"><li>Tier list</li><li>Stack size: more copies of the exact same card first</li><li>Enhancement: Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, none</li><li>Seal: Red, Gold, Purple, Blue, none (on Glass, Purple before Gold)</li><li>Edition: Holo, Foil, none (Foil before Holo from Black Stake up)</li><li>Rank: K Q J 5 3 4 2 A 10 8 6 9 7</li><li>Hiker chips: most first</li><li>Suit: ♠ ♥ ♣ ♦</li></ol></li>
+<li><b>Where the queue lands:</b> each queue card goes to <b>the same fraction of the deck</b> as its partner (its shared number times your deck size). Plain cards fill the gaps around it, so they <b>can't push queue cards around</b>, and a thinner deck still gets to its best cards sooner.</li>
 <li><b>Why a tier list:</b> each tier is strictly better than the tiers below it, so a lone Red-seal Glass card always stands ahead of a stack of plain Glass cards. <b>The enhancement order in step 3 isn't strictly a judgement of which is better; it's only there so similar cards end up partnered more often.</b></li>
 </ul></div>
 </details>
@@ -214,11 +215,12 @@ a{color:var(--chips-t)}
 <tr class="to"><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
 <tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
 <tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
-<p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. Rank each player's upgraded cards best to worst, pair the 1st with the 1st, the 2nd with the 2nd, and so on, then measure the gap between them in the draw as a share of the deck (the average of both players' deck sizes), scaled to a 52-card deck. "Weighted" counts your best pair fully, your 2nd-best half as much, your 3rd a third, and so on. The decks are 1000 real pairs from ranked games.</p>
-<table class="small"><tr><th>Rule</th><th>Weighted gap</th><th>Plain average gap</th></tr>
-<tr><td>Two separate shuffles (no syncing)</td><td>36% (19 cards)</td><td>35% (18 cards)</td></tr>
-<tr class="to"><td>Today</td><td>27% (14 cards)</td><td>30% (16 cards)</td></tr>
-<tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>16% (8 cards)</b></td><td><b>22% (12 cards)</b></td></tr></table>
+<p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. For each tier, take the first time each player draws a card at least that good, and measure how far apart those two moments are, as a share of the deck, scaled to a 52-card deck. Better tiers count more: each tier counts twice as much as the one below it. 1000 real pairs from ranked games, 60 shuffles each.</p>
+<table class="small"><tr><th>Rule</th><th>Rebuilt decks, random ante</th><th>Final decks</th><th>Final decks, only 1–3 Red-seal-or-better cards</th></tr>
+<tr><td>Two separate shuffles (no syncing)</td><td>17 cards</td><td>14 cards</td><td>19 cards</td></tr>
+<tr class="to"><td>Today</td><td>9 cards</td><td>9 cards</td><td>12 cards</td></tr>
+<tr class="tn"><td><b>This proposal</b></td><td><b>5 cards</b></td><td><b>6 cards</b></td><td><b>8 cards</b></td></tr></table>
+<p class="small mute">Today already does a lot, because both players get the same shops and packs and often upgrade the same cards. Most of the gap that's left is the decks <b>actually being different</b> (different Death targets, different seals); no shuffle can fix that without seeing the other deck. Placing the queue by fraction of the deck (instead of sorting it in with plain cards) is worth about half a card of that.</p>
 <p class="small mute"><b>Plain cards stay as in sync as today</b> (0.85 vs 0.87 on matching ranks). Tiers first was <b>worse than today in 92</b> of the 1000 pairs and <b>better in 314</b>; the rest were about the same.</p></div>
 </details>
 <details class="sub"><summary>Limits</summary>
@@ -237,10 +239,10 @@ a{color:var(--chips-t)}
 </details>
 <details class="sub"><summary>Under the hood</summary>
 <div class="subbody hood">
-<p>Everything is in <code>api/the_order/shuffle.lua</code>. The PR changes one function, <code>give_shufflevals</code>, and adds the sort it uses. The rest of The Order works as before.</p>
+<p>Everything is in <code>api/the_order/shuffle.lua</code>. The PR changes one function, <code>give_shufflevals</code>, adds the sort it uses, and adds <code>place_line</code>, which builds the deck order. The rest of The Order works as before.</p>
 
 <h4>1. When it runs</h4>
-<p>The Order replaces vanilla's <code>pseudoshuffle</code>. When a list of playing cards is shuffled with a seed (your deck, every round), it calls <code>give_shufflevals(list, seed, false, true)</code>. The last <code>true</code> is new: it turns on <b>deck mode</b>. Then it sorts the deck by each card's <code>mp_shuffleval</code>, its draw time. Shuffles with no seed, or of anything that isn't playing cards, go to vanilla as before.</p>
+<p>The Order replaces vanilla's <code>pseudoshuffle</code>. When a list of playing cards is shuffled with a seed (your deck, every round), it calls <code>give_shufflevals(list, seed, false, true)</code>. The last <code>true</code> is new: it turns on <b>deck mode</b>. Then <code>place_line</code> builds the deck order from each card's <code>mp_shuffleval</code>, its draw time (step 5 below). Shuffles with no seed, or of anything that isn't playing cards, go to vanilla as before.</p>
 <p>The Order's <code>pseudorandom_element</code> (picking one random card or joker) also calls <code>give_shufflevals</code>, but without deck mode, so random picks work exactly as they do today.</p>
 
 <h4>2. Twin lists and the queue</h4>
@@ -267,12 +269,16 @@ a{color:var(--chips-t)}
 
 <h4>4. Draw times</h4>
 <p>The seed is turned into one shared number, <code>true_seed</code>, which is the same for both players. Then, for each list, the code reads random numbers one at a time from a stream named after that list plus <code>true_seed</code>: the 1st card in the list gets the stream's 1st number, the 2nd card gets the 2nd, and so on. Both players read the same stream for a list with the same name, so <b>the Nth card in your queue and the Nth card in theirs get exactly the same number</b>. That's what "partners" means. Your K♠ and their K♠ get the same number the same way, through the <code>Spades13</code> stream.</p>
-<p>Each stream is deleted after use, so it doesn't pile up in the save, and the reads are marked as not saved. Finally the whole deck is sorted by these numbers. Partners have the same number, but where each lands in its own deck also depends on all your other cards' numbers, which is why partners come up at <b>about</b> the same time rather than exactly.</p>
+<p>Each stream is deleted after use, so it doesn't pile up in the save, and the reads are marked as not saved. Partners have the same number. Today the whole deck is then sorted by these numbers, so where a card lands also depends on all your other cards' numbers: if you have more low-numbered plain cards than your opponent, your partner comes up later than theirs.</p>
 
-<h4>5. Modded content</h4>
+<h4>5. Placing the queue</h4>
+<p><code>place_line</code> fixes that. Queue cards don't get sorted in with everything else. Each goes to <b>its number times your deck size</b>: a number of 0.25 puts it a quarter of the way into your deck, whether that's 30 cards or 60. If two queue cards want the same slot, the later one takes the next free slot, and queue order is always kept. Then the plain cards (twin lists and Stone) fill the empty slots, in order of their own numbers.</p>
+<p>So partners land at the <b>same fraction of each deck</b>, give or take rounding, no matter what plain cards either player has. Death copies and Hanged Man removals only change which plain cards fill the gaps. Using a fraction rather than an exact card position keeps deck thinning worth something: a 30-card deck still reaches its best cards sooner than a 52-card one.</p>
+
+<h4>6. Modded content</h4>
 <p>Nothing crashes, and modded things sort after the vanilla ones: an unknown enhancement goes after Stone, an unknown seal after Blue, and an unknown edition puts the card in tier 8, after Foil. A modded suit with no <code>suit_nominal</code> counts as 0, and a modded rank not in the rank list goes last. The one gap: if two different modded cards tie on every step, the sort may order them differently for each player, so their partners aren't guaranteed.</p>
 
-<h4>6. What stays exactly the same</h4>
+<h4>7. What stays exactly the same</h4>
 <ul>
 <li>Joker shuffles (each joker keeps its own list, ordered by <code>sort_id</code>).</li>
 <li>Random picks through <code>pseudorandom_element</code>.</li>
