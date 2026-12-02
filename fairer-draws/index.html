@@ -136,12 +136,12 @@ details.idea>summary{color:#8fc3f0}
 <ol>
 <li><b>Plain cards you have one copy of</b> keep the same partners as today.</li>
 <li><b>Every other card joins the partner line:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
-<li><b>The line is sorted:</b> upgraded cards first, then by tier (best first), then bigger groups of identical cards first, then upgrade points, then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
+<li><b>The line is sorted:</b> upgraded cards first, then by tier (best first), then bigger groups of identical cards first, then enhancement (Steel, Lucky, Gold, Wild, Mult, Bonus, Stone), then seal (Red, Gold, Purple, Blue; on Glass, Purple before Gold), then edition (Holo before Foil, swapped from Black Stake up), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
 <li><b>Your 1st card in line partners their 1st,</b> your 2nd partners their 2nd, and so on.</li>
 </ol>
 <p><b>Tiers, best first:</b></p>
 <ol class="small"><li>Poly + Red seal + Glass</li><li>Poly + Red seal</li><li>Poly + Glass</li><li>Red seal + Glass</li><li>Red seal</li><li>Poly</li><li>Glass</li><li>Holo or Foil</li><li>Everything else (Lucky, Steel, Gold, Bonus, Mult, Wild, Stone, other seals)</li></ol>
-<p class="small mute">Each tier is strictly better than the ones below it on the parts that matter most: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card. Inside a tier, upgrade points (edition + seal + enhancement) only break ties after group size.</p>
+<p class="small mute">Each tier is strictly better than the ones below it on the parts that matter most: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card. Inside a tier, the enhancement, seal and edition order only break ties after group size, so similar cards line up more often.</p>
 <h3>What it does</h3>
 <ul>
 <li><b>Your best card partners their best card.</b> A lone Red-seal Glass card goes ahead of a pile of plain Glass cards, so if you both have one, you see them at the same point.</li>
@@ -203,9 +203,10 @@ const RL=[13,12,11,5,3,4,2,14,10,8,6,9,7],RV={A:14,K:13,Q:12,J:11},SO='SHCD';
 const rp=r=>RL.indexOf(RV[r]||+r),sp=s=>SO.indexOf(s);
 const STD={stone:106,bonus:107,mult:108,wild:109,gold:110,lucky:111,steel:112,glass:113},SS={Gold:122,Blue:131,Purple:140,Red:149},ES={foil:157,holo:192,poly:227};
 const sv=c=>(STD[c.e]||0)+(SS[c.sl]||0)+(ES[c.ed]||0);
-// the PR's upgrade points and tiers (api/the_order/shuffle.lua)
-const PE={poly:3000,holo:25,foil:20},PS={Red:2000,Gold:40,Purple:30,Blue:20},PN={glass:1500,lucky:20,steel:20,wild:20,gold:20,mult:10,bonus:10};
-const pts=c=>(PE[c.ed]||0)+(PS[c.sl]||0)+(PN[c.e]||0)+(c.e==='glass'&&c.sl==='Purple'?40:0);
+// the PR's tiers and tiebreaks (api/the_order/shuffle.lua): inside a tier, enhancement, then seal, then edition
+const EO={glass:0,steel:1,lucky:2,gold:3,wild:4,mult:5,bonus:6,stone:7},SO1={Red:1,Gold:2,Purple:3,Blue:4},SOG={Red:1,Purple:2,Gold:3,Blue:4},EDO={poly:1,holo:2,foil:3};
+// higher = goes first (kept as one number so the lab and examples can sort with it)
+const pts=c=>-((c.e?(EO[c.e]??8):9)*100+(c.sl?((c.e==='glass'?SOG:SO1)[c.sl]??5):6)*10+(c.ed?(EDO[c.ed]??4):5));
 const tier=c=>{const P=c.ed==='poly',R=c.sl==='Red',G=c.e==='glass';return !(c.e||c.ed||c.sl)?10:P&&R&&G?1:P&&R?2:P&&G?3:R&&G?4:R?5:P?6:G?7:c.ed?8:9};
 const TIERNAME=['','Poly + Red seal + Glass','Poly + Red seal','Poly + Glass','Red seal + Glass','Red seal','Poly','Glass','Holo or Foil','everything else','plain'];
 const ik=c=>[c.r,c.s,c.e,c.ed,c.sl].join('|'),upk=c=>[c.ed,c.e,c.sl].filter(Boolean).join('+');
