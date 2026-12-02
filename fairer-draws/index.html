@@ -115,6 +115,7 @@ details.idea>summary{color:#8fc3f0}
 <p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Turn your K♠ Gold and it's still partnered with their K♠, whatever they did to theirs.</p>
 <p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so your best card is partnered with their best card.</p>
 <p><b>Who's best</b> comes from a <b>tier list</b>: Poly + Red seal + Glass, then Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. Inside a tier, a bigger <b>stack</b> of the same card goes first: three Glass J♥ before one Glass Q♠.</p>
+<p><b>The exact tiers are open to change with community feedback.</b> This proposal is about the system; the tier list is just a starting point.</p>
 </details>
 
 </div>
@@ -168,7 +169,7 @@ details.idea>summary{color:#8fc3f0}
 </ul>
 <h3>Active questions</h3>
 <ul>
-<li><b>Is the tier list right?</b> It can be changed with community input; the idea lab below lets you rearrange it and see the effect.</li>
+<li><b>Is the tier list right?</b> Which cards go in which tier is open to change with community feedback. The proposal is about the system, not these exact tiers; the section below lets you rearrange them and copy your version.</li>
 <li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
 </ul>
 <h3>Under the hood</h3>
@@ -284,38 +285,8 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  <p class="small mute">Plain cards sorted like a hand, then the queue, with dashed lines between stacks.</p></details>
 </div></div>`}).join('');
 
-// ---------- Idea lab: dividers and sorting on big decks ----------
+// ---------- Tiers: rearrange the tier list and copy it to share ----------
 {
-const L52=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const base52=()=>{const d=[];let i=0;for(const s of 'SHCD')for(const r of L52)d.push({r,s,sid:i++});return d};
-const DECKS=[
- {t:'Gold on different cards',note:'The simplest case: both players have the same 12 cards, and each turns a different one Gold. A golds the K♠, B golds the 7♥.',
-  a:['KS gold','3H','9S','8D','QD','4C','7H','JH','10C','9H','6S','5H'],
-  b:['KS','3H','9S','8D','QD','4C','7H gold','JH','10C','9H','6S','5H']},
- {t:'Post Deja-vu, with dna',note:'Each player has one Red-seal card they want to draw so they can copy it with DNA: A\'s Red-seal Glass J♥ among 3 Glass J♥, and B\'s Red-seal Glass Q♠ among 2 Glass Q♠. Do the two Red seals come up together?',
-  watch:'Red',
-  a:['JH glass x3','JH glass Red','5S lucky','7C lucky','8D gold','2C','6H','9S','4D','8C'],
-  b:['QS glass x2','QS glass Red','3H steel','10C steel','KD bonus','2C','6H','9S','4D','8C']},
- {t:'Mid-game builds',note:'Different builds of different sizes, and a spread of single upgrades.',
-  a:['JH glass x5','KS lucky Red','7C lucky Red','2S bonus Red','8D gold','8C gold','QH holo','5S Purple x2','10D steel Blue','3C','9H','4D','6S'],
-  b:['5H lucky x4','KD steel Red x3','QS glass','3C mult Red','10H foil','7S poly','JC gold','JS gold Purple','2H Blue','AS lucky','9H','4D','6S','8C','2D']},
- {t:'Late-game chaos',note:'Lots of Red seals on different enhancements, Polychrome and Holo, and only a few plain cards.',
-  a:['KS lucky Red x3','QS lucky Red','JS lucky Red','3H bonus Red','4H bonus Red','5H bonus Red','QD steel Red x3','7C glass Purple x2','8D mult Gold','9H poly','2C holo','6S lucky foil','AH glass Red','10S Blue','2S steel x2','AS poly glass','4C','8S','JH'],
-  b:['KH steel Red x4','5C lucky Red x3','JD bonus Purple','AH glass Red','QC poly glass','7D holo Red','9S steel Blue x2','4D lucky','3D lucky','2D lucky','10C gold','8S mult','6H foil','JH lucky','QH Red','5S x3','4C','8S']},
- {t:'Lucky Jacks vs Lucky 5s',note:'The same build on different ranks, plus a Glass Q♠ each and one Red-seal card each.',watch:'Red',
-  a:['JS lucky','JH lucky','JC lucky','JD lucky','QS glass','3D Red','4H','8C','10S','6D'],
-  b:['5S lucky','5H lucky','5C lucky','5D lucky','QS glass','9C Red','4H','8C','10S','6D','7H']},
- {t:'Lopsided',note:'A has lots of upgrades and a small deck. B has 3 upgrades and lots of plain cards.',
-  a:['KS lucky Red x3','QS steel Red','JS glass','10S bonus Red','AS poly','KH lucky Red','QH gold','JH gold','9H holo','5H mult Purple','4S','7H'],
-  b:['7D lucky Red','10C bonus Purple','6S gold','2S x2','2H','2C','2D','3S','3H','3C','3D','4S','4H','4C','4D','8C','9D']}];
-const CFGS=[
- {t:'The proposal (tiers first)',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0,useTiers:1}},
- {t:'Bigger stacks first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
- {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0,useTiers:1}},
- {t:'+ divider per tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0,useTiers:1}},
- {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1,useTiers:1}},
- {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}}];
-const TN=['','Polychrome','Glass or Red seal','Holo','Foil','Other upgrades','Plain'];
 // tiers: every combination of edition, seal and Glass-or-not
 const EDS=['poly','holo','foil','none'],SLS=['Red','Gold','Purple','Blue','none'];
 const ALLC=[];for(const ed of EDS)for(const sl of SLS)for(const g of [1,0])ALLC.push(ed+'|'+sl+'|'+g);
@@ -330,84 +301,22 @@ let TIERS=TDEF();try{const v=JSON.parse(localStorage.getItem('fd-tiers')||'null'
 const saveT=()=>{TIERS=TIERS.filter(t=>t.length);try{localStorage.setItem('fd-tiers',JSON.stringify(TIERS))}catch(e){}};
 const tierOf=k=>TIERS.findIndex(t=>t.includes(k));
 const badSet=()=>{const b=new Set();for(const x of ALLC)for(const y of ALLC)if(dom(x,y)&&tierOf(x)>tierOf(y))b.add(x);return b};
-const S={deck:0,cfg:0,seed:1,useTiers:0,pick:null,...CFGS[0].c};
-const tk=(key,i)=>(h(S.seed+'|'+key+'#'+i)%1000003)/1000003;
-function labShuffle(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
- const inLine=c=>!S.twins||isUp(c)||n[ik(c)]>1,gk=c=>S.group==='same'?ik(c):c.r+c.s;
- const G=new Map();d.filter(inLine).forEach(c=>{const k=gk(c);if(!G.has(k))G.set(k,[]);G.get(k).push(c)});
- const gs=[...G.entries()].map(([k,cs])=>{cs.sort((a,b)=>pts(b)-pts(a)||a.sid-b.sid);const up=cs.some(isUp);return {k,cs,up,size:cs.length,q:q7(cs[0]),tier:up?q7(cs[0])[0]:6,r:cs[0].r,s:cs[0].s}});
- gs.sort((a,b)=>(S.upFirst?(b.up-a.up):0)||(S.useTiers?tierOf(ckey(a.cs[0]))-tierOf(ckey(b.cs[0])):0)||(S.order==='size'?(b.size-a.size)||(pts(b.cs[0])-pts(a.cs[0])):(pts(b.cs[0])-pts(a.cs[0]))||(b.size-a.size))||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||(a.k<b.k?-1:1));
- const segs=new Map(),cnt={};
- for(const g of gs){const base=(S.dUp?(g.up?'Upgraded':'Plain groups'):'')+(S.dTier?(S.dUp&&!g.up?'':(S.dUp?': ':'')+TN[g.tier]):'');
-  let key=base||'The line',label=key;if(S.dGroup){cnt[base]=(cnt[base]||0)+1;key=base+'#'+cnt[base];label=(base?base+', ':'')+'group '+cnt[base]}
-  if(!segs.has(key))segs.set(key,{key,label,cs:[],so:[S.dUp?(g.up?0:1):0,S.dTier?g.tier:0,S.dGroup?cnt[base]:0]});segs.get(key).cs.push(...g.cs)}
- const out=[];for(const sg of segs.values())sg.cs.forEach((c,i)=>out.push({...c,slot:'L'+sg.key+'#'+i,t:tk('L'+sg.key,i)}));
- const T={};d.filter(c=>!inLine(c)).sort((a,b)=>a.sid-b.sid).forEach(c=>{const k=c.r+c.s;T[k]=(T[k]||0)+1;out.push({...c,slot:'T'+k+'#'+(T[k]-1),t:tk('T'+k,T[k]-1),twin:1})});
- return {cards:out.sort((a,b)=>a.t-b.t),segs:[...segs.values()]}}
-const combo=c=>[c.ed,c.e,c.sl].join('|');
-function stats(A,B){const bs=new Map(B.map((c,i)=>[c.slot,[c,i]])),as=new Map(A.map((c,i)=>[c.slot,[c,i]]));
- const st={same:0,other:0,plain:0,none:0,twin:0,pother:0,pnone:0,drift:0,np:0,udrift:0,nu:0};
- const one=(c,i,m)=>{if(isUp(c)){if(!m)st.none++;else if(isUp(m[0]))combo(c)===combo(m[0])?st.same++:st.other++;else st.plain++}
-  else{if(!m)st.pnone++;else if(!isUp(m[0])&&m[0].r+m[0].s===c.r+c.s)st.twin++;else st.pother++}};
- A.forEach((c,i)=>{const m=bs.get(c.slot);one(c,i,m);if(m){st.drift+=Math.abs(i-m[1]);st.np++;if(isUp(c)&&isUp(m[0])){st.udrift+=Math.abs(i-m[1]);st.nu++}}});
- B.forEach((c,i)=>one(c,i,as.get(c.slot)));return st}
-function segView(SA,SB){const all=new Map();[...SA.segs,...SB.segs].forEach(x=>all.set(x.key,x.so));
- const keys=[...all.keys()].sort((a,b)=>{const x=all.get(a),y=all.get(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
- const get=(S_,k)=>S_.segs.find(x=>x.key===k);
- return keys.map((k,j)=>{const a=get(SA,k),b=get(SB,k),n=Math.max(a?a.cs.length:0,b?b.cs.length:0);
-  const row=x=>`<div class="r">${Array.from({length:n},(_,i)=>x&&x.cs[i]?card(x.cs[i]):'<span class="hole"></span>').join('')}</div>`;
-  return (j?'<span class="divbar" title="divider: fresh random numbers"></span>':'')+`<div class="seg"><h4>${(a||b).label}</h4>${row(a)}${row(b)}</div>`}).join('')}
-const nm=c=>[c.sl?c.sl+'-seal':'',{poly:'Polychrome',holo:'Holo',foil:'Foil'}[c.ed]||'',c.e?c.e[0].toUpperCase()+c.e.slice(1):'',c.r+SU[c.s]].filter(Boolean).join(' ');
-function watch(D,A,B){if(!D.watch)return '';const out=[],seen=new Set();
- for(const [P,Q,w,o] of [[A,B,'A','B'],[B,A,'B','A']])P.forEach((c,i)=>{if(c.sl!==D.watch||seen.has(c.slot))return;seen.add(c.slot);const j=Q.findIndex(x=>x.slot===c.slot);
-  out.push(j<0?`${w}'s ${nm(c)} (${ord(i+1)} for ${w}) has <b>no partner</b>.`:`${w}'s ${nm(c)} (${ord(i+1)} for ${w}) partners ${o}'s <b>${nm(Q[j])}</b> (${ord(j+1)} for ${o}).`)});
- const hit=A.some((c,i)=>c.sl===D.watch&&(B.find(x=>x.slot===c.slot)||{}).sl===D.watch);
- return `<div class="verdict ${hit?'':'bad'}">${hit?'<b>The Red seals come up together.</b>':'<b>The Red seals don\'t come up together.</b>'} ${out.join(' ')}</div>`}
+const S={pick:null};
 const el=document.getElementById('lab');
-function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labShuffle(A),SB=labShuffle(B),st=stats(SA.cards,SB.cards);
- const nu=A.filter(isUp).length+B.filter(isUp).length,pc=x=>nu?Math.round(100*x/nu)+'%':'–';
- const np=A.length+B.length-nu,pp=x=>np?Math.round(100*x/np)+'%':'–';
- const btn=(on,attr,t)=>`<button class="${on?'on':''}" ${attr}>${t}</button>`;
- el.innerHTML=`<div class="panel lab"><h2>Idea lab: dividers and sorting <span class="tag idea">Lab</span></h2>
- <p>A place to try ideas on big, messy decks. Everything that isn't a plain one-off goes into <b>the line</b>: cards are put into groups, the groups are sorted, and your 1st card in line partners their 1st.</p>
- <p>A <b>divider</b> cuts the line into sections, and each section gets its own fresh set of random numbers. Your 1st card in a section partners their 1st card in the same section, whatever happened before it. So a divider stops one player's extra cards from pushing everything after it out of step. The cost: cards past the end of the other player's section have no partner.</p>
- <div class="ctl"><span class="t">Decks</span>${DECKS.map((x,i)=>btn(S.deck===i,`data-deck="${i}"`,x.t)).join('')}</div>
- <div class="ctl"><span class="t">Try</span>${CFGS.map((x,i)=>btn(S.cfg===i,`data-cfg="${i}"`,x.t)).join('')}</div>
- <div class="ctl"><span class="t">Or set</span>
-  <label><input type="checkbox" data-k="twins" ${S.twins?'checked':''}>plain one-offs keep their twin</label>
-  <label><input type="checkbox" data-k="upFirst" ${S.upFirst?'checked':''}>upgraded groups first</label>
-  <label><input type="checkbox" data-k="useTiers" ${S.useTiers?'checked':''}>tiers first</label>
-  <label>sort by <select data-k="order"><option value="size" ${S.order==='size'?'selected':''}>size, then upgrade</option><option value="quality" ${S.order==='quality'?'selected':''}>upgrade, then size</option></select></label>
-  <label><input type="checkbox" data-k="dUp" ${S.dUp?'checked':''}>divider before plain groups</label>
-  <label><input type="checkbox" data-k="dTier" ${S.dTier?'checked':''}>divider per upgrade tier</label>
-  <label><input type="checkbox" data-k="dGroup" ${S.dGroup?'checked':''}>divider after every group</label>
-  <button data-seed="1">New shuffle</button></div>
- <p>${D.note}</p>${watch(D,SA.cards,SB.cards)}
- <p class="small mute">A has ${A.length} cards (${A.filter(isUp).length} upgraded), B has ${B.length} (${B.filter(isUp).length} upgraded). Upgrade tiers follow the 7 rules: Polychrome, then Glass or Red seal, then Holo, then Foil, then everything else.</p>
- <div class="stats">
-  <div><b>${pc(st.same)}</b>of upgraded cards meet the exact same upgrade</div>
-  <div><b>${pc(st.other)}</b>meet a different upgrade</div>
-  <div><b>${pc(st.plain)}</b>meet a plain card</div>
-  <div><b>${pc(st.none)}</b>have no partner</div>
-  <div><b>${pp(st.twin)}</b>of plain cards meet their twin</div>
-  <div><b>${st.nu?(st.udrift/st.nu).toFixed(1):'–'}</b>places apart in the draw, on average, for two upgraded partners</div></div>
- <div class="lbl">The line, in sections (A on top, B below)</div>
- <div class="scroll"><div class="segs">${segView(SA,SB)}</div></div>
- <p class="small mute">Each blue bar is a divider. Within a section, cards in the same column are partners. A dashed gap means the other player has no card there.</p>
- <div class="lbl">Draw order</div>${aligned([SA.cards,SB.cards],30)}
- ${tierEditor()}
- </div>`}
 function tierEditor(){const bad=badSet();
- return `<div class="lbl" style="font-size:28px;margin-top:26px">Tiers</div>
- <p>Some cards are strictly better than others: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card, and any seal or edition beats none. With <b>tiers first</b> on, every card goes by its tier before anything else, then by size and upgrade as usual inside it. Each combination of edition, seal and Glass (or not Glass) is listed below. Lucky, Steel and the other enhancements count as "not Glass" here; they still decide the order inside a group.</p>
+ return `<p>Every combination of edition, seal and Glass (or not Glass) is listed below, in the tier it's in now. Lucky, Steel and the other enhancements count as "not Glass" here; they only matter inside a tier.</p>
  <p class="small mute">Click a combination to pick it up, then click a tier to drop it there, or "new tier" to start one. A red outline means that combination is in a lower tier than a card it's strictly better than.</p>
  <div class="tiers">${TIERS.map((t,i)=>`<div class="trow" data-tier="${i}"><b>${i+1}</b><div>${t.map(k=>`<button class="chip${S.pick===k?' pick':''}${bad.has(k)?' bad':''}" data-combo="${k}">${clabel(k)}</button>`).join('')}</div></div>`).join('')}
  <div class="trow new" data-tier="new"><b>+</b><div class="small mute">new tier</div></div></div>
  <div class="ctl"><button data-treset="1">Reset to the default tiers</button><button data-tcopy="1">Copy as text</button>${bad.size?`<span class="small" style="color:#ec6a5c">${bad.size} combination${bad.size>1?'s are':' is'} below a card ${bad.size>1?'they\'re':'it\'s'} strictly better than</span>`:'<span class="small mute">No conflicts: every strictly better card is in the same tier or higher.</span>'}</div>`}
 const tierText=()=>TIERS.map((t,i)=>`${i+1}. ${t.map(clabel).join(', ')}`).join('\n');
+function render(){el.innerHTML=`<div class="panel lab"><h2>The tiers are open to change</h2>
+ <p class="big">This proposal is about the system, not the exact tiers.</p>
+ <p>The system: upgraded cards go into a queue sorted by a tier list, so your best card partners their best card. Which cards go in which tier is a separate question, and it's open to change with community feedback. The tier list on this page is a starting point.</p>
+ <p>If you'd put something in a different tier, rearrange it below and copy your version to share it.</p>
+ ${tierEditor()}</div>`}
 el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.deck!=null)S.deck=+b.dataset.deck;else if(b.dataset.cfg!=null){S.cfg=+b.dataset.cfg;Object.assign(S,{useTiers:0},CFGS[S.cfg].c)}else if(b.dataset.seed)S.seed++;
- else if(b.dataset.combo){S.pick=S.pick===b.dataset.combo?null:b.dataset.combo}
+ if(b.dataset.combo){S.pick=S.pick===b.dataset.combo?null:b.dataset.combo}
  else if(b.dataset.treset){TIERS=TDEF();saveT();S.pick=null}
  else if(b.dataset.tcopy){try{navigator.clipboard.writeText(tierText());b.textContent='Copied'}catch(e){};return}
  render()});
@@ -415,9 +324,7 @@ el.addEventListener('click',e=>{if(e.target.closest('button')||!S.pick)return;co
  const from=tierOf(S.pick);TIERS[from]=TIERS[from].filter(k=>k!==S.pick);
  if(r.dataset.tier==='new')TIERS.push([S.pick]);else TIERS[+r.dataset.tier].push(S.pick);
  S.pick=null;saveT();render()});
-el.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;S.cfg=-1;render()});
 render();
-globalThis.__lab={S,DECKS,CFGS,labBuild,labShuffle,stats,render};
 }
 function lines(){
  document.querySelectorAll('.track').forEach(tr=>{const svg=tr.querySelector('svg');if(!svg)return;
