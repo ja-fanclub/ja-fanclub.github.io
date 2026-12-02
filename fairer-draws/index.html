@@ -127,28 +127,17 @@ details.idea>summary{color:#8fc3f0}
 
 
 <div class="panel how">
-<h2>Exactly how it works</h2>
-<h3>Old system (the mod today)</h3>
+<h2>Advanced info</h2>
+<h3>Today's system, exactly</h3>
 <ul>
-<li><b>Your card's partner is their card with the same suit and rank.</b> All Stone cards count as one kind.</li>
-<li><b>Upgrades never change the partner.</b> A Gold K♠ is still partnered with their K♠.</li>
-<li><b>Copies pair up by an added-up score.</b> If you each have several K♠, your copy with the highest edition + seal + enhancement score partners their highest, and so on.</li>
+<li>All Stone cards count as one kind for partnering.</li>
+<li>If you each have several copies of the same suit and rank, they pair up by an added-up edition + seal + enhancement score, highest first.</li>
 </ul>
-<h3>New system</h3>
-<ol>
-<li><b>Plain cards you have one copy of</b> keep the same partners as today.</li>
-<li><b>Every other card joins the partner line:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
-<li><b>The line is sorted:</b> upgraded cards first, then by tier (best first), then bigger groups of identical cards first, then enhancement (Steel, Lucky, Gold, Wild, Mult, Bonus, Stone), then seal (Red, Gold, Purple, Blue; on Glass, Purple before Gold), then edition (Holo before Foil, swapped from Black Stake up), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
-<li><b>Your 1st card in line partners their 1st,</b> your 2nd partners their 2nd, and so on.</li>
-</ol>
-<p><b>Tiers, best first:</b></p>
-<ol class="small"><li>Poly + Red seal + Glass</li><li>Poly + Red seal</li><li>Poly + Glass</li><li>Red seal + Glass</li><li>Red seal</li><li>Poly</li><li>Glass</li><li>Holo or Foil</li><li>Everything else (Lucky, Steel, Gold, Bonus, Mult, Wild, Stone, other seals)</li></ol>
-<p class="small mute">Each tier is strictly better than the ones below it on the parts that matter most: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card. Inside a tier, the enhancement, seal and edition order only break ties after group size, so similar cards line up more often.</p>
-<h3>What it does</h3>
+<h3>The proposal, exactly</h3>
 <ul>
-<li><b>Your best card partners their best card.</b> A lone Red-seal Glass card goes ahead of a pile of plain Glass cards, so if you both have one, you see them at the same point.</li>
-<li><b>Builds still meet builds</b> when they're the best thing in each deck.</li>
-<li><b>Plain cards are untouched,</b> so straights and other rank-based hands stay as in sync as today.</li>
+<li><b>Which cards keep their twin:</b> plain cards you have exactly one copy of. Everything else joins the partner line, including plain cards you have 2 or more identical copies of.</li>
+<li><b>Full sort order of the line:</b> tier, then bigger groups of identical cards, then enhancement (Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, plain), then seal (Red, Gold, Purple, Blue; on Glass, Purple before Gold), then edition (Holo before Foil, swapped from Black Stake up), then rank (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦). Plain duplicates are the last tier.</li>
+<li><b>Why tiers:</b> each tier is strictly better than the ones below it, so a lone Red-seal Glass card always goes ahead of a pile of plain Glass cards. The enhancement order inside a tier isn't strictly better or worse, it's just there so similar cards line up more often.</li>
 </ul>
 <h3>Tested on real games</h3>
 <p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: at each point in the draw, have both players seen at least one card this good yet? Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. 1 means always in step; 0 means no better than two unsynced shuffles.</p>
