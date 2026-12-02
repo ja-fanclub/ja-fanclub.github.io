@@ -158,7 +158,7 @@ a{color:var(--chips-t)}
 
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
-<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 6 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 9 today</b>.</p>
+<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 5–6 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 10 today</b>.</p>
 
 <p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
@@ -211,14 +211,14 @@ a{color:var(--chips-t)}
 </details>
 <details class="sub" id="tested"><summary>Tested on real games</summary>
 <div class="subbody"><p><b>All the decks, numbers and code are on <a href="../draw-data/">Draw data</a>.</b></p>
-<p>I rebuilt both players' decks at the start of every ante from <b>10,515 real ranked attrition matches</b> (server logs, The Order on) and took 1000 random pairs at random antes. I also took 1000 pairs of final decks straight from the end-of-run snapshots. Each pair was shuffled 60 times under each rule.</p>
-<p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. For each tier, take the first time each player draws a card at least that good, and measure how far apart those two moments are, as a share of the deck, scaled to a 52-card deck. Better tiers count more: each tier counts twice as much as the one below it. 1000 real pairs from ranked games, 60 shuffles each.</p>
+<p>I rebuilt both players' decks at the start of every ante from <b>10,515 real ranked attrition matches</b> (server logs, The Order on) and took 1000 random pairs at random antes. I also took 1000 pairs of final decks straight from the end-of-run snapshots. Each pair was shuffled 200 times under each rule.</p>
+<p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. For each tier, take the first time each player draws a card at least that good, and measure how far apart those two moments are, as a share of the deck, scaled to a 52-card deck. Better tiers count more: each tier counts twice as much as the one below it. 1000 real pairs from ranked games, 200 shuffles each.</p>
 <table class="small"><tr><th>Rule</th><th>Rebuilt decks, random ante</th><th>Final decks</th><th>Final decks, only 1–3 Red-seal-or-better cards</th></tr>
-<tr><td>Two separate shuffles (no syncing)</td><td>17 cards</td><td>14 cards</td><td>19 cards</td></tr>
-<tr class="to"><td>Today</td><td>9 cards</td><td>9 cards</td><td>12 cards</td></tr>
-<tr class="tn"><td><b>This proposal</b></td><td><b>5 cards</b></td><td><b>6 cards</b></td><td><b>8 cards</b></td></tr></table>
+<tr><td>Two separate shuffles (no syncing)</td><td>15 cards</td><td>13 cards</td><td>16 cards</td></tr>
+<tr class="to"><td>Today</td><td>9 cards</td><td>10 cards</td><td>13 cards</td></tr>
+<tr class="tn"><td><b>This proposal</b></td><td><b>5 cards</b></td><td><b>6 cards</b></td><td><b>7 cards</b></td></tr></table>
 <p class="small mute">Today already does a lot, because both players get the same shops and packs and often upgrade the same cards. Most of the gap that's left is the decks <b>actually being different</b> (different Death targets, different seals); no shuffle can fix that without seeing the other deck. Placing the queue by fraction of the deck (instead of sorting it in with plain cards) is worth about half a card of that.</p>
-<p class="small mute">The proposal was <b>better than today in 396</b> of the 534 rebuilt pairs where both players have an upgrade, and <b>worse in 64</b> (by half a card or more); the rest were about the same. <b>Plain cards stay about as in step as today</b> (83% vs 86% of the way from no syncing to perfectly matched ranks).</p></div>
+<p class="small mute">The proposal was <b>better than today in 445</b> of the 534 rebuilt pairs where both players have an upgrade, and about the same in the rest. 16 came out slightly worse, but <b>none of them stayed worse</b> when I re-ran them with 3,000 fresh shuffles each; that was just shuffle luck. <b>Plain cards stay about as in step as today</b> (64% vs 68% of the way from no syncing to perfectly matched ranks).</p></div>
 </details>
 <details class="sub"><summary>Limits</summary>
 <div class="subbody"><p>Each game shuffles its own deck <b>without seeing the other player's</b>, so no shuffle rule can know which of your cards has a match on their side.</p>
@@ -231,7 +231,7 @@ a{color:var(--chips-t)}
 <details class="sub"><summary>Active questions</summary>
 <div class="subbody"><ul>
 <li><b>Is the tier list right?</b> Which cards go in which tier is open to change with community feedback. The proposal is about the system, not these exact tiers; the section below lets you rearrange them and copy your version.</li>
-<li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps big builds in step more often, but it's <b>slightly worse overall</b> (5.4 vs 5.1 cards apart) and makes the rule more complicated.</li>
+
 </ul></div>
 </details>
 <details class="sub"><summary>Under the hood</summary>
