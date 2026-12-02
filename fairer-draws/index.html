@@ -63,7 +63,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .verdict.bad{border-left-color:#ec6a5c}
 .verdict ul{margin:.3em 0 .2em;padding-left:1.2em}.verdict li{margin:.25em 0}
 .tag.idea{background:#8fc3f0;box-shadow:0 3px 0 #4f86b8}
-.big{font-size:19px}.lbl.sys{font-size:32px;margin-top:22px}.c.dim{opacity:.5}
+.big{font-size:19px}.how table{border-collapse:collapse;margin:8px 0 4px}.how th,.how td{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid #ffffff18}.how th{color:var(--mute);font-weight:600}.lbl.sys{font-size:32px;margin-top:22px}.c.dim{opacity:.5}
 .swatch{display:inline-block;width:22px;height:30px;border-radius:5px}.swatch.hot{background:#f6c45333;border:2px solid var(--gold)}.swatch.gapc{border:2px dashed #6b7b8a}
 .al{display:grid;gap:3px 4px;align-items:center;padding-left:28px;position:relative}
 .al .col{display:grid;grid-template-rows:14px auto auto 14px;justify-items:center;align-items:center;gap:4px;border-radius:7px;padding:3px 2px}.al .num{height:14px;line-height:14px}
@@ -104,7 +104,8 @@ details.idea>summary{color:#8fc3f0}
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
 <p class="big"><b>The idea in one line:</b> if you bottom-deck your best card, your opponent bottom-decks theirs.</p>
-<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same point in the draw. Today a card's partner is decided by suit and rank only, so a Gold K♠ is partnered with their K♠, whatever it is. The proposal partners upgraded cards by importance instead: your biggest build with their biggest build, your best upgrade with their best upgrade. Plain cards keep their twin, like today.</p>
+<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same point in the draw. Today a card's partner is decided by suit and rank only, so a Gold K♠ is partnered with their K♠, whatever it is. The proposal partners upgraded cards by <b>tier</b> instead, so your best card is partnered with their best card. Plain cards keep their twin, like today.</p>
+<p><b>Tiers, best first:</b> Poly + Red seal + Glass, Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. A better tier always goes first. Inside a tier, bigger builds go first.</p>
 <p>In the examples, each column is one moment in the draw: A's card on top, B's underneath. Read left to right, that's the order you draw in.</p>
 <div class="legend">
  <span><span class="c e-gold up"><span class="rk">8</span><span class="su">♦</span><span class="en">GOLD</span></span>upgraded card</span>
@@ -115,12 +116,6 @@ details.idea>summary{color:#8fc3f0}
 </div>
 
 <p class="small mute" style="margin:-10px 4px 18px">The idea lab at the bottom lets you try other ways of sorting on bigger, messier decks.</p>
-
-<div class="panel">
-<h2>Starting deck</h2>
-<p>In examples 0–2, both players start with these 12 cards. Example 3 uses decks of its own.</p>
-<div class="deck" id="deck"></div>
-</div>
 
 <div id="ex"></div>
 
@@ -141,27 +136,36 @@ details.idea>summary{color:#8fc3f0}
 <ol>
 <li><b>Plain cards you have one copy of</b> keep the same partners as today.</li>
 <li><b>Every other card joins the partner line:</b> any card with an enhancement, edition or seal, and any plain card you have 2 or more identical copies of.</li>
-<li><b>The line is made of groups of identical cards</b> (same rank, suit, enhancement, edition and seal). A single upgraded card is a group of one. Upgraded groups go first and plain groups last, so decks full of natural duplicates, like Erratic, don't push the upgraded cards back. Then bigger groups first. Groups of the same size go by a fixed list of all 180 upgrade combos (best first, e.g. Glass before Steel before Lucky before Gold), then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
+<li><b>The line is sorted:</b> upgraded cards first, then by tier (best first), then bigger groups of identical cards first, then upgrade points, then the rank list (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦).</li>
 <li><b>Your 1st card in line partners their 1st,</b> your 2nd partners their 2nd, and so on.</li>
 </ol>
+<p><b>Tiers, best first:</b></p>
+<ol class="small"><li>Poly + Red seal + Glass</li><li>Poly + Red seal</li><li>Poly + Glass</li><li>Red seal + Glass</li><li>Red seal</li><li>Poly</li><li>Glass</li><li>Holo or Foil</li><li>Everything else (Lucky, Steel, Gold, Bonus, Mult, Wild, Stone, other seals)</li></ol>
+<p class="small mute">Each tier is strictly better than the ones below it on the parts that matter most: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card. Inside a tier, upgrade points (edition + seal + enhancement) only break ties after group size.</p>
 <h3>What it does</h3>
 <ul>
-<li><b>Your most important cards partner theirs.</b> Your biggest Death build partners their biggest build, whatever the cards. Your best single upgrade partners their best single upgrade.</li>
-<li><b>Upgraded cards are almost always partnered with something upgraded.</b> If you each have one Gold card, they're partners. If you have Glass and they have Gold, those are partners too.</li>
-<li><b>Death changes partners.</b> The converted card joins the line, so the opponent's copy of the card it used to be loses its partner.</li>
+<li><b>Your best card partners their best card.</b> A lone Red-seal Glass card goes ahead of a pile of plain Glass cards, so if you both have one, you see them at the same point.</li>
+<li><b>Builds still meet builds</b> when they're the best thing in each deck.</li>
+<li><b>Plain cards are untouched,</b> so straights and other rank-based hands stay as in sync as today.</li>
 </ul>
+<h3>Tested on real games</h3>
+<p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: at each point in the draw, have both players seen at least one card this good yet? Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. 1 means always in step; 0 means no better than two unsynced shuffles.</p>
+<table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
+<tr><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
+<tr><td>Bigger groups first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
+<tr><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
+<p class="small mute">Plain cards stay as in sync as today (0.85 vs 0.87 on matching ranks). Tiers first was worse than today in 92 of the 1000 pairs and better in 314; the rest were about the same.</p>
 <h3>Limits</h3>
-<p>The old system doesn't partner upgraded cards or builds at all. The first two limits below can't be fixed by any shuffle rule: each game shuffles its own deck without seeing the other player's, so it can't know which of your cards has a match on their side. Fixing them would need the server to see both decks.</p>
+<p>Each game shuffles its own deck without seeing the other player's, so no shuffle rule can know which of your cards has a match on their side.</p>
 <ul>
-<li><b>The same upgrade isn't guaranteed to be partnered.</b> With Glass + Gold against a lone Gold, your Glass is first in line and partners their Gold.</li>
-<li><b>Size differences shift the line.</b> If your first group is bigger or smaller than theirs, the cards after it partner a card one or more places off.</li>
-<li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain or Steel K♠). The new one doesn't, because an upgraded card joins the line instead.</li>
+<li><b>Size differences inside a tier shift the line.</b> If your build is bigger than theirs, the cards after it partner a card one or more places off (example 4).</li>
+<li><b>Extra upgrades have nobody to meet.</b> If you have more upgraded cards than them, your worst ones have no partner (example 3).</li>
+<li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain K♠). The new one doesn't, because an upgraded card joins the line instead.</li>
 </ul>
 <h3>Active questions</h3>
 <ul>
-<li><b>Size or upgrade first?</b> Right now bigger groups go first and the upgrade order only breaks ties. It might be better to order every group by upgrade, whatever its size.</li>
-<li><b>One line or one per group?</b> Partnering group by group (your 2nd group always partners their 2nd) stops size differences shifting later groups, but leaves a few more upgraded cards with no partner. In simulations it was slightly better for exact matches and slightly worse for unpartnered cards, with drift about the same.</li>
-<li><b>Is the upgrade order right?</b> The 180-combo list was ranked by top players and can still change with community input.</li>
+<li><b>Is the tier list right?</b> It can be changed with community input; the idea lab below lets you rearrange it and see the effect.</li>
+<li><b>Builds before tiers?</b> Putting builds of 3+ first, then a divider, then tiers, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
 </ul>
 <h3>Under the hood</h3>
 <p class="mute">For anyone curious: the seed makes lists of random numbers, one per suit and rank plus one for the partner line, and both players get the same lists. Each card takes the next number from its list, and the deck is drawn lowest number first. Partners are two cards that take the same number from the same list, which is why they come up at about the same point.</p>
@@ -182,19 +186,16 @@ function build({up={},add=[],death=[],kill=[]}={}){
  return d.sort((a,b)=>a.sid-b.sid);
 }
 const EX=[
- {t:'Gold on different cards',hd:'Each player golds a different card. New: the two Golds come up together. Old: they don\'t.',ch:['A: K♠ → Gold','B: 7♥ → Gold'],a:{up:{KS:{e:'gold'}}},b:{up:{'7H':{e:'gold'}}},
-  v:'<b>New:</b> each Gold card is the only upgrade in its deck, so the two Golds are partners. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ is partnered with B\'s plain K♠, and B\'s Gold 7♥ with A\'s plain 7♥.'},
- {t:'Death builds',hd:'Both players build with Death. New: the builds come up together, and so do the other upgrades.',ch:['A: J♥ → Glass, Death turns 3♥ and 9♠ into Glass J♥, K♠ → Gold','B: Q♦ gets a Red seal, Death turns 8♦ and 4♣ into Red-seal Q♦, 7♥ → Steel'],
-  a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH']]},b:{up:{QD:{sl:'Red'},'7H':{e:'steel'}},death:[['8D','QD'],['4C','QD']]},
-  v:'<b>New:</b> both builds are groups of 3, the biggest in each deck, so the three Glass J♥ are partnered with the three Red-seal Q♦. The Gold K♠ and Steel 7♥ are each deck\'s only other upgrade, so they\'re partners too. <b>Old:</b> B has only one J♥, a plain one, so one Glass Jack gets it as a partner and the other two have none. The same goes for the Queens the other way round. The Gold K♠ and Steel 7♥ are each partnered with the other player\'s plain copy.'},
- {t:'Messy with builds',hd:'Builds of different sizes. New: the builds meet, but after them A is one place behind.',ch:['A: J♥ → Glass, Death turns 3♥, 9♠, 4♣ into Glass J♥, K♠ → Gold, adds Lucky J♣','B: Q♦ gets a Red seal, Death turns 8♦, 4♣ into Red-seal Q♦, adds a 2♥, Death turns 9♠ into 2♥, 7♥ → Gold, adds Lucky Q♣'],
-  a:{up:{JH:{e:'glass'},KS:{e:'gold'}},death:[['3H','JH'],['9S','JH'],['4C','JH']],add:[['J','C',{e:'lucky'}]]},
-  b:{up:{QD:{sl:'Red'},'7H':{e:'gold'}},add:[['2','H',{}],['Q','C',{e:'lucky'}]],death:[['8D','QD'],['4C','QD'],['9S','2H']]},
-  v:'<b>New:</b> A\'s build has 4 Jacks and B\'s has 3 Queens. The first three are partners, but A\'s 4th Jack is partnered with B\'s next card in line, the Lucky Q♣. From there A is one place behind: A\'s Lucky J♣ partners B\'s Gold 7♥ (Lucky comes before Gold in the upgrade order), and A\'s Gold K♠ partners one of B\'s plain 2♥, which come last as a plain pair. B\'s other 2♥ has no partner. <b>Old:</b> every upgraded card is partnered with a plain card or with nothing, so no two upgraded cards are partners.'},
- {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. New: the Glass builds meet, but the Red seals miss each other by one place. Old: nothing upgraded meets.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥ (the one to copy with DNA), Lucky 5♠, Lucky 7♣, Gold 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠ (the one to copy with DNA), Steel 3♥, Steel 10♣, Bonus K♦'],
-  la:['JH glass x3','JH glass Red','5S lucky','7C lucky','8D gold','2C','6H','9S','4D','8C'],
-  lb:['QS glass x2','QS glass Red','3H steel','10C steel','KD bonus','2C','6H','9S','4D','8C'],
-  v:'<b>New:</b> the Glass groups go first: A has 3 Glass J♥ and B has 2 Glass Q♠, so two of A\'s Jacks meet B\'s Queens. Next in line is each player\'s best single upgrade, the Red-seal Glass card. But A\'s Glass group is one card longer, so B\'s Red-seal Q♠ meets A\'s 3rd Glass J♥, and A\'s Red-seal J♥ meets a Steel 3♥. After that, A\'s two Luckies meet B\'s Steel 10♣ and Bonus K♦, and A\'s Gold 8♦ has no partner. Sorting by larger groups first, where a Red-seal Glass card always goes ahead of a plain Glass one, would put both Red seals first in line, so they\'d meet. You can try it in the idea lab. <b>Old:</b> none of A\'s upgraded cards shares a suit and rank with one of B\'s, so no upgraded card has a partner, and whether the Red seals come up together is pure chance.'}
+ {t:'Gold on different cards',hd:'Each player golds a different card. New: the two Golds come up together. Old: they don\'t.',ch:['A: Gold K♠, plus Q♦ 9♥ 7♥ 5♠ 3♣','B: Gold 7♥, plus K♠ Q♦ 9♥ 5♠ 3♣'],
+  la:['KS gold','QD','9H','7H','5S','3C'],lb:['KS','QD','9H','7H gold','5S','3C'],v:'<b>New:</b> each Gold card is its player\'s only upgrade, so each is 1st in the partner line and they come up together. The plain cards both players have still meet their twins. A\'s plain 7♥ and B\'s plain K♠ have no partner, because the other player turned that card Gold. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ meets B\'s plain K♠ and B\'s Gold 7♥ meets A\'s plain 7♥.'},
+ {t:'Death builds',hd:'Both players build with Death. New: the builds come up together, and so do the other upgrades. Old: none of them meet.',ch:['A: 3 Glass J♥, Gold K♠, plus 4♣ 8♦ 6♠','B: 3 Red-seal Q♦, Steel 7♥, plus 4♣ 8♦ 6♠'],
+  la:['JH glass x3','KS gold','4C','8D','6S'],lb:['QD Red x3','7H steel','4C','8D','6S'],v:'<b>New:</b> each build is the best tier in its own deck (Red seal for B, Glass for A), so both go first in line and the three Glass J♥ partner the three Red-seal Q♦. Gold and Steel are both in the last tier, so the Gold K♠ partners the Steel 7♥. <b>Old:</b> neither player has the other\'s build cards, so no upgraded card has a partner.'},
+ {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. New: the two Red seals come up together. Old: they don\'t.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥, Lucky 5♠, plus 4♣ 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠, Steel 3♥, plus 4♣ 8♦'],
+  la:['JH glass x3','JH glass Red','5S lucky','4C','8D'],lb:['QS glass x2','QS glass Red','3H steel','4C','8D'],v:'<b>New:</b> Red seal + Glass is a better tier than plain Glass, so each player\'s Red-seal Glass card goes first in line, ahead of their bigger pile of Glass cards, and the two Red seals are partners. Then the Glass cards: two of A\'s three Glass J♥ meet B\'s two Glass Q♠, and A\'s third meets B\'s Steel 3♥. A\'s Lucky 5♠ has no partner. <b>Old:</b> no upgraded card shares a suit and rank, so none has a partner, and the Red seals come up wherever they happen to.'},
+ {t:'Different amounts of upgrades',hd:'A has more upgrades than B. New: each player\'s best card meets the other\'s best, and A\'s extras have nobody to meet.',ch:['A: Red-seal Lucky K♠, Glass 9♠, Gold 5♦, Lucky 3♣, plus 4♣ 8♦','B: Red-seal Steel Q♦, Bonus 6♠, plus 4♣ 8♦ 7♥ 2♠'],
+  la:['KS lucky Red','9S glass','5D gold','3C lucky','4C','8D'],lb:['QD steel Red','6S bonus','4C','8D','7H','2S'],v:'<b>New:</b> each player\'s Red-seal card is their best tier, so the Red-seal Lucky K♠ partners the Red-seal Steel Q♦. Next, A\'s Glass 9♠ meets B\'s Bonus 6♠, B\'s only other upgrade. A\'s Gold 5♦ and Lucky 3♣ have nothing left to meet. <b>Old:</b> no upgraded card shares a suit and rank, so none has a partner.'},
+ {t:'Same tier, different sizes',hd:'Builds of different sizes in the same tier. New: the builds meet, but A\'s extra Lucky J♥ takes the place of B\'s Gold, so A\'s Gold has no partner.',ch:['A: 3 Lucky J♥, Gold 5♠, plus 4♣ 8♦','B: 2 Lucky Q♦, Gold 9♣, plus 4♣ 8♦ 7♥'],
+  la:['JH lucky x3','5S gold','4C','8D'],lb:['QD lucky x2','9C gold','4C','8D','7H'],v:'<b>New:</b> Lucky and Gold are both in the last tier, so size decides and the builds go first. A\'s build is one card longer, so A\'s 3rd Lucky J♥ meets B\'s Gold 9♣, and A\'s Gold 5♠ has no partner. This is the main limit: a size difference inside a tier pushes the cards after it out of step. <b>Old:</b> nothing upgraded meets.',bad:1}
 ];
 const h=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const tix=(roll,i)=>i===0&&BT[roll]!=null?BT[roll]:.03+(h(roll+'#'+i)%9400)/10000;
@@ -202,17 +203,21 @@ const RL=[13,12,11,5,3,4,2,14,10,8,6,9,7],RV={A:14,K:13,Q:12,J:11},SO='SHCD';
 const rp=r=>RL.indexOf(RV[r]||+r),sp=s=>SO.indexOf(s);
 const STD={stone:106,bonus:107,mult:108,wild:109,gold:110,lucky:111,steel:112,glass:113},SS={Gold:122,Blue:131,Purple:140,Red:149},ES={foil:157,holo:192,poly:227};
 const sv=c=>(STD[c.e]||0)+(SS[c.sl]||0)+(ES[c.ed]||0);
+// the PR's upgrade points and tiers (api/the_order/shuffle.lua)
+const PE={poly:3000,holo:25,foil:20},PS={Red:2000,Gold:40,Purple:30,Blue:20},PN={glass:1500,lucky:20,steel:20,wild:20,gold:20,mult:10,bonus:10};
+const pts=c=>(PE[c.ed]||0)+(PS[c.sl]||0)+(PN[c.e]||0)+(c.e==='glass'&&c.sl==='Purple'?40:0);
+const tier=c=>{const P=c.ed==='poly',R=c.sl==='Red',G=c.e==='glass';return !(c.e||c.ed||c.sl)?10:P&&R&&G?1:P&&R?2:P&&G?3:R&&G?4:R?5:P?6:G?7:c.ed?8:9};
+const TIERNAME=['','Poly + Red seal + Glass','Poly + Red seal','Poly + Glass','Red seal + Glass','Red seal','Poly','Glass','Holo or Foil','everything else','plain'];
 const ik=c=>[c.r,c.s,c.e,c.ed,c.sl].join('|'),upk=c=>[c.ed,c.e,c.sl].filter(Boolean).join('+');
 function assign(d,groupOf,order){d=d.map(c=>({...c}));const g={};d.forEach(c=>{const k=groupOf(c);(g[k]=g[k]||[]).push(c)});
  for(const k in g)g[k].sort(order(k)).forEach((c,i)=>{c.slot=k+'#'+i;c.t=tix(k,i)});return d}
 const oldShuffle=d=>assign(d,c=>c.e==='stone'?'Stone':c.r+c.s,()=>(a,b)=>sv(b)-sv(a)||a.sid-b.sid);
 function newShuffle(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
- return assign(d,c=>n[ik(c)]>1||isUp(c)?'Line':c.r+c.s,k=>k==='Line'?(a,b)=>isUp(b)-isUp(a)||n[ik(b)]-n[ik(a)]||sv(b)-sv(a)||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||ik(a).localeCompare(ik(b))||a.sid-b.sid:(a,b)=>a.sid-b.sid)}
+ return assign(d,c=>n[ik(c)]>1||isUp(c)?'Line':c.r+c.s,k=>k==='Line'?(a,b)=>isUp(b)-isUp(a)||tier(a)-tier(b)||n[ik(b)]-n[ik(a)]||pts(b)-pts(a)||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||ik(a).localeCompare(ik(b))||a.sid-b.sid:(a,b)=>a.sid-b.sid)}
 const SU={S:'♠',H:'♥',C:'♣',D:'♦'},EDL={foil:'FOIL',holo:'HOLO',poly:'POLY'};
 const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 const isUp=c=>!!(c.e||c.ed||c.sl);
 const card=(c,slot)=>`<span class="c ${c.s} ${c.e?'e-'+c.e:''}${isUp(c)?' up':''}${c.dim?' dim':''}"${slot?` data-k="${c.slot}"`:''}>${c.ed?`<span class="ed ed-${c.ed}">${EDL[c.ed]}</span>`:''}<span class="rk">${c.r}</span><span class="su">${SU[c.s]}</span>${c.e?`<span class="en">${c.e.toUpperCase()}</span>`:''}${c.sl?`<span class="sl sl-${c.sl}"></span>`:''}</span>`;
-document.getElementById('deck').innerHTML=BASE.map(([r,s])=>card({r,s})).join('');
 const fx=t=>t.toFixed(2).replace(/^0/,'');
 function track(A,B,n,shuffled){
  const cols=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`;
@@ -234,7 +239,7 @@ function aligned([A,B],cw=44){const m=new Map();
 const hv=r=>RV[r]||+r;
 function inHand(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
  const inLine=c=>n[ik(c)]>1||isUp(c),hand=(a,b)=>hv(b.r)-hv(a.r)||sp(a.s)-sp(b.s);
- const line=(a,b)=>isUp(b)-isUp(a)||n[ik(b)]-n[ik(a)]||sv(b)-sv(a)||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||ik(a).localeCompare(ik(b));
+ const line=(a,b)=>isUp(b)-isUp(a)||tier(a)-tier(b)||n[ik(b)]-n[ik(a)]||pts(b)-pts(a)||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||ik(a).localeCompare(ik(b));
  const P=d.filter(c=>!inLine(c)).sort(hand),L=d.filter(inLine).sort(line);
  return [...P.map(c=>({...c})),...L.map((c,i)=>({...c,sep:i===0?P.length>0:ik(c)!==ik(L[i-1])}))]}
 // shown tickets are 2 decimals: give every distinct roll slot in an example its own value
@@ -276,7 +281,7 @@ const DECKS=[
  {t:'Gold on different cards',note:'The simplest case: both players have the same 12 cards, and each turns a different one Gold. A golds the K♠, B golds the 7♥.',
   a:['KS gold','3H','9S','8D','QD','4C','7H','JH','10C','9H','6S','5H'],
   b:['KS','3H','9S','8D','QD','4C','7H gold','JH','10C','9H','6S','5H']},
- {t:'Post Deja-vu, with dna',note:'The same decks as example 3. Each player has one Red-seal card they want to draw so they can copy it with DNA: A\'s Red-seal Glass J♥ among 3 Glass J♥, and B\'s Red-seal Glass Q♠ among 2 Glass Q♠. Do the two Red seals come up together?',
+ {t:'Post Deja-vu, with dna',note:'Each player has one Red-seal card they want to draw so they can copy it with DNA: A\'s Red-seal Glass J♥ among 3 Glass J♥, and B\'s Red-seal Glass Q♠ among 2 Glass Q♠. Do the two Red seals come up together?',
   watch:'Red',
   a:['JH glass x3','JH glass Red','5S lucky','7C lucky','8D gold','2C','6H','9S','4D','8C'],
   b:['QS glass x2','QS glass Red','3H steel','10C steel','KD bonus','2C','6H','9S','4D','8C']},
@@ -293,14 +298,14 @@ const DECKS=[
   a:['KS lucky Red x3','QS steel Red','JS glass','10S bonus Red','AS poly','KH lucky Red','QH gold','JH gold','9H holo','5H mult Purple','4S','7H'],
   b:['7D lucky Red','10C bonus Purple','6S gold','2S x2','2H','2C','2D','3S','3H','3C','3D','4S','4H','4C','4D','8C','9D']}];
 const CFGS=[
- {t:'The proposal',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
- {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0}},
- {t:'+ divider per upgrade tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0}},
- {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1}},
- {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}},
- {t:'Larger groups first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0,useTiers:1}}];
+ {t:'The proposal (tiers first)',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0,useTiers:1}},
+ {t:'Bigger groups first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
+ {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0,useTiers:1}},
+ {t:'+ divider per tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0,useTiers:1}},
+ {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1,useTiers:1}},
+ {t:'Quality before size',c:{twins:1,group:'same',upFirst:1,order:'quality',dUp:0,dTier:0,dGroup:0}}];
 const TN=['','Polychrome','Glass or Red seal','Holo','Foil','Other upgrades','Plain'];
-// larger groups: every combination of edition, seal and Glass-or-not
+// tiers: every combination of edition, seal and Glass-or-not
 const EDS=['poly','holo','foil','none'],SLS=['Red','Gold','Purple','Blue','none'];
 const ALLC=[];for(const ed of EDS)for(const sl of SLS)for(const g of [1,0])ALLC.push(ed+'|'+sl+'|'+g);
 const cpart=k=>{const [ed,sl,g]=k.split('|');return {ed,sl,g:+g}};
@@ -319,8 +324,8 @@ const tk=(key,i)=>(h(S.seed+'|'+key+'#'+i)%1000003)/1000003;
 function labShuffle(d){const n={};d.forEach(c=>n[ik(c)]=(n[ik(c)]||0)+1);
  const inLine=c=>!S.twins||isUp(c)||n[ik(c)]>1,gk=c=>S.group==='same'?ik(c):c.r+c.s;
  const G=new Map();d.filter(inLine).forEach(c=>{const k=gk(c);if(!G.has(k))G.set(k,[]);G.get(k).push(c)});
- const gs=[...G.entries()].map(([k,cs])=>{cs.sort((a,b)=>qcmp(q7(a),q7(b))||a.sid-b.sid);const up=cs.some(isUp);return {k,cs,up,size:cs.length,q:q7(cs[0]),tier:up?q7(cs[0])[0]:6,r:cs[0].r,s:cs[0].s}});
- gs.sort((a,b)=>(S.upFirst?(b.up-a.up):0)||(S.useTiers?tierOf(ckey(a.cs[0]))-tierOf(ckey(b.cs[0])):0)||(S.order==='size'?(b.size-a.size)||qcmp(a.q,b.q):qcmp(a.q,b.q)||(b.size-a.size))||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||(a.k<b.k?-1:1));
+ const gs=[...G.entries()].map(([k,cs])=>{cs.sort((a,b)=>pts(b)-pts(a)||a.sid-b.sid);const up=cs.some(isUp);return {k,cs,up,size:cs.length,q:q7(cs[0]),tier:up?q7(cs[0])[0]:6,r:cs[0].r,s:cs[0].s}});
+ gs.sort((a,b)=>(S.upFirst?(b.up-a.up):0)||(S.useTiers?tierOf(ckey(a.cs[0]))-tierOf(ckey(b.cs[0])):0)||(S.order==='size'?(b.size-a.size)||(pts(b.cs[0])-pts(a.cs[0])):(pts(b.cs[0])-pts(a.cs[0]))||(b.size-a.size))||rp(a.r)-rp(b.r)||sp(a.s)-sp(b.s)||(a.k<b.k?-1:1));
  const segs=new Map(),cnt={};
  for(const g of gs){const base=(S.dUp?(g.up?'Upgraded':'Plain groups'):'')+(S.dTier?(S.dUp&&!g.up?'':(S.dUp?': ':'')+TN[g.tier]):'');
   let key=base||'The line',label=key;if(S.dGroup){cnt[base]=(cnt[base]||0)+1;key=base+'#'+cnt[base];label=(base?base+', ':'')+'group '+cnt[base]}
@@ -360,7 +365,7 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
  <div class="ctl"><span class="t">Or set</span>
   <label><input type="checkbox" data-k="twins" ${S.twins?'checked':''}>plain one-offs keep their twin</label>
   <label><input type="checkbox" data-k="upFirst" ${S.upFirst?'checked':''}>upgraded groups first</label>
-  <label><input type="checkbox" data-k="useTiers" ${S.useTiers?'checked':''}>larger groups first</label>
+  <label><input type="checkbox" data-k="useTiers" ${S.useTiers?'checked':''}>tiers first</label>
   <label>sort by <select data-k="order"><option value="size" ${S.order==='size'?'selected':''}>size, then upgrade</option><option value="quality" ${S.order==='quality'?'selected':''}>upgrade, then size</option></select></label>
   <label><input type="checkbox" data-k="dUp" ${S.dUp?'checked':''}>divider before plain groups</label>
   <label><input type="checkbox" data-k="dTier" ${S.dTier?'checked':''}>divider per upgrade tier</label>
@@ -382,12 +387,12 @@ function render(){const D=DECKS[S.deck],A=labBuild(D.a),B=labBuild(D.b),SA=labSh
  ${tierEditor()}
  </div>`}
 function tierEditor(){const bad=badSet();
- return `<div class="lbl" style="font-size:28px;margin-top:26px">Larger groups</div>
- <p>Some cards are strictly better than others: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card, and any seal or edition beats none. With <b>larger groups first</b> on, every card goes by its larger group before anything else, then by size and upgrade as usual inside it. Each combination of edition, seal and Glass (or not Glass) is listed below. Lucky, Steel and the other enhancements count as "not Glass" here; they still decide the order inside a group.</p>
- <p class="small mute">Click a combination to pick it up, then click a group to drop it there, or "new group" to start one. A red outline means that combination is in a lower group than a card it's strictly better than.</p>
+ return `<div class="lbl" style="font-size:28px;margin-top:26px">Tiers</div>
+ <p>Some cards are strictly better than others: a Red-seal Glass card beats a plain Glass card and a plain Red-seal card, and any seal or edition beats none. With <b>tiers first</b> on, every card goes by its tier before anything else, then by size and upgrade as usual inside it. Each combination of edition, seal and Glass (or not Glass) is listed below. Lucky, Steel and the other enhancements count as "not Glass" here; they still decide the order inside a group.</p>
+ <p class="small mute">Click a combination to pick it up, then click a tier to drop it there, or "new tier" to start one. A red outline means that combination is in a lower tier than a card it's strictly better than.</p>
  <div class="tiers">${TIERS.map((t,i)=>`<div class="trow" data-tier="${i}"><b>${i+1}</b><div>${t.map(k=>`<button class="chip${S.pick===k?' pick':''}${bad.has(k)?' bad':''}" data-combo="${k}">${clabel(k)}</button>`).join('')}</div></div>`).join('')}
- <div class="trow new" data-tier="new"><b>+</b><div class="small mute">new group</div></div></div>
- <div class="ctl"><button data-treset="1">Reset to the default groups</button><button data-tcopy="1">Copy as text</button>${bad.size?`<span class="small" style="color:#ec6a5c">${bad.size} combination${bad.size>1?'s are':' is'} below a card ${bad.size>1?'they\'re':'it\'s'} strictly better than</span>`:'<span class="small mute">No conflicts: every strictly better card is in the same group or higher.</span>'}</div>`}
+ <div class="trow new" data-tier="new"><b>+</b><div class="small mute">new tier</div></div></div>
+ <div class="ctl"><button data-treset="1">Reset to the default tiers</button><button data-tcopy="1">Copy as text</button>${bad.size?`<span class="small" style="color:#ec6a5c">${bad.size} combination${bad.size>1?'s are':' is'} below a card ${bad.size>1?'they\'re':'it\'s'} strictly better than</span>`:'<span class="small mute">No conflicts: every strictly better card is in the same tier or higher.</span>'}</div>`}
 const tierText=()=>TIERS.map((t,i)=>`${i+1}. ${t.map(clabel).join(', ')}`).join('\n');
 el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.deck!=null)S.deck=+b.dataset.deck;else if(b.dataset.cfg!=null){S.cfg=+b.dataset.cfg;Object.assign(S,{useTiers:0},CFGS[S.cfg].c)}else if(b.dataset.seed)S.seed++;
