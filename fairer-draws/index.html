@@ -75,7 +75,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .sect[open]>summary{margin-bottom:10px}
 .sub{border:2px solid #ffffff14;border-radius:10px;margin:8px 0;background:#ffffff06}
 .sub>summary{font:400 24px/1.2 var(--px);color:var(--gold);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px}
-.subbody{padding:0 14px 10px}
+.subbody{padding:0 14px 10px}.hood h4{font:400 21px/1.2 var(--px);color:var(--ink);margin:16px 0 4px}.hood code{font-size:.9em;background:#0004;padding:1px 5px;border-radius:4px}
 .big{font-size:19px}details.intro{margin:14px 0 16px}details.more.intro>summary{font:400 26px/1.2 var(--px);color:var(--gold);cursor:pointer;padding:8px 14px;border:2px solid #f6c45366;border-radius:10px;background:#f6c4530f;display:inline-block}details.more.intro[open]>summary{margin-bottom:8px}details.intro p,details.intro li{font-size:17px}.how table{border-collapse:collapse;margin:8px 0 4px}.how th,.how td{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid #ffffff18}.how th{color:var(--mute);font-weight:600}.lbl.sys{font-size:32px;margin-top:22px}.c.dim{opacity:.5}
 .swatch{display:inline-block;width:22px;height:30px;border-radius:5px}.swatch.hot{background:#f6c45333;border:2px solid var(--gold)}.swatch.gapc{border:2px dashed #6b7b8a}
 .al{display:grid;gap:3px 4px;align-items:center;padding-left:28px;position:relative}
@@ -187,7 +187,49 @@ details.idea>summary{color:#8fc3f0}
 </ul></div>
 </details>
 <details class="sub"><summary>Under the hood</summary>
-<div class="subbody"><p class="mute">For anyone curious: the seed hands both players the same random draw times: one for each pair of twins, and one for each place in the queue. Your deck is drawn earliest time first. Partners share a draw time, which is why they come up at about the same point.</p></div>
+<div class="subbody hood">
+<p>Everything is in <code>api/the_order/shuffle.lua</code>. The PR changes one function, <code>give_shufflevals</code>, and adds the sort it uses. The rest of The Order works as before.</p>
+
+<h4>1. When it runs</h4>
+<p>The Order replaces vanilla's <code>pseudoshuffle</code>. When a list of playing cards is shuffled with a seed (your deck, every round), it calls <code>give_shufflevals(list, seed, false, true)</code>. The last <code>true</code> is new: it turns on <b>deck mode</b>. Then it sorts the deck by each card's <code>mp_shuffleval</code>, its draw time. Shuffles with no seed, or of anything that isn't playing cards, go to vanilla as before.</p>
+<p>The Order's <code>pseudorandom_element</code> (picking one random card or joker) also calls <code>give_shufflevals</code>, but without deck mode, so random picks work exactly as they do today.</p>
+
+<h4>2. Twin lists and the queue</h4>
+<p>Every card is put into one named list:</p>
+<ul>
+<li><b>The queue</b> (the list named <code>Line</code>): in deck mode, every card with an edition, enhancement (Stone included) or seal, plus every plain card you have 2 or more identical copies of.</li>
+<li><b>A twin list</b>, named by suit and rank id, like <code>Spades13</code> for the K♠: every other card. In deck mode that's only plain cards you have one of, so each twin list holds one card.</li>
+</ul>
+<p>"Identical" means the same suit, rank id, edition, enhancement and seal. The copies are counted once at the start of each shuffle.</p>
+
+<h4>3. Order inside each list</h4>
+<p><b>The queue</b> is sorted by <code>line_order</code>, one step at a time, each step only used when everything before it is a tie:</p>
+<ol class="small">
+<li><code>tier()</code>: 1 Poly + Red seal + Glass, 2 Poly + Red seal, 3 Poly + Glass, 4 Red seal + Glass, 5 Red seal, 6 Poly, 7 Glass, 8 Holo or Foil, 9 any other upgrade, 10 plain (plain duplicates).</li>
+<li>Stack size: how many identical copies you have, more first.</li>
+<li>Enhancement (<code>ENHANCEMENT</code>): Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, then none.</li>
+<li>Seal (<code>SEAL</code>): Red, Gold, Purple, Blue, then none. On Glass cards it uses <code>SEAL_GLASS</code>, where Purple comes before Gold.</li>
+<li>Edition (<code>EDITION</code>): Poly, Holo, Foil, then none. From Black Stake up (stake 4+), <code>EDITION_BLACK</code> puts Foil before Holo.</li>
+<li>Rank, in the order K Q J 5 3 4 2 A 10 8 6 9 7.</li>
+<li>Hiker chips (<code>ability.perma_bonus</code>), most first.</li>
+<li>Suit, by the game's own <code>suit_nominal</code>.</li>
+</ol>
+<p><b>Twin lists</b> are sorted the old way, by an added-up edition + seal + enhancement score. In deck mode each one holds a single card, so this only matters for random picks.</p>
+
+<h4>4. Draw times</h4>
+<p>The seed is turned into one shared number, <code>true_seed</code>, which is the same for both players. Then, for each list, the code reads random numbers one at a time from a stream named after that list plus <code>true_seed</code>: the 1st card in the list gets the stream's 1st number, the 2nd card gets the 2nd, and so on. Both players read the same stream for a list with the same name, so the Nth card in your queue and the Nth card in theirs get exactly the same number. That's what "partners" means. Your K♠ and their K♠ get the same number the same way, through the <code>Spades13</code> stream.</p>
+<p>Each stream is deleted after use, so it doesn't pile up in the save, and the reads are marked as not saved. Finally the whole deck is sorted by these numbers. Partners have the same number, but where each lands in its own deck also depends on all your other cards' numbers, which is why partners come up at <i>about</i> the same time rather than exactly.</p>
+
+<h4>5. Modded content</h4>
+<p>Nothing crashes, and modded things sort after the vanilla ones: an unknown enhancement goes after Stone, an unknown seal after Blue, and an unknown edition puts the card in tier 8, after Foil. A modded suit with no <code>suit_nominal</code> counts as 0, and a modded rank not in the rank list goes last. The one gap: if two different modded cards tie on every step, the sort may order them differently for each player, so their partners aren't guaranteed.</p>
+
+<h4>6. What stays exactly the same</h4>
+<ul>
+<li>Joker shuffles (each joker keeps its own list, ordered by <code>sort_id</code>).</li>
+<li>Random picks through <code>pseudorandom_element</code>.</li>
+<li>A deck with no upgrades and no duplicate cards shuffles exactly like today: every card is in its own twin list and gets the same number it gets now.</li>
+</ul>
+</div>
 </details>
 </details>
 </div>
