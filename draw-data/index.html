@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw Data: The Order on real decks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--chips:#1f9cff;--chips-t:#8ccbff;--mult:#fe5f55;--mult-t:#ff9a92;color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--px:"Jersey 10",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#141d27}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.swirl{position:fixed;inset:-30%;z-index:-1;background:radial-gradient(40% 35% at 30% 30%,#5b3474dd,transparent 70%),radial-gradient(45% 40% at 72% 62%,#1d6a72dd,transparent 70%),radial-gradient(30% 30% at 60% 20%,#7a3a4acc,transparent 70%),conic-gradient(from 0deg,#17222e,#1d2c3a,#1a2433,#17222e)}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,12px) 40px}
+.panel{background:var(--panel);border:3px solid var(--edge);border-radius:14px;box-shadow:0 6px 0 #0b1118;padding:clamp(14px,2.5vw,24px);margin-bottom:22px}
+h1,h2{font-family:var(--px);font-weight:400;line-height:1;margin:0 0 .4em;text-shadow:0 3px 0 #0b1118}
+h1{font-size:clamp(42px,7vw,60px)}h2{font-size:32px;color:var(--gold)}
+h3{font:400 24px/1 var(--px);color:var(--gold);margin:18px 0 6px}
+p,ul,ol{max-width:72ch}p{margin:.3em 0 .6em}li{margin:.3em 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+.big{font-size:19px}
+a{color:var(--chips-t)}
+b.u{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.tn,.tn td{color:var(--chips-t)}.to,.to td{color:var(--mult-t)}
+.tag{display:inline-block;background:#f2a541;color:#2a1a05;font:400 20px var(--px);border-radius:8px;padding:0 10px;box-shadow:0 3px 0 #b2741f;text-shadow:none;vertical-align:middle;margin-left:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:8px 0 10px;font-size:15px}
+th,td{padding:6px 12px;text-align:right;border-bottom:2px solid var(--edge)}
+th{font:400 19px/1.1 var(--px);color:var(--gold);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tr.tn td{background:#1f9cff18}tr.to td{background:#fe5f5514}
+th .mute{font:13px Inter,sans-serif}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.stats div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:8px 14px}
+.stats b{display:block;font:400 30px/1 var(--px);color:var(--gold)}.stats span{font-size:13px;color:var(--mute)}
+details.sect>summary{cursor:pointer;font:400 28px/1 var(--px);color:var(--gold);list-style:none}
+details.sect>summary::before{content:"+ ";color:var(--mute)}details.sect[open]>summary::before{content:"– "}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.dl a{display:block;background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a b{display:block;font:400 22px/1 var(--px);color:var(--chips-t)}.dl a span{font-size:13px;color:var(--mute)}
+.dl a:hover,.dl a:focus-visible{border-color:var(--chips)}
+/* browser */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+button,select{font:400 20px/1 var(--px);background:var(--panel2);color:var(--ink);border:3px solid var(--edge);border-radius:9px;padding:5px 12px;cursor:pointer;box-shadow:0 3px 0 #0b1118}
+button:hover,select:hover{border-color:var(--chips)}button:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+.meta{font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.pair{grid-template-columns:1fr}}
+.deck{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 12px}
+.deck h4{font:400 22px/1 var(--px);margin:0 0 8px;color:var(--gold)}.deck h4 span{font:13px Inter,sans-serif;color:var(--mute)}
+.ups{display:flex;flex-wrap:wrap;gap:10px 7px;margin-bottom:10px;padding:8px 8px 0 0}
+.c{position:relative;width:44px;aspect-ratio:1/1.42;border-radius:6px;background:var(--card);color:#2c3440;box-shadow:0 3px 0 #0009,0 0 0 3px var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--px);line-height:.9}
+.c .rk{font-size:18px}.c .su{font-size:12px;font-family:Inter,sans-serif;line-height:1}
+.c.H .rk,.c.H .su,.c.D .rk,.c.D .su{color:#d0392f}
+.c .ed{position:absolute;top:2px;left:2px;right:2px;font:400 9px/1.15 var(--px);border-radius:3px;color:#fff;text-align:center}
+.ed-foil{background:#4c8fd6}.ed-holo{background:#d9506e}.ed-poly{background:linear-gradient(90deg,#e2649b,#e9a64b,#5cc4a6,#6d8ff0)}
+.c .en{position:absolute;bottom:2px;font:400 9px/1 var(--px)}
+.c .sl{position:absolute;bottom:12px;right:3px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.c .t{position:absolute;top:-8px;right:-8px;background:#141d27;color:var(--gold);border:2px solid var(--gold);border-radius:50%;width:18px;height:18px;font:400 13px/14px var(--px);text-align:center}
+.sl-Red{background:#de4a3e}.sl-Gold{background:#e6b422}.sl-Blue{background:#3f7fe0}.sl-Purple{background:#8a4fd0}
+.e-gold{background:#f8e08f}.e-bonus{background:#d7e8fb}.e-lucky{background:#dbf0cf}.e-steel{background:#ccd3db}.e-glass{background:#e9f7fb}.e-mult{background:#fbdcd6}.e-wild{background:#efe0fb}.e-stone{background:#a9a9a9}
+.plain{font-size:14px;line-height:1.7}.plain div{display:flex;gap:8px}.plain .s{width:16px;flex:none;text-align:center}.plain .s.r{color:#ff8079}
+.plain i{font-style:normal;color:var(--gold);font-size:12px}
+.none{color:var(--mute);font-size:14px;margin:0 0 8px}
+</style></head><body><div class="swirl"></div><div class="wrap">
+
+<section class="panel">
+<h1>Draw data <span class="tag">Real games</span></h1>
+<p class="big">These are the real decks and numbers behind <a href="../fairer-draws/">Fairer draws in The Order</a>. Everything was tested on decks from <b class="u">real ranked matches</b>, not made-up examples.</p>
+<p>The short version: with The Order on, your best cards and your opponent's first come up <b class="tn">about 5–6 cards apart</b> with the proposal, compared to <b class="to">about 9 today</b> and about 14–17 with no syncing at all.</p>
+<div class="stats">
+<div><b>10,515</b><span>ranked attrition matches</span></div>
+<div><b>1000</b><span>random deck pairs, random ante</span></div>
+<div><b>1000</b><span>random pairs of final decks</span></div>
+<div><b>60</b><span>shuffles per pair, per rule</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Headline numbers</h2>
+<p><b>First-seen gap:</b> for each tier, the first time each player draws a card at least that good, and how far apart those two moments are. <b>Nearest-equal gap:</b> for each of your upgraded cards, how far it is from the closest card of the same tier in your opponent's draw. Both are in cards, measured as a share of the deck and scaled to a 52-card deck. Better tiers count more (each tier counts twice as much as the one below it). <b>Lower is better.</b></p>
+<div class="scroll"><table>
+<tr><th>Rule</th><th>First-seen gap<br><span class="mute">rebuilt decks (534)</span></th><th>First-seen gap<br><span class="mute">final decks (913)</span></th><th>Nearest-equal gap<br><span class="mute">rebuilt decks</span></th><th>Nearest-equal gap<br><span class="mute">final decks</span></th></tr>
+<tr><td>No syncing (two separate shuffles)</td><td>17.3</td><td>14.3</td><td>11.1</td><td>7.3</td></tr><tr class="to"><td><b>Today</b></td><td>9.0</td><td>9.2</td><td>6.5</td><td>5.5</td></tr><tr class="tn"><td><b>Proposal (current PR)</b></td><td>5.1</td><td>6.0</td><td>4.6</td><td>4.0</td></tr><tr><td>Proposal, queue sorted in with plain cards (earlier version)</td><td>5.7</td><td>6.5</td><td>5.1</td><td>4.3</td></tr><tr><td>Proposal, best tier inserted last</td><td>5.0</td><td>5.9</td><td>4.6</td><td>3.9</td></tr><tr><td>Proposal with a separate list per tier</td><td>5.3</td><td>6.2</td><td>4.1</td><td>3.8</td></tr><tr><td>Proposal with a divider before plain stacks</td><td>5.3</td><td>6.3</td><td>4.7</td><td>4.0</td></tr><tr><td>Proposal with builds (3+ stacks) first</td><td>5.4</td><td>6.3</td><td>4.8</td><td>4.1</td></tr>
+</table></div>
+<p class="small mute">Only pairs where both players have at least one upgraded card count, which is why it's 534 and 913 pairs rather than 1000. "Current PR" places queue cards at their shared number × deck size and lets plain cards fill the gaps. The rows below it are things I tried and didn't go with: none of them beat it by more than a tenth of a card on the first-seen gap.</p>
+
+<h3>Better or worse than today, pair by pair</h3>
+<p>For each pair, is the first-seen gap at least half a card better than today, about the same, or at least half a card worse?</p>
+<div class="scroll"><table>
+<tr><th>Rule</th><th>Better<br><span class="mute">rebuilt</span></th><th>Same<br><span class="mute">rebuilt</span></th><th>Worse<br><span class="mute">rebuilt</span></th><th>Better<br><span class="mute">final</span></th><th>Same<br><span class="mute">final</span></th><th>Worse<br><span class="mute">final</span></th></tr>
+<tr><td>No syncing (two separate shuffles)</td><td>99</td><td>80</td><td>355</td><td>191</td><td>211</td><td>511</td></tr><tr class="tn"><td><b>Proposal (current PR)</b></td><td>396</td><td>74</td><td>64</td><td>691</td><td>122</td><td>100</td></tr><tr><td>Proposal, queue sorted in with plain cards (earlier version)</td><td>354</td><td>92</td><td>88</td><td>618</td><td>168</td><td>127</td></tr><tr><td>Proposal, best tier inserted last</td><td>398</td><td>72</td><td>64</td><td>705</td><td>118</td><td>90</td></tr><tr><td>Proposal with a separate list per tier</td><td>393</td><td>82</td><td>59</td><td>689</td><td>114</td><td>110</td></tr><tr><td>Proposal with a divider before plain stacks</td><td>378</td><td>80</td><td>76</td><td>654</td><td>144</td><td>115</td></tr><tr><td>Proposal with builds (3+ stacks) first</td><td>380</td><td>77</td><td>77</td><td>648</td><td>126</td><td>139</td></tr>
+</table></div>
+<p class="small mute">"Worse" pairs are almost always decks that are very different anyway: one player has a card the other has nothing close to, so any rule is a coin flip there.</p>
+</section>
+
+<section class="panel">
+<h2>Breakdowns</h2>
+<h3>By ante <span class="mute small">(first-seen gap, rebuilt decks)</span></h3>
+<div class="scroll"><table><tr><th>Rule</th><th>Antes 1–2 <span class="mute">(58 pairs)</span></th><th>Antes 3–4 <span class="mute">(273 pairs)</span></th><th>Antes 5+ <span class="mute">(203 pairs)</span></th></tr><tr><td>No syncing (two separate shuffles)</td><td>20.1</td><td>18.9</td><td>15.5</td></tr><tr class="to"><td><b>Today</b></td><td>2.0</td><td>7.6</td><td>11.2</td></tr><tr class="tn"><td><b>Proposal (current PR)</b></td><td>0.6</td><td>4.5</td><td>6.3</td></tr><tr><td>Proposal, queue sorted in with plain cards (earlier version)</td><td>0.9</td><td>5.2</td><td>6.9</td></tr><tr><td>Proposal, best tier inserted last</td><td>0.6</td><td>4.5</td><td>6.2</td></tr><tr><td>Proposal with a separate list per tier</td><td>0.7</td><td>4.4</td><td>6.8</td></tr><tr><td>Proposal with a divider before plain stacks</td><td>0.7</td><td>4.8</td><td>6.6</td></tr><tr><td>Proposal with builds (3+ stacks) first</td><td>0.7</td><td>4.8</td><td>6.6</td></tr></table></div>
+<p class="small mute">Antes 1–2 are nearly in sync already, because both players have almost the same deck. The gap grows as decks drift apart.</p>
+
+<h3>By tier <span class="mute small">(first-seen gap, final decks)</span></h3>
+<div class="scroll"><table><tr><th>First card at least this good <span class="mute">(pairs)</span></th><th>No syncing</th><th>Today</th><th>Proposal</th></tr><tr><td>Poly + Glass or better <span class="mute">(25)</span></td><td>15.8</td><td class="to">8.4</td><td class="tn"><b>6.0</b></td></tr><tr><td>Red seal + Glass or better <span class="mute">(43)</span></td><td>18.3</td><td class="to">7.7</td><td class="tn"><b>4.7</b></td></tr><tr><td>Red seal or better <span class="mute">(380)</span></td><td>14.8</td><td class="to">10.0</td><td class="tn"><b>6.5</b></td></tr><tr><td>Poly or better <span class="mute">(425)</span></td><td>14.1</td><td class="to">9.8</td><td class="tn"><b>6.4</b></td></tr><tr><td>Glass or better <span class="mute">(489)</span></td><td>13.4</td><td class="to">9.9</td><td class="tn"><b>6.4</b></td></tr><tr><td>Holo or Foil or better <span class="mute">(593)</span></td><td>12.9</td><td class="to">9.6</td><td class="tn"><b>6.2</b></td></tr><tr><td>Any upgrade <span class="mute">(913)</span></td><td>5.0</td><td class="to">4.4</td><td class="tn"><b>2.4</b></td></tr></table></div>
+
+<h3>By how many of those cards you have <span class="mute small">(Red seal or better, final decks)</span></h3>
+<div class="scroll"><table><tr><th>Cards that good, per player</th><th>No syncing</th><th>Today</th><th>Proposal</th></tr><tr><td>1–3 cards</td><td>18.6</td><td class="to">12.2</td><td class="tn"><b>7.8</b></td></tr><tr><td>4–8 cards</td><td>9.2</td><td class="to">8.1</td><td class="tn"><b>5.1</b></td></tr><tr><td>9+ cards</td><td>3.3</td><td class="to">2.9</td><td class="tn"><b>1.7</b></td></tr></table></div>
+<p class="small mute">The proposal matters most when you each only have <b>a few</b> really good cards. With lots of them you both see one early either way.</p>
+</section>
+
+<section class="panel">
+<h2>Browse the decks</h2>
+<p>Every pair used in the tests. Gold-bordered cards are upgraded, with their tier in the corner (1 is best). Plain cards are listed by suit.</p>
+<div class="bar">
+<select id="set" aria-label="Which decks"><option value="rebuilt">Rebuilt decks, random ante</option><option value="final">Final decks</option></select>
+<button id="prev" aria-label="Previous pair">‹</button><button id="next" aria-label="Next pair">›</button><button id="rnd">Random pair</button>
+<span class="meta" id="meta" aria-live="polite">Loading…</span>
+</div>
+<div class="pair" id="pair"></div>
+</section>
+
+<section class="panel">
+<h2>Where the data comes from</h2>
+<p>Match logs from the ranked server since MPAPI 1.0.8, shared anonymised by the server admin: <b>10,515 attrition matches</b> with The Order on. Player names and IDs aren't in any of it; match numbers are just counters I gave them.</p>
+<details class="sect"><summary>How the decks were rebuilt</summary>
+<p>The logs don't store the deck every ante; they only have a full <code>deck_snapshot</code> at the end of each run. So the deck at the start of each ante is rebuilt from events:</p>
+<ul>
+<li><b>Ranks and suits</b> come from <code>idol_roll</code>, which lists every card's rank and suit each round. Those counts are exact (Stone cards aren't in it).</li>
+<li><b>Upgrades</b> are followed through card refs (each card's first appearance carries its suit, rank and upgrades) and the consumables used on them: Death, Strength, suit tarots, enhancement tarots, seal spectrals, Hanged Man and so on.</li>
+<li><b>Checked against the final snapshot:</b> <b>95%</b> of cards match exactly, <b>85%</b> of the real upgrades are found, and <b>97%</b> of the upgrades the rebuild finds are right.</li>
+</ul>
+<p>The main miss is upgrades made by jokers (Midas Mask, Vampire eating enhancements, Hiker and so on), which don't show up as events. That's why the final decks, which come straight from the snapshot, are tested separately.</p>
+</details>
+<details class="sect"><summary>How the tests work</summary>
+<ul>
+<li>Each card's draw number comes from a hash of the shuffle seed, the list's name and its position in the list, so the same list position gets the same number for both players, just like the game's shared stream.</li>
+<li>Each pair is shuffled with 60 seeds under every rule. "No syncing" gives each player a different seed.</li>
+<li>Gaps are measured as a share of the average of both players' deck sizes, then scaled to 52 cards, so a 40-card deck and a 70-card deck compare fairly.</li>
+<li>Tiers are the ones from the proposal (1 Poly + Red seal + Glass … 9 any other upgrade). Each tier counts twice as much as the one below it.</li>
+</ul>
+</details>
+<details class="sect"><summary>Biases and limits</summary>
+<ul>
+<li><b>Joker-made upgrades are missing</b> from the rebuilt decks (see above). The final-deck numbers don't have this problem.</li>
+<li><b>Early antes are overrepresented</b> in the rebuilt sample because every run has an ante 1 but few reach ante 8. The by-ante table shows each part separately.</li>
+<li><b>Attrition only.</b> Other modes weren't in the logs.</li>
+<li><b>People played these games with today's shuffle.</b> If the shuffle changes, people might build differently, and the decks would look different.</li>
+<li><b>The weighting is a choice.</b> Counting each tier as twice as important as the next is a judgement call; plain averages tell the same story, just with smaller differences.</li>
+</ul>
+</details>
+</section>
+
+<section class="panel">
+<h2>Downloads</h2>
+<div class="dl">
+<a href="data/rebuilt-1000.json" download><b>Rebuilt decks, 1000 pairs</b><span>Both players' decks at the start of a random ante. JSON, 0.7 MB.</span></a>
+<a href="data/final-1000.json" download><b>Final decks, 1000 pairs</b><span>Straight from deck_snapshot at the end of the run. JSON, 0.9 MB.</span></a>
+<a href="data/all-decks-per-ante.zip" download><b>Every match, every ante</b><span>All 10,515 matches, rebuilt per ante, plus final snapshots and the rebuild check. Zip, 4.7 MB.</span></a>
+<a href="data/analysis-code.zip" download><b>Analysis code</b><span>The Python used for every number on this page. Zip.</span></a>
+</div>
+<p class="small mute">Card format: rank and suit (<code>SK</code> is the K♠, <code>T</code> is 10), then any of <code>e:</code> enhancement, <code>ed:</code> edition, <code>s:</code> seal, separated by <code>|</code>.</p>
+</section>
+</div>
+
+<script>
+const SU={S:'♠',H:'♥',C:'♣',D:'♦'},RK={T:'10'},RANKS='AKQJT98765432';
+const ENS={glass:'GLASS',steel:'STEEL',lucky:'LUCKY',gold:'GOLD',wild:'WILD',mult:'MULT',bonus:'BONUS',stone:'STONE'};
+function parse(tok){const [rs,...ts]=tok.split('|');const c={r:rs.slice(1),s:rs[0],e:null,ed:null,sl:null};
+ for(const t of ts){const [k,v]=t.split(':');if(k==='e')c.e=v.replace(/^m_/,'');else if(k==='ed')c.ed=v.replace('polychrome','poly');else if(k==='s')c.sl=v}
+ return c}
+const up=c=>c.e||c.ed||c.sl;
+function tier(c){const p=c.ed==='poly',r=c.sl==='Red',g=c.e==='glass';
+ if(p&&r&&g)return 1;if(p&&r)return 2;if(p&&g)return 3;if(r&&g)return 4;if(r)return 5;if(p)return 6;if(g)return 7;if(c.ed)return 8;return 9}
+function card(c){const d=document.createElement('div');d.className='c '+c.s+(c.e?' e-'+c.e:'');
+ d.innerHTML=(c.ed?`<div class="ed ed-${c.ed}">${c.ed.toUpperCase()}</div>`:'')+`<div class="rk">${RK[c.r]||c.r}</div><div class="su">${SU[c.s]||'?'}</div>`+
+ (c.sl?`<div class="sl sl-${c.sl}" title="${c.sl} seal"></div>`:'')+(c.e?`<div class="en">${ENS[c.e]||c.e.toUpperCase()}</div>`:'')+`<div class="t" title="Tier">${tier(c)}</div>`;
+ d.setAttribute('aria-label',[c.ed,c.e,c.sl&&c.sl+' seal',(RK[c.r]||c.r)+' of '+c.s].filter(Boolean).join(' '));return d}
+function deck(name,toks){const cs=toks.map(parse),u=cs.filter(up).sort((a,b)=>tier(a)-tier(b)||RANKS.indexOf(a.r)-RANKS.indexOf(b.r)),p=cs.filter(c=>!up(c));
+ const box=document.createElement('div');box.className='deck';box.innerHTML=`<h4>${name} <span>${cs.length} cards, ${u.length} upgraded</span></h4>`;
+ if(u.length){const w=document.createElement('div');w.className='ups';u.forEach(c=>w.appendChild(card(c)));box.appendChild(w)}else box.insertAdjacentHTML('beforeend','<p class="none">No upgraded cards.</p>');
+ const pl=document.createElement('div');pl.className='plain';
+ for(const s of 'SHCD'){const n={};p.filter(c=>c.s===s).forEach(c=>n[c.r]=(n[c.r]||0)+1);
+  const txt=RANKS.split('').filter(r=>n[r]).map(r=>(RK[r]||r)+(n[r]>1?`<i>×${n[r]}</i>`:'')).join(' ');
+  pl.insertAdjacentHTML('beforeend',`<div><span class="s${'HD'.includes(s)?' r':''}">${SU[s]}</span><span>${txt||'<span class="mute">–</span>'}</span></div>`)}
+ box.appendChild(pl);return box}
+const DATA={},st={set:'rebuilt',i:0};
+async function load(set){if(!DATA[set]){DATA[set]=await (await fetch(`data/${set}-1000.json`)).json()}return DATA[set]}
+async function show(){const d=await load(st.set);st.i=(st.i+d.length)%d.length;const m=d[st.i];
+ document.getElementById('meta').textContent=`Pair ${st.i+1} of ${d.length}`+(m.ante?` · Ante ${m.ante}`:' · End of run')+` · Stake ${m.stake} · ${m.decks.join(' vs ')}`;
+ const el=document.getElementById('pair');el.replaceChildren(deck('Player A',m.cards[0]),deck('Player B',m.cards[1]))}
+document.getElementById('set').onchange=e=>{st.set=e.target.value;st.i=0;show()};
+document.getElementById('prev').onclick=()=>{st.i--;show()};document.getElementById('next').onclick=()=>{st.i++;show()};
+document.getElementById('rnd').onclick=async()=>{st.i=Math.floor(Math.random()*(await load(st.set)).length);show()};
+show().catch(()=>document.getElementById('meta').textContent='Couldn\'t load the decks.');
+</script>
+</body></html>
