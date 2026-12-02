@@ -25,6 +25,7 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 .rules div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
 .rules b{display:block;font:400 24px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.decks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 10px}.decks>b{font:400 22px/1 var(--px);color:var(--gold)}.decks>div{display:flex;flex-wrap:wrap;gap:4px}.decks .c{width:36px;flex:none}
 .chg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin:0 0 6px}
 .chg span{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:2px 8px}
 .chg b{font:400 18px/1 var(--px);color:var(--gold);margin-right:4px}
@@ -160,8 +161,8 @@ details.idea>summary{color:#8fc3f0}
 <h3>Limits</h3>
 <p>Each game shuffles its own deck without seeing the other player's, so no shuffle rule can know which of your cards has a match on their side.</p>
 <ul>
-<li><b>Size differences inside a tier shift the line.</b> If your build is bigger than theirs, the cards after it partner a card one or more places off (example 4).</li>
-<li><b>Extra upgrades have nobody to meet.</b> If you have more upgraded cards than them, your worst ones have no partner (example 3).</li>
+<li><b>Size differences inside a tier shift the line.</b> If your build is bigger than theirs, the cards after it partner a card one or more places off (see Same tier, different sizes).</li>
+<li><b>Extra upgrades have nobody to meet.</b> If you have more upgraded cards than them, your worst ones have no partner (see Different amounts of upgrades).</li>
 <li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain K♠). The new one doesn't, because an upgraded card joins the line instead.</li>
 </ul>
 <h3>Active questions</h3>
@@ -266,8 +267,8 @@ function q7(c,black){const ed=c.ed||'none',en=c.e||'plain',sl=c.sl||'none',glass
 const qcmp=(a,b)=>{for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
- return `<div class="panel"><h2><span class="n">${i}</span>${e.t}</h2>
- <div class="chg">${e.ch.map(c=>{const[w,...r]=c.split(': ');return `<span><b>${w}</b>${r.join(': ')}</span>`}).join('')}</div>
+ return `<div class="panel"><h2>${e.t}</h2>
+ <div class="decks"><b>A</b><div>${A.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div><b>B</b><div>${B.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div></div>
  <p class="head">${e.hd}</p>
  <div class="lbl sys">New system (proposed)</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
  <div class="lbl sys">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
