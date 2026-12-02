@@ -137,6 +137,21 @@ a{color:var(--chips-t)}
 .panel p b:not(.tn):not(.to),.panel li b,.head .pnew>b:first-child,.how td b{color:#fff;text-decoration:underline;text-decoration-color:var(--chips);text-decoration-thickness:2px;text-underline-offset:4px}
 .verdict b,.head b,tr.tn td b{text-decoration:none}
 .ast{color:var(--chips-t);font-weight:700;text-decoration:none;padding:0 2px}.ast:hover{text-decoration:underline}
+.howgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+@media(max-width:860px){.howgrid{grid-template-columns:1fr}}
+#howvis{display:flex;flex-direction:column;gap:12px}
+.vbox{background:var(--panel2);border:2px solid var(--edge);border-left:6px solid var(--mult);border-radius:10px;padding:10px 12px}
+.vbox.tn{border-left-color:var(--chips)}
+.vt{font:400 24px/1 var(--px);margin-bottom:6px}.vbox.to .vt{color:var(--mult-t)}.vbox.tn .vt{color:var(--chips-t)}
+.vhead{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--mute);margin:4px 0}.vhead span:last-child{text-align:right}
+.vpair{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;margin:4px 0}
+.vpair .c{width:44px}
+.vlink{position:relative;height:22px;display:flex;align-items:center;justify-content:center}
+.vlink::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:3px solid #ffffff55}
+.vpair.queue .vlink::before{border-top-color:var(--gold)}
+.vlink span{position:relative;background:var(--panel2);padding:0 8px;font-size:12px;color:var(--mute)}
+.vpair.queue .vlink span{color:var(--gold)}
+.vnote{font-size:13px;color:var(--mute);margin:6px 0 0}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
@@ -147,11 +162,12 @@ a{color:var(--chips-t)}
 
 <p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
-<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
+<div class="howgrid"><div class="howtext"><p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
 <p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Make your K♠ a Gold card and it's <b>still partnered with their K♠</b>, whatever they did to theirs.</p>
 <p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so <b>your best card is partnered with their best card</b>.</p>
 <p><b>Who's best</b> comes from a <b>tier list</b>: Poly + Red seal + Glass, then Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. Inside a tier, a bigger <b>stack</b> of the same card goes first: three Glass J♥ before one Glass Q♠.</p>
-<p><b>The exact tiers are open to change with community feedback.</b> This proposal is about the system; the tier list is just a starting point.</p>
+<p><b>The exact tiers are open to change with community feedback.</b> This proposal is about the system; the tier list is just a starting point.</p></div>
+<div id="howvis" aria-label="Twins and partners, today and in the proposal"></div></div>
 </details>
 
 </div>
@@ -366,6 +382,19 @@ function makers(d){const n={};d.forEach(c=>{if(isUp(c))n[ik(c)]=(n[ik(c)]||0)+1}
  return out.map(([nm,k])=>`<span class="cons ${k==='s'?'spec':'tarot'}">${nm}</span>`).join('')+'<span class="arrow">→</span>'}
 document.addEventListener('click',e=>{const a=e.target.closest('a.ast');if(!a)return;e.preventDefault();
  const t=document.getElementById('tested');t.open=true;t.closest('details.sect').open=true;document.getElementById('gapnote').scrollIntoView({behavior:'smooth',block:'center'})});
+// the picture next to "How it works, in short": twins today, queue partners in the proposal
+{const C=(r,s,e)=>card({r,s,e}),P=(r,s)=>card({r,s,dim:1});
+ const pair=(a,b,label,kind)=>`<div class="vpair ${kind}"><div class="vc">${a}</div><div class="vlink"><span>${label}</span></div><div class="vc">${b}</div></div>`;
+ document.getElementById('howvis').innerHTML=`
+ <div class="vbox to"><div class="vt">Today</div><div class="vhead"><span>Your deck</span><span>Their deck</span></div>
+  ${pair(C('K','S','gold'),P('K','S'),'twins','twin')}
+  ${pair(P('7','H'),C('7','H','gold'),'twins','twin')}
+  <p class="vnote">Partners are always twins, so the two Gold cards never meet.</p></div>
+ <div class="vbox tn"><div class="vt">Proposal</div><div class="vhead"><span>Your queue</span><span>Their queue</span></div>
+  ${pair(C('K','S','gold'),C('7','H','gold'),'1st & 1st','queue')}
+  <div class="vhead"><span>Your plain cards</span><span>Theirs</span></div>
+  ${pair(P('5','S'),P('5','S'),'twins','twin')}
+  <p class="vnote">Upgraded cards partner by place in the queue. Plain cards keep their twin.</p></div>`}
 const splitNO=t=>{const [n,o]=t.split('<b>Old:</b>');return `<span class="pnew">${n}</span>`+(o!=null?`<span class="pold"><b>Old:</b>${o}</span>`:'')};
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
