@@ -68,6 +68,14 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .verdict.bad{border-left-color:#ec6a5c}
 .verdict ul{margin:.3em 0 .2em;padding-left:1.2em}.verdict li{margin:.25em 0}
 .tag.idea{background:#8fc3f0;box-shadow:0 3px 0 #4f86b8}
+.sect>summary{font:400 34px/1.2 var(--px);color:var(--ink);cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px}
+.sect>summary::-webkit-details-marker,.sub>summary::-webkit-details-marker{display:none}
+.sect>summary::before,.sub>summary::before{content:'▸';color:var(--gold);transition:transform .15s;display:inline-block}
+.sect[open]>summary::before,.sub[open]>summary::before{transform:rotate(90deg)}
+.sect[open]>summary{margin-bottom:10px}
+.sub{border:2px solid #ffffff14;border-radius:10px;margin:8px 0;background:#ffffff06}
+.sub>summary{font:400 24px/1.2 var(--px);color:var(--gold);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.subbody{padding:0 14px 10px}
 .big{font-size:19px}details.intro{margin:14px 0 16px}details.more.intro>summary{font:400 26px/1.2 var(--px);color:var(--gold);cursor:pointer;padding:8px 14px;border:2px solid #f6c45366;border-radius:10px;background:#f6c4530f;display:inline-block}details.more.intro[open]>summary{margin-bottom:8px}details.intro p,details.intro li{font-size:17px}.how table{border-collapse:collapse;margin:8px 0 4px}.how th,.how td{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid #ffffff18}.how th{color:var(--mute);font-weight:600}.lbl.sys{font-size:32px;margin-top:22px}.c.dim{opacity:.5}
 .swatch{display:inline-block;width:22px;height:30px;border-radius:5px}.swatch.hot{background:#f6c45333;border:2px solid var(--gold)}.swatch.gapc{border:2px dashed #6b7b8a}
 .al{display:grid;gap:3px 4px;align-items:center;padding-left:28px;position:relative}
@@ -130,50 +138,58 @@ details.idea>summary{color:#8fc3f0}
 
 
 <div class="panel how">
-<h2>Advanced info</h2>
-<details class="more intro"><summary>The words used here</summary>
-<ul>
+<details class="sect"><summary>Advanced info</summary>
+<p class="small mute">Open any part you're curious about.</p>
+<details class="sub"><summary>The words used here</summary>
+<div class="subbody"><ul>
 <li><b>Partner:</b> the card in your opponent's deck that comes up at about the same time as yours.</li>
 <li><b>Twin:</b> the card with the same suit and rank in their deck. Your K♠'s twin is their K♠. Today, your partner is always your twin.</li>
 <li><b>Queue:</b> in the proposal, upgraded cards leave their twin and line up here instead, best at the front. Your 1st in the queue partners their 1st, and so on.</li>
 <li><b>Stack:</b> several copies of the exact same card, like three Glass J♥.</li>
 <li><b>Tier list:</b> decides who's best in the queue: Poly + Red seal + Glass, Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else.</li>
-</ul>
+</ul></div>
 </details>
-<h3>Today's system, exactly</h3>
-<ul>
+<details class="sub"><summary>Today's system, exactly</summary>
+<div class="subbody"><ul>
 <li>Stone cards are all each other's twins.</li>
 <li>If you have several copies of the same suit and rank, say a Gold K♠ and a plain K♠, your copies and theirs pair off best first, using an added-up score for edition + seal + enhancement.</li>
-</ul>
-<h3>The proposal, exactly</h3>
-<ul>
+</ul></div>
+</details>
+<details class="sub"><summary>The proposal, exactly</summary>
+<div class="subbody"><ul>
 <li><b>Who keeps their twin:</b> only plain cards you have exactly one of.</li>
 <li><b>Who joins the queue:</b> every upgraded card, plus any plain card you have two or more of (those stand at the very back).</li>
 <li><b>How the queue is sorted.</b> Each step only matters if everything before it is a tie:
 <ol class="small"><li>Tier list</li><li>Stack size: more copies of the exact same card first</li><li>Enhancement: Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, none</li><li>Seal: Red, Gold, Purple, Blue, none (on Glass, Purple before Gold)</li><li>Edition: Holo, Foil, none (Foil before Holo from Black Stake up)</li><li>Rank: K Q J 5 3 4 2 A 10 8 6 9 7</li><li>Hiker chips: most first</li><li>Suit: ♠ ♥ ♣ ♦</li></ol></li>
 <li><b>Why a tier list:</b> each tier is strictly better than the tiers below it, so a lone Red-seal Glass card always stands ahead of a stack of plain Glass cards. <b>The enhancement order in step 3 isn't strictly a judgement of which is better; it's only there so similar cards end up partnered more often.</b></li>
-</ul>
-<h3>Tested on real games</h3>
-<p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: at each point in the draw, have both players seen at least one card this good yet? Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. 1 means always in step; 0 means no better than two unsynced shuffles.</p>
+</ul></div>
+</details>
+<details class="sub"><summary>Tested on real games</summary>
+<div class="subbody"><p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: at each point in the draw, have both players seen at least one card this good yet? Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. 1 means always in step; 0 means no better than two unsynced shuffles.</p>
 <table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
 <tr><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
 <tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
 <tr><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
-<p class="small mute">Plain cards stay as in sync as today (0.85 vs 0.87 on matching ranks). Tiers first was worse than today in 92 of the 1000 pairs and better in 314; the rest were about the same.</p>
-<h3>Limits</h3>
-<p>Each game shuffles its own deck without seeing the other player's, so no shuffle rule can know which of your cards has a match on their side.</p>
+<p class="small mute">Plain cards stay as in sync as today (0.85 vs 0.87 on matching ranks). Tiers first was worse than today in 92 of the 1000 pairs and better in 314; the rest were about the same.</p></div>
+</details>
+<details class="sub"><summary>Limits</summary>
+<div class="subbody"><p>Each game shuffles its own deck without seeing the other player's, so no shuffle rule can know which of your cards has a match on their side.</p>
 <ul>
 <li><b>Stacks of different sizes shift the queue.</b> If your stack is bigger than theirs, every card behind it partners a card one or more places off (see Same tier, different sizes).</li>
 <li><b>Extra upgrades have nobody to meet.</b> If your queue is longer than theirs, the cards at the back have no partner (see Different amounts of upgrades).</li>
 <li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain K♠). The new one doesn't, because an upgraded card leaves its twin and joins the queue.</li>
-</ul>
-<h3>Active questions</h3>
-<ul>
+</ul></div>
+</details>
+<details class="sub"><summary>Active questions</summary>
+<div class="subbody"><ul>
 <li><b>Is the tier list right?</b> Which cards go in which tier is open to change with community feedback. The proposal is about the system, not these exact tiers; the section below lets you rearrange them and copy your version.</li>
 <li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
-</ul>
-<h3>Under the hood</h3>
-<p class="mute">For anyone curious: the seed hands both players the same random draw times: one for each pair of twins, and one for each place in the queue. Your deck is drawn earliest time first. Partners share a draw time, which is why they come up at about the same point.</p>
+</ul></div>
+</details>
+<details class="sub"><summary>Under the hood</summary>
+<div class="subbody"><p class="mute">For anyone curious: the seed hands both players the same random draw times: one for each pair of twins, and one for each place in the queue. Your deck is drawn earliest time first. Partners share a draw time, which is why they come up at about the same point.</p></div>
+</details>
+</details>
 </div>
 <div id="lab"></div>
 </div>
@@ -310,11 +326,13 @@ function tierEditor(){const bad=badSet();
  <div class="trow new" data-tier="new"><b>+</b><div class="small mute">new tier</div></div></div>
  <div class="ctl"><button data-treset="1">Reset to the default tiers</button><button data-tcopy="1">Copy as text</button>${bad.size?`<span class="small" style="color:#ec6a5c">${bad.size} combination${bad.size>1?'s are':' is'} below a card ${bad.size>1?'they\'re':'it\'s'} strictly better than</span>`:'<span class="small mute">No conflicts: every strictly better card is in the same tier or higher.</span>'}</div>`}
 const tierText=()=>TIERS.map((t,i)=>`${i+1}. ${t.map(clabel).join(', ')}`).join('\n');
-function render(){el.innerHTML=`<div class="panel lab"><h2>The tiers are open to change</h2>
+function render(){const open=el.querySelector('details.sect')?.open,subOpen=el.querySelector('details.sub')?.open;
+ el.innerHTML=`<div class="panel lab"><details class="sect"${open?' open':''}><summary>The tiers are open to change</summary>
  <p class="big">This proposal is about the system, not the exact tiers.</p>
  <p>The system: upgraded cards go into a queue sorted by a tier list, so your best card partners their best card. Which cards go in which tier is a separate question, and it's open to change with community feedback. The tier list on this page is a starting point.</p>
- <p>If you'd put something in a different tier, rearrange it below and copy your version to share it.</p>
- ${tierEditor()}</div>`}
+ <details class="sub"${subOpen?' open':''}><summary>Rearrange the tiers yourself</summary><div class="subbody">
+ <p>If you'd put something in a different tier, rearrange it here and copy your version to share it.</p>
+ ${tierEditor()}</div></details></details></div>`}
 el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.combo){S.pick=S.pick===b.dataset.combo?null:b.dataset.combo}
  else if(b.dataset.treset){TIERS=TDEF();saveT();S.pick=null}
