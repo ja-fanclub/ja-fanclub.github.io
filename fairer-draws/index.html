@@ -28,7 +28,8 @@ p{margin:.3em 0 .6em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14p
 .cons{width:46px;flex:none;aspect-ratio:1/1.42;border-radius:7px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 9px/1.1 var(--sans,Inter,sans-serif);color:#fff;padding:3px;box-sizing:border-box;box-shadow:0 3px 0 #0009,inset 0 0 0 2px #fff5}
 .cons.tarot{background:linear-gradient(160deg,#7d5bb8,#4c3285)}.cons.spec{background:linear-gradient(160deg,#4f8fd6,#2c5996)}
 .arrow{font-size:26px;color:var(--gold);align-self:center;margin:0 6px}
-.decks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 10px}.decks>b{font:400 22px/1 var(--px);color:var(--gold)}.decks>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.decks .c{width:36px;flex:none}
+@media(max-width:560px){.decks{grid-template-columns:1fr!important}}
+.decks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 10px}.decks>b{font:400 20px/1 var(--px);white-space:nowrap;color:var(--gold)}.decks>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.decks .c{width:36px;flex:none}
 .chg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin:0 0 6px}
 .chg span{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:2px 8px}
 .chg b{font:400 18px/1 var(--px);color:var(--gold);margin-right:4px}
@@ -272,7 +273,7 @@ function makers(d){const n={};d.forEach(c=>{if(isUp(c))n[ik(c)]=(n[ik(c)]||0)+1}
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
  return `<div class="panel"><h2>${e.t}</h2>
- <div class="decks"><b>A</b><div>${makers(A)}${A.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div><b>B</b><div>${makers(B)}${B.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div></div>
+ <div class="decks"><b>Deck Player A</b><div>${A.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div><b>Deck Player B</b><div>${B.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div></div>
  <p class="head">${e.hd}</p>
  <div class="lbl sys">New system (proposed)</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
  <div class="lbl sys">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
