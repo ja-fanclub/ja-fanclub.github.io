@@ -190,11 +190,11 @@ a{color:var(--chips-t)}
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
 <p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 5–6 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 10 today</b>.</p>
 
-<p class="big"><b>Below is a step-by-step walkthrough, then examples.</b> Each example shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
+<p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
 <div class="howgrid"><div class="howtext"><p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
 <p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Make your K♠ a Gold card and it's <b>still partnered with their K♠</b>, whatever they did to theirs.</p>
-<p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so <b>your best card is partnered with their best card</b>. Queue partners land at the same point in both decks, and plain cards fill the space around them.</p>
+<p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so <b>your best card is partnered with their best card</b>.</p>
 <p><b>Who's best</b> comes from a <b>tier list</b>: Poly + Red seal + Glass, then Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. Inside a tier, a bigger <b>stack</b> of the same card goes first: three Glass J♥ before one Glass Q♠.</p>
 <p><b>The exact tiers are open to change with community feedback.</b> This proposal is about the system; the tier list is just a starting point.</p></div>
 <div id="howvis" aria-label="Twins and partners, today and in the proposal"></div></div>
@@ -202,14 +202,14 @@ a{color:var(--chips-t)}
 
 </div>
 
-<div class="panel walk" id="walk"></div>
-
 <div id="ex"></div>
 
 
 
 
 
+
+<div class="panel"><details class="sect" id="walktab"><summary>Watch it work, step by step</summary><div class="walk" id="walk"></div></details></div>
 
 <div class="panel how">
 <details class="sect"><summary>Advanced info</summary>
@@ -235,7 +235,7 @@ a{color:var(--chips-t)}
 <li><b>Who joins the queue:</b> every upgraded card, plus any plain card you have two or more of (those stand at the very back).</li>
 <li><b>How the queue is sorted.</b> Each step only matters if everything before it is a tie:
 <ol class="small"><li>Tier list</li><li>Stack size: more copies of the exact same card first</li><li>Enhancement: Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, none</li><li>Seal: Red, Gold, Purple, Blue, none (on Glass, Purple before Gold)</li><li>Edition: Holo, Foil, none (Foil before Holo from Black Stake up)</li><li>Rank: K Q J 5 3 4 2 A 10 8 6 9 7</li><li>Hiker chips: most first</li><li>Suit: ♠ ♥ ♣ ♦</li></ol></li>
-<li><b>Where the queue lands:</b> each queue card goes to <b>the same fraction of the deck</b> as its partner (its shared number times your deck size). Plain cards fill the gaps around it, so they <b>can't push queue cards around</b>, and a thinner deck still gets to its best cards sooner. This is done <b>one tier at a time, worst first</b>: the worst tier is placed among the plain cards, the next tier among those, and so on, so if two cards want the same spot the better one gets it.</li>
+<li><b>Where the queue lands:</b> at its shared number × your deck size, one tier at a time, worst first, with plain cards filling the gaps. "Watch it work" above shows it step by step.</li>
 <li><b>Why a tier list:</b> each tier is strictly better than the tiers below it, so a lone Red-seal Glass card always stands ahead of a stack of plain Glass cards. <b>The enhancement order in step 3 isn't strictly a judgement of which is better; it's only there so similar cards end up partnered more often.</b></li>
 </ul></div>
 </details>
@@ -542,14 +542,14 @@ const low=t=>A.filter(c=>c.ln&&c.t===t).sort((a,b)=>a.u-b.u)[0];
 const PLAINS=A.filter(c=>!c.ln).length;
 const STEPS=[
  {cap:`<b>Player A's deck</b>, a few antes in. They've made a Red-seal Glass J♥, two Glass cards, Steel K♠ and K♣, a Lucky 9♠ and a Gold Q♦, and used Death to turn their 5♣ into a second Steel 6♣.`},
- {cap:`Plain cards you have one of stay put: each is partnered with its <b>twin</b>, the same card in your opponent's deck. Everything else joins the <b>Line</b>, sorted into <b>tiers</b>, best on the left.`},
- {cap:`Every card gets a number between 0 and 1. A plain card's number comes from its suit and rank, so its <b>twin</b> gets the same one. A Line card's number comes from its <b>place in the Line</b>: the 1st card in any Line gets .62, the 2nd gets .38, and so on, so your opponent's 1st gets .62 too.`},
+ {cap:`Plain cards you have one of stay put: each is partnered with its <b>twin</b>, the same card in your opponent's deck. Everything else joins the <b>queue</b>, sorted into <b>tiers</b>, best on the left.`},
+ {cap:`Every card gets a number between 0 and 1. A plain card's number comes from its suit and rank, so its <b>twin</b> gets the same one. A queue card's number comes from its <b>place in the queue</b>: the 1st card in any queue gets .62, the 2nd gets .38, and so on, so your opponent's 1st gets .62 too.`},
  {cap:`Plain cards go in order of their numbers. This is the <b>draw order</b>: left to right, top to bottom. The first 8 are your first hand.`},
- {cap:`From here on, plain cards are just <b>positions</b>: 1st, 2nd, 3rd… up to ${PLAINS}. Only the Line cards still use their numbers.`},
- {cap:`Now the Line goes in, <b>one tier at a time, worst tier first</b>. First each card works out its spot: <b>its number × the deck size</b> once the tier is in (here ${PLAINS} + 6 = ${PLAINS+6}), rounded up. Then it moves there and everything behind it moves back one. <b>Other upgrades</b> first.`},
+ {cap:`From here on, plain cards are just <b>positions</b>: 1st, 2nd, 3rd… up to ${PLAINS}. Only the queue cards still use their numbers.`},
+ {cap:`Now the queue goes in, <b>one tier at a time, worst tier first</b>. First each card works out its spot: <b>its number × the deck size</b> once the tier is in (here ${PLAINS} + 6 = ${PLAINS+6}), rounded up. Then it moves there and everything behind it moves back one. <b>Other upgrades</b> first.`},
  {cap:`Then the <b>Glass</b> tier, with the deck now ${PLAINS+8} cards: ${nm(low(7))} is ${ex(7,PLAINS+8)}.`},
  {cap:`The best tier goes in last, so nothing can bump it: the Red-seal Glass J♥ is ${ex(4,52)}.`},
- {cap:`Here's <b>Player B</b>: different upgrades, and only 48 cards after a Hanged Man. Same steps. Stretch both decks to the same length and <b>each Line card lands about where its partner does</b>: both Red-seal Glass cards about 60% of the way through.`}];
+ {cap:`Here's <b>Player B</b>: different upgrades, and only 48 cards after a Hanged Man. Same steps. Stretch both decks to the same length and <b>each queue card lands about where its partner does</b>: both Red-seal Glass cards about 60% of the way through.`}];
 function nth(n){return n+(['th','st','nd','rd'][n%10>3||[11,12,13].includes(n%100)?0:n%10])}
 function layout(step,pre){const L={},labs=[],divs=[];let hand=null;
  const put=(c,o)=>L[c.id]=o;
@@ -562,21 +562,21 @@ function layout(step,pre){const L={},labs=[],divs=[];let hand=null;
    if(i)divs.push({x:GX[t]-GAP/2-1,hide:!(has(t)&&has(TIERS[i-1]))})})};
  if(step===0){SUITS.split('').forEach((s,row)=>A.filter(c=>c.s===s).forEach((c,i)=>put(c,{x:X0+i*PX,y:GY+row*RY})));return{L,labs,divs,hand}}
  if(step<=2){A.filter(c=>!c.ln).forEach(c=>{const row=A.filter(o=>o.s===c.s);put(c,{x:X0+row.indexOf(c)*PX,y:GY+SUITS.indexOf(c.s)*RY,nums:step===2,tag:fx(c.u)})});
-  lineRow(A.filter(c=>c.ln),step===2);labs.push({t:'Line',x:X0-20,y:LY+16});return{L,labs,divs,hand}}
+  lineRow(A.filter(c=>c.ln),step===2);labs.push({t:'Queue',x:X0-24,y:LY+16});return{L,labs,divs,hand}}
  if(step<=7){const last=[10,10,9,7,4][step-3],prevT=[10,10,10,9,7][step-3];
   let calc=null,ord=orderAfter(A,last);
   if(pre&&last!==prevT){const pos={};ord.forEach((c,i)=>{if(c.ln&&c.t===last)pos[c.id]=i});calc={n:ord.length,pos};ord=orderAfter(A,prevT)}
   const inn=new Set(ord.map(c=>c.id));
   ord.forEach((c,i)=>put(c,{...grid(i),nums:1,isNew:!calc&&c.ln&&c.t===last,line:c.ln,tag:step===3?fx(c.u):String(i+1),idx:step>3}));
   const waiting=A.filter(c=>!inn.has(c.id));lineRow(waiting,1,calc);
-  if(waiting.length)labs.push({t:'Line',x:X0-20,y:LY+16});
+  if(waiting.length)labs.push({t:'Queue',x:X0-24,y:LY+16});
   hand=1;return{L,labs,divs,hand}}
  for(const [D,y]of[[A,150],[B,330]]){const ord=orderAfter(D,1);
   ord.forEach((c,i)=>put(c,{x:X0+i/(ord.length-1)*(STRIP-CW),y:y-(c.ln?14:0),z:c.ln?200+i:i,nums:c.ln,line:c.ln,dim:!c.ln,tag:fx(c.u)}));
   labs.push({t:`Player ${D[0].who}: ${D.length} cards`,x:X0,y:y-62})}
  labs.push({t:'drawn first',x:X0,y:440,small:1},{t:'drawn last',x:X0+STRIP-80,y:440,small:1});
  return{L,labs,divs,hand}}
-root.innerHTML=`<h2>Watch it work</h2>
+root.innerHTML=`
 <div class="wstage-wrap"><div class="winner"><div class="wstage"><div class="whand"><span>First hand</span></div><svg class="wlinks" aria-hidden="true"></svg></div></div></div>
 <p class="wcap" aria-live="polite"></p>
 <div class="wbar"><button class="back" aria-label="Back one step">‹ Back</button><button class="go next">Next ›</button><button class="play">Play all</button><div class="dots" aria-hidden="true">${STEPS.map(()=>'<span></span>').join('')}</div></div>`;
@@ -609,7 +609,7 @@ const tick=()=>{timer=setTimeout(()=>{if(step>=STEPS.length-1)return stop();step
 root.querySelector('.next').onclick=()=>{stop();step=(step+1)%STEPS.length;show()};
 root.querySelector('.back').onclick=()=>{stop();if(step>0){step--;render(false)}};
 root.querySelector('.play').onclick=()=>{if(timer)return stop();if(step===STEPS.length-1)step=0;show();root.querySelector('.play').textContent='Pause';tick()};
-addEventListener('resize',fit);fit();render(false);
+addEventListener('resize',fit);document.getElementById('walktab').addEventListener('toggle',fit);fit();render(false);
 }
 }
 </script>
