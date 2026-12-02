@@ -134,15 +134,18 @@ details.more.intro>summary{color:#fff;background:var(--chips);border-color:var(-
 .foot{color:var(--mute)}
 a{color:var(--chips-t)}
 :focus-visible{outline:3px solid var(--chips-t);outline-offset:2px}
+.panel p b:not(.tn):not(.to),.panel li b,.head .pnew>b:first-child,.how td b{color:#fff;text-decoration:underline;text-decoration-color:var(--chips);text-decoration-thickness:2px;text-underline-offset:4px}
+.verdict b,.head b,tr.tn td b{text-decoration:none}
+.ast{color:var(--chips-t);font-weight:700;text-decoration:none;padding:0 2px}.ast:hover{text-decoration:underline}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
 
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
-<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how the idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 8 cards apart</b>*, compared to <b class="to">about 14 today</b>.</p>
-<p class="small mute foot">* Measured on 1000 real deck pairs from ranked games. Each player's upgraded cards are ranked best to worst, the 1st is paired with the 1st, the 2nd with the 2nd, and so on, and the gap between each pair in the draw is taken as a share of the deck and scaled to a 52-card deck. Better cards count more: your best pair counts fully, your 2nd-best half as much, your 3rd a third, and so on. With no syncing at all it would be about 19.</p>
-<p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b>proposed system</b>, then with <b>today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
+<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how The Idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 8 cards apart</b><a class="ast" href="#tested" title="How this is measured">*</a>, compared to <b class="to">about 14 today</b>.</p>
+
+<p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b class="tn">proposed system</b>, then with <b class="to">today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
 <p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
 <p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Turn your K♠ Gold and it's <b>still partnered with their K♠</b>, whatever they did to theirs.</p>
@@ -189,13 +192,13 @@ a{color:var(--chips-t)}
 <li><b>Why a tier list:</b> each tier is strictly better than the tiers below it, so a lone Red-seal Glass card always stands ahead of a stack of plain Glass cards. <b>The enhancement order in step 3 isn't strictly a judgement of which is better; it's only there so similar cards end up partnered more often.</b></li>
 </ul></div>
 </details>
-<details class="sub"><summary>Tested on real games</summary>
+<details class="sub" id="tested"><summary>Tested on real games</summary>
 <div class="subbody"><p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: <b>at each point in the draw, have both players seen at least one card this good yet?</b> Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. <b>1</b> means always in step; <b>0</b> means no better than two unsynced shuffles.</p>
 <table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
 <tr class="to"><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
 <tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
 <tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
-<p><b>How far apart matched cards land:</b> rank each player's upgraded cards best to worst, pair the 1st with the 1st, the 2nd with the 2nd, and so on, then measure the gap between them in the draw as a share of the deck (the average of both players' deck sizes), scaled to a 52-card deck. "Weighted" counts your best pair fully, your 2nd-best half as much, your 3rd a third, and so on.</p>
+<p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. Rank each player's upgraded cards best to worst, pair the 1st with the 1st, the 2nd with the 2nd, and so on, then measure the gap between them in the draw as a share of the deck (the average of both players' deck sizes), scaled to a 52-card deck. "Weighted" counts your best pair fully, your 2nd-best half as much, your 3rd a third, and so on. The decks are 1000 real pairs from ranked games.</p>
 <table class="small"><tr><th>Rule</th><th>Weighted gap</th><th>Plain average gap</th></tr>
 <tr><td>Two separate shuffles (no syncing)</td><td>36% (19 cards)</td><td>35% (18 cards)</td></tr>
 <tr class="to"><td>Today</td><td>27% (14 cards)</td><td>30% (16 cards)</td></tr>
@@ -283,7 +286,7 @@ const EX=[
   la:['KS gold','QD','9H','7H','5S','3C'],lb:['KS','QD','9H','7H gold','5S','3C'],v:'<b>New:</b> each Gold card is its player\'s only upgrade, so each is 1st in its player\'s queue and they <b>come up together</b>. The plain cards both players have still meet their twins. A\'s plain 7♥ and B\'s plain K♠ <b>have no partner</b>, because the other player turned that card Gold. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ meets B\'s plain K♠ and B\'s Gold 7♥ meets A\'s plain 7♥.'},
  {t:'Death builds',hd:'Both players build with Death. <b>New:</b> <b>the builds come up together, and so do the other upgrades</b>. <b>Old:</b> none of them meet.',ch:['A: 3 Glass J♥, Gold K♠, plus 4♣ 8♦ 6♠','B: 3 Red-seal Q♦, Steel 7♥, plus 4♣ 8♦ 6♠'],
   la:['JH glass x3','KS gold','4C','8D','6S'],lb:['QD Red x3','7H steel','4C','8D','6S'],v:'<b>New:</b> each build is the best tier in its own deck (Red seal for B, Glass for A), so both go to the front of the queue and the three Glass J♥ partner the three Red-seal Q♦. Gold and Steel are both in the last tier, so the Gold K♠ partners the Steel 7♥. <b>Old:</b> neither player has the other\'s build cards, so no upgraded card has a partner.'},
- {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. <b>New:</b> <b>the two Red seals come up together</b>. <b>Old:</b> they don\'t.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥, Lucky 5♠, plus 4♣ 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠, Steel 3♥, plus 4♣ 8♦'],
+ {t:'Post Deja Vu, with DNA',hd:'Each player wants to find their Red seal to copy with DNA. <b>New:</b> <b>the two Red seals come up together</b>. <b>Old:</b> they don\'t.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥, Lucky 5♠, plus 4♣ 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠, Steel 3♥, plus 4♣ 8♦'],
   la:['JH glass x3','JH glass Red','5S lucky','4C','8D'],lb:['QS glass x2','QS glass Red','3H steel','4C','8D'],v:'<b>New:</b> Red seal + Glass is a better tier than plain Glass, so each player\'s Red-seal Glass card goes to the front of the queue, ahead of their bigger stack of Glass cards, and the two Red seals <b>are partners</b>. Then the Glass cards: two of A\'s three Glass J♥ meet B\'s two Glass Q♠, and A\'s third meets B\'s Steel 3♥. A\'s Lucky 5♠ <b>has no partner</b>. <b>Old:</b> no upgraded card shares a suit and rank, <b>so none has a partner</b>, and <b>the Red seals come up wherever they happen to</b>.'},
  {t:'Different amounts of upgrades',hd:'A has more upgrades than B. <b>New:</b> <b>each player\'s best card meets the other\'s best, and A\'s extras have nobody to meet</b>.',ch:['A: Red-seal Lucky K♠, Glass 9♠, Gold 5♦, Lucky 3♣, plus 4♣ 8♦','B: Red-seal Steel Q♦, Bonus 6♠, plus 4♣ 8♦ 7♥ 2♠'],
   la:['KS lucky Red','9S glass','5D gold','3C lucky','4C','8D'],lb:['QD steel Red','6S bonus','4C','8D','7H','2S'],v:'<b>New:</b> each player\'s Red-seal card is their best tier, so the Red-seal Lucky K♠ partners the Red-seal Steel Q♦. Next, A\'s Glass 9♠ meets B\'s Bonus 6♠, B\'s only other upgrade. A\'s Gold 5♦ and Lucky 3♣ have nothing left to meet. <b>Old:</b> no upgraded card shares a suit and rank, <b>so none has a partner</b>.'},
@@ -361,6 +364,8 @@ const MAKER={glass:['Justice','t'],gold:['The Devil','t'],lucky:['The Magician',
 function makers(d){const n={};d.forEach(c=>{if(isUp(c))n[ik(c)]=(n[ik(c)]||0)+1});const out=[],seen=new Set(),add=m=>{if(m&&!seen.has(m[0])){seen.add(m[0]);out.push(m)}};
  d.forEach(c=>{if(!isUp(c))return;add(MAKER[c.e]);add(MAKER[c.sl]);add(MAKER[c.ed]);if(n[ik(c)]>1)add(['Death','t'])});
  return out.map(([nm,k])=>`<span class="cons ${k==='s'?'spec':'tarot'}">${nm}</span>`).join('')+'<span class="arrow">→</span>'}
+document.addEventListener('click',e=>{const a=e.target.closest('a.ast');if(!a)return;e.preventDefault();
+ const t=document.getElementById('tested');t.open=true;t.closest('details.sect').open=true;document.getElementById('gapnote').scrollIntoView({behavior:'smooth',block:'center'})});
 const splitNO=t=>{const [n,o]=t.split('<b>Old:</b>');return `<span class="pnew">${n}</span>`+(o!=null?`<span class="pold"><b>Old:</b>${o}</span>`:'')};
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
