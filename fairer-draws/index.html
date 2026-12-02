@@ -7,9 +7,10 @@
 /* VOICE: short rules explainer for Balatro MP players.
    IDEA: two decks side by side, before and after the shuffle, under both systems.
    PICTURE: per example, unshuffled decks, then the new and old shuffles with lines joining partners.
-   COLOUR and TYPE: midnight swirl, slate panels, cream cards, gold for upgraded matches; Jersey 10 + Inter.
+   COLOUR and TYPE: midnight swirl, slate panels, cream cards. Balatro's own pairing carries meaning:
+   Chips blue = the proposed system, Mult red = today's, gold = upgraded cards only; Jersey 10 + Inter.
    LAYOUT: title + three rules, starting deck, then one panel per example. */
-:root{color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--px:"Jersey 10",system-ui,sans-serif}
+:root{--chips:#1f9cff;--chips-d:#0a5fa3;--chips-t:#8ccbff;--mult:#fe5f55;--mult-d:#a8312a;--mult-t:#ff9a92;color-scheme:dark;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--px:"Jersey 10",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#141d27}
 body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -111,13 +112,35 @@ details.idea>summary{color:#8fc3f0}
 .legend .c{width:34px}.legend .c .rk{font-size:17px}.legend .c .su{font-size:12px}.legend .c .en{font-size:9px}
 .deck{display:grid;grid-template-columns:repeat(12,minmax(0,52px));gap:6px;margin:10px 0 4px}
 @media(max-width:700px){.rules{grid-template-columns:minmax(0,1fr)}.track{min-width:var(--minw)}.c .rk{font-size:20px}.c .su{font-size:14px}.c .en,.c .ed{font-size:10px}}
+
+/* ---- colour pass: Chips blue = proposed, Mult red = today, gold only for upgraded cards ---- */
+.panel p b,.panel li b,.head b,.how td b{color:#fff}
+.tn,b.tn,.panel p b.tn,tr.tn td,tr.tn td b{color:var(--chips-t)!important}
+.to,b.to,.panel p b.to,tr.to td{color:var(--mult-t)!important}
+.lbl.sys{display:inline-block;font:400 30px/1 var(--px);color:#fff;padding:6px 16px 8px;border-radius:10px;margin:22px 0 6px;text-shadow:0 2px 0 #0006}
+.lbl.sys.new{background:var(--chips);box-shadow:0 4px 0 var(--chips-d)}
+.lbl.sys.old{background:var(--mult);box-shadow:0 4px 0 var(--mult-d)}
+.head .pnew b{color:var(--chips-t)}.head .pold b{color:var(--mult-t)}
+.verdict{border-left-color:var(--chips)}
+.verdict.new{border-left-color:var(--chips)}.verdict.new b{color:var(--chips-t)}
+.verdict.old{border-left-color:var(--mult);margin-top:6px}.verdict.old b{color:var(--mult-t)}
+.decks>b{color:var(--mute)}
+.lbl{color:var(--mute)}
+details.more.intro>summary{color:#fff;background:var(--chips);border-color:var(--chips);box-shadow:0 4px 0 var(--chips-d)}
+.sect>summary::before,.sub>summary::before{color:var(--chips)}
+.sub>summary{color:var(--ink)}
+.how h3,.hood h4{color:var(--ink)}
+.how th{color:var(--mute)}
+.foot{color:var(--mute)}
+a{color:var(--chips-t)}
+:focus-visible{outline:3px solid var(--chips-t);outline-offset:2px}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
 
 <div class="panel">
 <h1>Fairer draws in The Order <span class="tag">Proposal</span></h1>
-<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how the idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b>about 8 cards apart</b>*, compared to <b>about 14 today</b>.</p>
+<p class="big">This is a tweak to The Order so both players' <b>upgraded cards come up at roughly similar times</b>, kind of like how the idol already lines up between players. It's <b>far from perfect</b> and leaves <b>plenty of variance</b>: your best cards and your opponent's still land <b class="tn">about 8 cards apart</b>*, compared to <b class="to">about 14 today</b>.</p>
 <p class="small mute foot">* Measured on 1000 real deck pairs from ranked games. Each player's upgraded cards are ranked best to worst, the 1st is paired with the 1st, the 2nd with the 2nd, and so on, and the gap between each pair in the draw is taken as a share of the deck and scaled to a 52-card deck. Better cards count more: your best pair counts fully, your 2nd-best half as much, your 3rd a third, and so on. With no syncing at all it would be about 19.</p>
 <p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the <b>proposed system</b>, then with <b>today's</b>. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
@@ -169,14 +192,14 @@ details.idea>summary{color:#8fc3f0}
 <details class="sub"><summary>Tested on real games</summary>
 <div class="subbody"><p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: <b>at each point in the draw, have both players seen at least one card this good yet?</b> Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. <b>1</b> means always in step; <b>0</b> means no better than two unsynced shuffles.</p>
 <table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
-<tr><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
+<tr class="to"><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
 <tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
-<tr><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
+<tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
 <p><b>How far apart matched cards land:</b> rank each player's upgraded cards best to worst, pair the 1st with the 1st, the 2nd with the 2nd, and so on, then measure the gap between them in the draw as a share of the deck (the average of both players' deck sizes), scaled to a 52-card deck. "Weighted" counts your best pair fully, your 2nd-best half as much, your 3rd a third, and so on.</p>
 <table class="small"><tr><th>Rule</th><th>Weighted gap</th><th>Plain average gap</th></tr>
 <tr><td>Two separate shuffles (no syncing)</td><td>36% (19 cards)</td><td>35% (18 cards)</td></tr>
-<tr><td>Today</td><td>27% (14 cards)</td><td>30% (16 cards)</td></tr>
-<tr><td><b>Tiers first (this proposal)</b></td><td><b>16% (8 cards)</b></td><td><b>22% (12 cards)</b></td></tr></table>
+<tr class="to"><td>Today</td><td>27% (14 cards)</td><td>30% (16 cards)</td></tr>
+<tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>16% (8 cards)</b></td><td><b>22% (12 cards)</b></td></tr></table>
 <p class="small mute"><b>Plain cards stay as in sync as today</b> (0.85 vs 0.87 on matching ranks). Tiers first was <b>worse than today in 92</b> of the 1000 pairs and <b>better in 314</b>; the rest were about the same.</p></div>
 </details>
 <details class="sub"><summary>Limits</summary>
@@ -338,14 +361,15 @@ const MAKER={glass:['Justice','t'],gold:['The Devil','t'],lucky:['The Magician',
 function makers(d){const n={};d.forEach(c=>{if(isUp(c))n[ik(c)]=(n[ik(c)]||0)+1});const out=[],seen=new Set(),add=m=>{if(m&&!seen.has(m[0])){seen.add(m[0]);out.push(m)}};
  d.forEach(c=>{if(!isUp(c))return;add(MAKER[c.e]);add(MAKER[c.sl]);add(MAKER[c.ed]);if(n[ik(c)]>1)add(['Death','t'])});
  return out.map(([nm,k])=>`<span class="cons ${k==='s'?'spec':'tarot'}">${nm}</span>`).join('')+'<span class="arrow">→</span>'}
+const splitNO=t=>{const [n,o]=t.split('<b>Old:</b>');return `<span class="pnew">${n}</span>`+(o!=null?`<span class="pold"><b>Old:</b>${o}</span>`:'')};
 document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  const A=e.la?labBuild(e.la):build(e.a),B=e.lb?labBuild(e.lb):build(e.b),n=Math.max(A.length,B.length);
  return `<div class="panel"><h2>${e.t}</h2>
  <div class="decks"><b>Deck Player A</b><div>${A.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div><b>Deck Player B</b><div>${B.map(c=>card(isUp(c)?c:{...c,dim:1})).join('')}</div></div>
- <p class="head">${e.hd}</p>
- <div class="lbl sys">New system (proposed)</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
- <div class="lbl sys">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
- <details class="more"><summary>Why, in detail</summary><div class="verdict${e.bad?' bad':''}">${e.v}</div>
+ <p class="head">${splitNO(e.hd)}</p>
+ <div class="lbl sys new">New system (proposed)</div>${aligned(tidy(newShuffle(A),newShuffle(B),e.fix))}
+ <div class="lbl sys old">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
+ <details class="more"><summary>Why, in detail</summary>${(([n,o])=>`<div class="verdict new">${n}</div>`+(o?`<div class="verdict old">${o}</div>`:''))(e.v.split('<b>Old:</b>').map((x,j)=>j?'<b>Old:</b>'+x:x))}
  <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
  <p class="small mute">Plain cards sorted like a hand, then the queue, with dashed lines between stacks.</p></details>
 </div></div>`}).join('');
