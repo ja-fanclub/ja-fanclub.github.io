@@ -164,7 +164,7 @@ a{color:var(--chips-t)}
 <details class="more intro"><summary>How it works, in short</summary>
 <div class="howgrid"><div class="howtext"><p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
 <p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Make your K♠ a Gold card and it's <b>still partnered with their K♠</b>, whatever they did to theirs.</p>
-<p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so <b>your best card is partnered with their best card</b>.</p>
+<p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so <b>your best card is partnered with their best card</b>. Queue partners land at the same point in both decks, and plain cards fill the space around them.</p>
 <p><b>Who's best</b> comes from a <b>tier list</b>: Poly + Red seal + Glass, then Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. Inside a tier, a bigger <b>stack</b> of the same card goes first: three Glass J♥ before one Glass Q♠.</p>
 <p><b>The exact tiers are open to change with community feedback.</b> This proposal is about the system; the tier list is just a starting point.</p></div>
 <div id="howvis" aria-label="Twins and partners, today and in the proposal"></div></div>
@@ -210,18 +210,15 @@ a{color:var(--chips-t)}
 </ul></div>
 </details>
 <details class="sub" id="tested"><summary>Tested on real games</summary>
-<div class="subbody"><p><b>All the decks, numbers and code are on <a href="../draw-data/">Draw data</a>.</b></p><p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: <b>at each point in the draw, have both players seen at least one card this good yet?</b> Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. <b>1</b> means always in step; <b>0</b> means no better than two unsynced shuffles.</p>
-<table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
-<tr class="to"><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
-<tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
-<tr class="tn"><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
+<div class="subbody"><p><b>All the decks, numbers and code are on <a href="../draw-data/">Draw data</a>.</b></p>
+<p>I rebuilt both players' decks at the start of every ante from <b>10,515 real ranked attrition matches</b> (server logs, The Order on) and took 1000 random pairs at random antes. I also took 1000 pairs of final decks straight from the end-of-run snapshots. Each pair was shuffled 60 times under each rule.</p>
 <p id="gapnote"><b>* How far apart matched cards land:</b> this is the number at the top of the page. For each tier, take the first time each player draws a card at least that good, and measure how far apart those two moments are, as a share of the deck, scaled to a 52-card deck. Better tiers count more: each tier counts twice as much as the one below it. 1000 real pairs from ranked games, 60 shuffles each.</p>
 <table class="small"><tr><th>Rule</th><th>Rebuilt decks, random ante</th><th>Final decks</th><th>Final decks, only 1–3 Red-seal-or-better cards</th></tr>
 <tr><td>Two separate shuffles (no syncing)</td><td>17 cards</td><td>14 cards</td><td>19 cards</td></tr>
 <tr class="to"><td>Today</td><td>9 cards</td><td>9 cards</td><td>12 cards</td></tr>
 <tr class="tn"><td><b>This proposal</b></td><td><b>5 cards</b></td><td><b>6 cards</b></td><td><b>8 cards</b></td></tr></table>
 <p class="small mute">Today already does a lot, because both players get the same shops and packs and often upgrade the same cards. Most of the gap that's left is the decks <b>actually being different</b> (different Death targets, different seals); no shuffle can fix that without seeing the other deck. Placing the queue by fraction of the deck (instead of sorting it in with plain cards) is worth about half a card of that.</p>
-<p class="small mute"><b>Plain cards stay as in sync as today</b> (0.85 vs 0.87 on matching ranks). Tiers first was <b>worse than today in 92</b> of the 1000 pairs and <b>better in 314</b>; the rest were about the same.</p></div>
+<p class="small mute">The proposal was <b>better than today in 396</b> of the 534 rebuilt pairs where both players have an upgrade, and <b>worse in 64</b> (by half a card or more); the rest were about the same. <b>Plain cards stay about as in step as today</b> (83% vs 86% of the way from no syncing to perfectly matched ranks).</p></div>
 </details>
 <details class="sub"><summary>Limits</summary>
 <div class="subbody"><p>Each game shuffles its own deck <b>without seeing the other player's</b>, so no shuffle rule can know which of your cards has a match on their side.</p>
@@ -234,7 +231,7 @@ a{color:var(--chips-t)}
 <details class="sub"><summary>Active questions</summary>
 <div class="subbody"><ul>
 <li><b>Is the tier list right?</b> Which cards go in which tier is open to change with community feedback. The proposal is about the system, not these exact tiers; the section below lets you rearrange them and copy your version.</li>
-<li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
+<li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps big builds in step more often, but it's <b>slightly worse overall</b> (5.4 vs 5.1 cards apart) and makes the rule more complicated.</li>
 </ul></div>
 </details>
 <details class="sub"><summary>Under the hood</summary>
