@@ -111,8 +111,10 @@ details.idea>summary{color:#8fc3f0}
 <p class="big">basically the goal is if you bottom deck your best card, your opponent bottom decks theirs too</p>
 <p class="big"><b>Below are examples.</b> Each one shows two players' decks, A and B, and the order they'd draw them in: first with the proposed system, then with today's. Each column is one moment in the draw, A's card on top and B's underneath.</p>
 <details class="more intro"><summary>How it works, in short</summary>
-<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same point in the draw. Today a card's partner is decided by suit and rank only, so a Gold K♠ is partnered with their K♠, whatever it is. The proposal partners upgraded cards by <b>tier</b> instead, so your best card is partnered with their best card. Plain cards keep their twin, like today.</p>
-<p><b>Tiers, best first:</b> Poly + Red seal + Glass, Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. A better tier always goes first. Inside a tier, bigger builds go first. The full rules are at the bottom of the page.</p>
+<p>Every card in your deck has a <b>partner</b> in your opponent's deck, and partners come up at about the same time in the draw.</p>
+<p><b>Today,</b> your card's partner is its <b>twin</b>: the card with the same suit and rank in their deck. Turn your K♠ Gold and it's still partnered with their K♠, whatever they did to theirs.</p>
+<p><b>The proposal:</b> plain cards still partner their twin. Upgraded cards go into a <b>queue</b> instead, best card at the front. Your 1st card in the queue partners their 1st, your 2nd partners their 2nd, and so on, so your best card is partnered with their best card.</p>
+<p><b>Who's best</b> comes from a <b>tier list</b>: Poly + Red seal + Glass, then Poly + Red seal, Poly + Glass, Red seal + Glass, Red seal, Poly, Glass, Holo or Foil, then everything else. Inside a tier, a bigger <b>stack</b> of the same card goes first: three Glass J♥ before one Glass Q♠.</p>
 </details>
 
 </div>
@@ -130,36 +132,38 @@ details.idea>summary{color:#8fc3f0}
 <h2>Advanced info</h2>
 <h3>Today's system, exactly</h3>
 <ul>
-<li>All Stone cards count as one kind for partnering.</li>
-<li>If you each have several copies of the same suit and rank, they pair up by an added-up edition + seal + enhancement score, highest first.</li>
+<li>Stone cards are all each other's twins.</li>
+<li>If you have several copies of the same suit and rank, say a Gold K♠ and a plain K♠, your copies and theirs pair off best first, using an added-up score for edition + seal + enhancement.</li>
 </ul>
 <h3>The proposal, exactly</h3>
 <ul>
-<li><b>Which cards keep their twin:</b> plain cards you have exactly one copy of. Everything else joins the partner line, including plain cards you have 2 or more identical copies of.</li>
-<li><b>Full sort order of the line:</b> tier, then bigger groups of identical cards, then enhancement (Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, plain), then seal (Red, Gold, Purple, Blue; on Glass, Purple before Gold), then edition (Holo before Foil, swapped from Black Stake up), then rank (K Q J 5 3 4 2 A 10 8 6 9 7), then Hiker chips (most first), then suit (♠ ♥ ♣ ♦). Plain duplicates are the last tier.</li>
-<li><b>Why tiers:</b> each tier is strictly better than the ones below it, so a lone Red-seal Glass card always goes ahead of a pile of plain Glass cards. The enhancement order inside a tier isn't strictly better or worse, it's just there so similar cards line up more often.</li>
+<li><b>Who keeps their twin:</b> only plain cards you have exactly one of.</li>
+<li><b>Who joins the queue:</b> every upgraded card, plus any plain card you have two or more of (those stand at the very back).</li>
+<li><b>How the queue is sorted.</b> Each step only matters if everything before it is a tie:
+<ol class="small"><li>Tier list</li><li>Stack size: more copies of the exact same card first</li><li>Enhancement: Steel, Lucky, Gold, Wild, Mult, Bonus, Stone, none</li><li>Seal: Red, Gold, Purple, Blue, none (on Glass, Purple before Gold)</li><li>Edition: Holo, Foil, none (Foil before Holo from Black Stake up)</li><li>Rank: K Q J 5 3 4 2 A 10 8 6 9 7</li><li>Hiker chips: most first</li><li>Suit: ♠ ♥ ♣ ♦</li></ol></li>
+<li><b>Why a tier list:</b> each tier is strictly better than the tiers below it, so a lone Red-seal Glass card always stands ahead of a stack of plain Glass cards. The enhancement order in step 3 isn't strictly better or worse; it's only there so similar cards end up partnered more often.</li>
 </ul>
 <h3>Tested on real games</h3>
 <p>I rebuilt both players' decks at the start of every ante from 10,515 real ranked attrition matches (server logs, The Order on), took 1000 random pairs at random antes, and shuffled each 200 times. The score asks: at each point in the draw, have both players seen at least one card this good yet? Better tiers count twice as much as the tier below, and tiers you have lots of cards in barely count, because you see one early either way. 1 means always in step; 0 means no better than two unsynced shuffles.</p>
 <table class="small"><tr><th>Rule</th><th>All antes</th><th>Antes 1–2</th><th>Antes 3–4</th><th>Antes 5+</th></tr>
 <tr><td>Today</td><td>0.49</td><td>0.90</td><td>0.61</td><td>0.30</td></tr>
-<tr><td>Bigger groups first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
+<tr><td>Bigger stacks first</td><td>0.49</td><td>0.83</td><td>0.56</td><td>0.36</td></tr>
 <tr><td><b>Tiers first (this proposal)</b></td><td><b>0.67</b></td><td><b>0.95</b></td><td><b>0.73</b></td><td><b>0.55</b></td></tr></table>
 <p class="small mute">Plain cards stay as in sync as today (0.85 vs 0.87 on matching ranks). Tiers first was worse than today in 92 of the 1000 pairs and better in 314; the rest were about the same.</p>
 <h3>Limits</h3>
 <p>Each game shuffles its own deck without seeing the other player's, so no shuffle rule can know which of your cards has a match on their side.</p>
 <ul>
-<li><b>Size differences inside a tier shift the line.</b> If your build is bigger than theirs, the cards after it partner a card one or more places off (see Same tier, different sizes).</li>
-<li><b>Extra upgrades have nobody to meet.</b> If you have more upgraded cards than them, your worst ones have no partner (see Different amounts of upgrades).</li>
-<li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain K♠). The new one doesn't, because an upgraded card joins the line instead.</li>
+<li><b>Stacks of different sizes shift the queue.</b> If your stack is bigger than theirs, every card behind it partners a card one or more places off (see Same tier, different sizes).</li>
+<li><b>Extra upgrades have nobody to meet.</b> If your queue is longer than theirs, the cards at the back have no partner (see Different amounts of upgrades).</li>
+<li><b>One real trade-off:</b> the old system partners the same card with a different upgrade (your Gold K♠ with their plain K♠). The new one doesn't, because an upgraded card leaves its twin and joins the queue.</li>
 </ul>
 <h3>Active questions</h3>
 <ul>
 <li><b>Is the tier list right?</b> It can be changed with community input; the idea lab below lets you rearrange it and see the effect.</li>
-<li><b>Builds before tiers?</b> Putting builds of 3+ first, then a divider, then tiers, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
+<li><b>Builds before tiers?</b> Putting stacks of 3+ in a queue of their own, ahead of everything else, keeps builds in step more often (0.26 vs 0.19 on real decks) with the same overall score, at the cost of a slightly more complicated rule.</li>
 </ul>
 <h3>Under the hood</h3>
-<p class="mute">For anyone curious: the seed makes lists of random numbers, one per suit and rank plus one for the partner line, and both players get the same lists. Each card takes the next number from its list, and the deck is drawn lowest number first. Partners are two cards that take the same number from the same list, which is why they come up at about the same point.</p>
+<p class="mute">For anyone curious: the seed hands both players the same random draw times: one for each pair of twins, and one for each place in the queue. Your deck is drawn earliest time first. Partners share a draw time, which is why they come up at about the same point.</p>
 </div>
 <div id="lab"></div>
 </div>
@@ -178,11 +182,11 @@ function build({up={},add=[],death=[],kill=[]}={}){
 }
 const EX=[
  {t:'Gold on different cards',hd:'Each player golds a different card. New: the two Golds come up together. Old: they don\'t.',ch:['A: Gold K♠, plus Q♦ 9♥ 7♥ 5♠ 3♣','B: Gold 7♥, plus K♠ Q♦ 9♥ 5♠ 3♣'],
-  la:['KS gold','QD','9H','7H','5S','3C'],lb:['KS','QD','9H','7H gold','5S','3C'],v:'<b>New:</b> each Gold card is its player\'s only upgrade, so each is 1st in the partner line and they come up together. The plain cards both players have still meet their twins. A\'s plain 7♥ and B\'s plain K♠ have no partner, because the other player turned that card Gold. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ meets B\'s plain K♠ and B\'s Gold 7♥ meets A\'s plain 7♥.'},
+  la:['KS gold','QD','9H','7H','5S','3C'],lb:['KS','QD','9H','7H gold','5S','3C'],v:'<b>New:</b> each Gold card is its player\'s only upgrade, so each is 1st in its player\'s queue and they come up together. The plain cards both players have still meet their twins. A\'s plain 7♥ and B\'s plain K♠ have no partner, because the other player turned that card Gold. <b>Old:</b> partners go by suit and rank, so A\'s Gold K♠ meets B\'s plain K♠ and B\'s Gold 7♥ meets A\'s plain 7♥.'},
  {t:'Death builds',hd:'Both players build with Death. New: the builds come up together, and so do the other upgrades. Old: none of them meet.',ch:['A: 3 Glass J♥, Gold K♠, plus 4♣ 8♦ 6♠','B: 3 Red-seal Q♦, Steel 7♥, plus 4♣ 8♦ 6♠'],
-  la:['JH glass x3','KS gold','4C','8D','6S'],lb:['QD Red x3','7H steel','4C','8D','6S'],v:'<b>New:</b> each build is the best tier in its own deck (Red seal for B, Glass for A), so both go first in line and the three Glass J♥ partner the three Red-seal Q♦. Gold and Steel are both in the last tier, so the Gold K♠ partners the Steel 7♥. <b>Old:</b> neither player has the other\'s build cards, so no upgraded card has a partner.'},
+  la:['JH glass x3','KS gold','4C','8D','6S'],lb:['QD Red x3','7H steel','4C','8D','6S'],v:'<b>New:</b> each build is the best tier in its own deck (Red seal for B, Glass for A), so both go to the front of the queue and the three Glass J♥ partner the three Red-seal Q♦. Gold and Steel are both in the last tier, so the Gold K♠ partners the Steel 7♥. <b>Old:</b> neither player has the other\'s build cards, so no upgraded card has a partner.'},
  {t:'Post Deja-vu, with dna',hd:'Each player wants to find their Red seal to copy with DNA. New: the two Red seals come up together. Old: they don\'t.',ch:['A: 3 Glass J♥ and one Red-seal Glass J♥, Lucky 5♠, plus 4♣ 8♦','B: 2 Glass Q♠ and one Red-seal Glass Q♠, Steel 3♥, plus 4♣ 8♦'],
-  la:['JH glass x3','JH glass Red','5S lucky','4C','8D'],lb:['QS glass x2','QS glass Red','3H steel','4C','8D'],v:'<b>New:</b> Red seal + Glass is a better tier than plain Glass, so each player\'s Red-seal Glass card goes first in line, ahead of their bigger pile of Glass cards, and the two Red seals are partners. Then the Glass cards: two of A\'s three Glass J♥ meet B\'s two Glass Q♠, and A\'s third meets B\'s Steel 3♥. A\'s Lucky 5♠ has no partner. <b>Old:</b> no upgraded card shares a suit and rank, so none has a partner, and the Red seals come up wherever they happen to.'},
+  la:['JH glass x3','JH glass Red','5S lucky','4C','8D'],lb:['QS glass x2','QS glass Red','3H steel','4C','8D'],v:'<b>New:</b> Red seal + Glass is a better tier than plain Glass, so each player\'s Red-seal Glass card goes to the front of the queue, ahead of their bigger stack of Glass cards, and the two Red seals are partners. Then the Glass cards: two of A\'s three Glass J♥ meet B\'s two Glass Q♠, and A\'s third meets B\'s Steel 3♥. A\'s Lucky 5♠ has no partner. <b>Old:</b> no upgraded card shares a suit and rank, so none has a partner, and the Red seals come up wherever they happen to.'},
  {t:'Different amounts of upgrades',hd:'A has more upgrades than B. New: each player\'s best card meets the other\'s best, and A\'s extras have nobody to meet.',ch:['A: Red-seal Lucky K♠, Glass 9♠, Gold 5♦, Lucky 3♣, plus 4♣ 8♦','B: Red-seal Steel Q♦, Bonus 6♠, plus 4♣ 8♦ 7♥ 2♠'],
   la:['KS lucky Red','9S glass','5D gold','3C lucky','4C','8D'],lb:['QD steel Red','6S bonus','4C','8D','7H','2S'],v:'<b>New:</b> each player\'s Red-seal card is their best tier, so the Red-seal Lucky K♠ partners the Red-seal Steel Q♦. Next, A\'s Glass 9♠ meets B\'s Bonus 6♠, B\'s only other upgrade. A\'s Gold 5♦ and Lucky 3♣ have nothing left to meet. <b>Old:</b> no upgraded card shares a suit and rank, so none has a partner.'},
  {t:'Same tier, different sizes',hd:'Builds of different sizes in the same tier. New: the builds meet, but A\'s extra Lucky J♥ takes the place of B\'s Gold, so A\'s Gold has no partner.',ch:['A: 3 Lucky J♥, Gold 5♠, plus 4♣ 8♦','B: 2 Lucky Q♦, Gold 9♣, plus 4♣ 8♦ 7♥'],
@@ -268,7 +272,7 @@ document.getElementById('ex').innerHTML=EX.map((e,i)=>{
  <div class="lbl sys">Old system (today)</div>${aligned(tidy(oldShuffle(A),oldShuffle(B)))}
  <details class="more"><summary>Why, in detail</summary><div class="verdict${e.bad?' bad':''}">${e.v}</div>
  <div class="lbl">Before the shuffle</div>${track(inHand(A),inHand(B),n,false)}
- <p class="small mute">Plain cards sorted like a hand, then the cards in the partner line, split by dashed lines into groups of identical cards.</p></details>
+ <p class="small mute">Plain cards sorted like a hand, then the queue, with dashed lines between stacks.</p></details>
 </div></div>`}).join('');
 
 // ---------- Idea lab: dividers and sorting on big decks ----------
@@ -297,7 +301,7 @@ const DECKS=[
   b:['7D lucky Red','10C bonus Purple','6S gold','2S x2','2H','2C','2D','3S','3H','3C','3D','4S','4H','4C','4D','8C','9D']}];
 const CFGS=[
  {t:'The proposal (tiers first)',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0,useTiers:1}},
- {t:'Bigger groups first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
+ {t:'Bigger stacks first',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:0}},
  {t:'+ divider before plain groups',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:0,dGroup:0,useTiers:1}},
  {t:'+ divider per tier',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:1,dTier:1,dGroup:0,useTiers:1}},
  {t:'Every group its own list',c:{twins:1,group:'same',upFirst:1,order:'size',dUp:0,dTier:0,dGroup:1,useTiers:1}},
