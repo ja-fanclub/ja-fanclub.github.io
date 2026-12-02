@@ -154,29 +154,28 @@ a{color:var(--chips-t)}
 .vnote{font-size:13px;color:var(--mute);margin:6px 0 0}
 /* walkthrough animation */
 .walk .wstage-wrap{position:relative;width:100%;overflow-x:auto;overflow-y:hidden}.walk .winner{position:relative;height:100%}
-.walk .wstage{position:absolute;left:0;top:0;width:760px;height:470px;transform-origin:0 0}
-.walk .ac{position:absolute;left:0;top:0;width:40px;transition:transform .8s cubic-bezier(.3,.1,.2,1),opacity .5s;will-change:transform}
-.walk .ac .c{max-width:40px}.walk .ac .c .rk{font-size:17px}.walk .ac .c .su{font-size:12px}.walk .ac .c .ed,.walk .ac .c .en{font-size:9px}
-.walk .ac .tg{position:absolute;left:50%;transform:translateX(-50%);font:400 17px/1 var(--px);color:#fff;background:#141d27;border:2px solid #4b5d6e;border-radius:6px;padding:1px 4px 2px;white-space:nowrap;opacity:0;transition:opacity .4s}
-.walk .ac.A .tg{top:-24px}.walk .ac.B .tg{bottom:-24px}
+.walk .wstage{position:absolute;left:0;top:0;width:760px;height:520px;transform-origin:0 0;background:radial-gradient(80% 70% at 50% 45%,#5a1f24,#3a161b 70%,#2a1216);border-radius:12px;box-shadow:inset 0 0 0 3px var(--edge)}
+.walk .ac{position:absolute;left:0;top:0;width:42px;transition:transform .8s cubic-bezier(.45,0,.2,1),opacity .6s;will-change:transform}
+.walk .ac .c{max-width:42px}.walk .ac .c .rk{font-size:17px}.walk .ac .c .su{font-size:12px}.walk .ac .c .ed,.walk .ac .c .en{font-size:8px}
+.walk .ac .tg{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:400 14px/1 var(--px);color:#fff;background:#141d27;border:1.5px solid #4b5d6e;border-radius:5px;padding:1px 3px 2px;white-space:nowrap;opacity:0;transition:opacity .5s}
 .walk .ac.ln .tg{border-color:var(--gold);color:var(--gold)}
-.walk .ac .od{position:absolute;left:50%;transform:translateX(-50%);font:400 15px/1 var(--px);color:var(--gold);white-space:nowrap;opacity:0;transition:opacity .4s}
-.walk .ac.A .od{bottom:-19px}.walk .ac.B .od{top:-19px}
+.walk .ac .od{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font:400 15px/1 var(--px);color:var(--gold);white-space:nowrap;opacity:0;transition:opacity .5s}
 .walk .ac.nums .tg,.walk .ac.ords .od{opacity:1}
-.walk .ac.new .c{box-shadow:0 0 0 3px var(--gold),0 0 18px 4px #f6c453aa}
-.walk .ac.fade{opacity:.35}
-.walk .wl{position:absolute;font:400 22px/1 var(--px);color:var(--mute);transition:opacity .5s,transform .8s cubic-bezier(.3,.1,.2,1);white-space:nowrap}
-.walk .wl.big{font-size:34px}
-.walk svg.wlinks{position:absolute;inset:0;width:760px;height:470px;pointer-events:none;overflow:visible}
-.walk svg.wlinks line{stroke-linecap:round;transition:opacity .6s}
-.walk .wcap{min-height:4.6em;margin:10px 0 6px;font-size:17px;max-width:70ch}
+.walk .ac.new .c{box-shadow:0 0 0 3px var(--gold),0 0 18px 5px #f6c453bb}
+.walk .ac.fade .c{filter:brightness(.62)}
+.walk .whand{position:absolute;border:2px dashed #f6c453aa;border-radius:10px;background:#f6c45314;transition:opacity .6s;pointer-events:none}
+.walk .whand span{position:absolute;left:4px;top:-22px;font:400 16px/1 var(--px);color:var(--gold)}
+.walk .wl{position:absolute;left:0;top:0;font:400 24px/1 var(--px);color:#f3d9d6;white-space:nowrap}
+.walk .wl.sm{font-size:16px;color:#d8b7b3}
+.walk svg.wlinks{position:absolute;inset:0;width:760px;height:520px;pointer-events:none;overflow:visible;z-index:150}
+.walk .wcap{min-height:4.6em;margin:12px 0 6px;font-size:17px;max-width:72ch}
 .walk .wbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .walk .wbar button{font:400 22px/1 var(--px);background:var(--panel2);color:var(--ink);border:3px solid var(--edge);border-radius:9px;padding:5px 14px;cursor:pointer;box-shadow:0 3px 0 #0b1118}
 .walk .wbar button.go{background:var(--chips);border-color:#0a5fa3;box-shadow:0 3px 0 #0a5fa3}
 .walk .wbar button:disabled{opacity:.4;cursor:default}
 .walk .wbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .walk .dots{display:flex;gap:6px;margin-left:6px}.walk .dots span{width:10px;height:10px;border-radius:50%;background:#4b5d6e}.walk .dots span.on{background:var(--gold)}
-@media(prefers-reduced-motion:reduce){.walk .ac,.walk .wl,.walk .ac .tg,.walk .ac .od{transition:none}}
+@media(prefers-reduced-motion:reduce){.walk .ac,.walk .ac .tg,.walk .ac .od,.walk .whand{transition:none}}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
 <div class="wrap">
@@ -491,88 +490,96 @@ function lines(){
 const ro=new ResizeObserver(lines);ro.observe(document.getElementById('ex'));
 if(document.fonts)document.fonts.ready.then(lines);
 lines();
-// ---------- Walkthrough: deck view -> twins and the Line -> numbers -> placement, tier by tier ----------
+// ---------- Walkthrough: deck view -> the Line -> numbers -> placement tier by tier -> opponent ----------
 {
 const root=document.getElementById('walk');
-const W=760,H=470,P=46,X0=64,CH=57;
-const RANK='A K Q J 10 9 8 7 6 5 4 3 2'.split(' '),SO='SHCD';
-const tw={AS:.08,KS:.71,'9S':.44,'5H':.19,'8H':.90,'4H':.55,QC:.35,'3C':.77,'7D':.26,'2D':.49,JD:.66}; // shared twin numbers
-const LV=[.62,.30,.85,.12];                                                                         // shared Line numbers
-const mk=(who,str,o={})=>({who,r:str.slice(0,-1),s:str.slice(-1),...o});
-const decks={
- A:[...['AS','KS','9S','5H','8H','QC','3C','7D','2D','JD'].map(x=>mk('A',x)),
-    mk('A','JH',{e:'glass',sl:'Red',q:0,t:4}),mk('A','6C',{e:'steel',q:1,t:9}),mk('A','6C',{e:'steel',q:2,t:9}),mk('A','KD',{e:'gold',q:3,t:9})],
- B:[...['AS','9S','5H','8H','4H','QC','3C','7D','JD'].map(x=>mk('B',x)),
-    mk('B','QD',{e:'glass',sl:'Red',q:0,t:4}),mk('B','2H',{e:'lucky',q:1,t:9}),mk('B','10S',{e:'bonus',q:2,t:9})]};
-let id=0;for(const w in decks)decks[w].forEach(c=>{c.id=id++;c.u=c.q!=null?LV[c.q]:tw[c.r+c.s];c.ln=c.q!=null});
-const ORD=['1st','2nd','3rd','4th'],fx=u=>u.toFixed(2).replace(/^0/,'');
-const handSort=(a,b)=>SO.indexOf(a.s)-SO.indexOf(b.s)||RANK.indexOf(a.r)-RANK.indexOf(b.r);
-// place a group at number x size; cards already placed fill the gaps (same as place() in the PR)
+const W=760,H=530,CW=42,CH=60,PX=54,X0=28,GY=54,RY=90,LY=440,STRIP=702;
+const RANKS='A K Q J 10 9 8 7 6 5 4 3 2'.split(' '),SUITS='SHCD';
+// a twin's number depends only on its suit and rank, so it's the same in both decks
+const twinU=(r,s)=>{let h=2166136261;for(const ch of r+s+'twin')h=Math.imul(h^ch.charCodeAt(0),16777619);return((h>>>0)%97+2)/100};
+const LV=[.62,.21,.47,.83,.09,.35,.71,.56];
+const TN={4:'Red seal + Glass',7:'Glass',9:'other upgrades'};
+function deckOf(who,ups,drop=[]){const d=[];
+ for(const s of SUITS)for(const r of RANKS){const k=r+s;if(drop.includes(k))continue;d.push({who,r,s,...(ups[k]||{})})}
+ return d}
+// Player A: a few upgrades, and Death turned the 5♣ into a second Steel 6♣
+const A=deckOf('A',{JH:{e:'glass',sl:'Red'},'7D':{e:'glass'},KS:{e:'steel'},KC:{e:'steel'},'6C':{e:'steel'},'9S':{e:'lucky'},QD:{e:'gold'}},['5C']);
+A.splice(A.findIndex(c=>c.r==='6'&&c.s==='C')+1,0,{who:'A',r:'6',s:'C',e:'steel'});
+// Player B: different upgrades, and Hanged Man took 4 plain cards
+const B=deckOf('B',{QD:{e:'glass',sl:'Red'},'3S':{e:'glass'},'8C':{e:'steel'},'2H':{e:'lucky'},'10S':{e:'bonus'},AH:{e:'mult'}},['4H','9D','JC','6S']);
+const isUp=c=>!!(c.e||c.ed||c.sl);
+const tierOf=c=>{const R=c.sl==='Red',G=c.e==='glass';return R&&G?4:R?5:G?7:isUp(c)?9:10};
+const EO={glass:0,steel:1,lucky:2,gold:3,wild:4,mult:5,bonus:6,stone:7},SN={S:4,H:3,C:2,D:1};
+let uid=0;
+for(const D of[A,B]){const n={};D.forEach(c=>{c.id=uid++;c.k=[c.r,c.s,c.e,c.sl].join('|');n[c.k]=(n[c.k]||0)+1});
+ D.forEach(c=>{c.ln=isUp(c)||n[c.k]>1;c.t=tierOf(c);c.n=n[c.k]});
+ D.filter(c=>c.ln).sort((a,b)=>a.t-b.t||b.n-a.n||(EO[a.e]??9)-(EO[b.e]??9)||RANKS.indexOf(a.r)-RANKS.indexOf(b.r)||SN[b.s]-SN[a.s])
+  .forEach((c,i)=>{c.q=i;c.u=LV[i]});
+ D.forEach(c=>{if(!c.ln)c.u=twinU(c.r,c.s)})}
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'],fx=u=>u.toFixed(2).replace(/^0/,'');
+// put a group at number x size; the cards already placed fill the gaps (same as place() in the PR)
 function place(cur,g){const n=cur.length+g.length,out=Array(n);let prev=-1;
  g.slice().sort((a,b)=>a.u-b.u).forEach((c,k)=>{const p=Math.min(Math.max(Math.floor(c.u*n),prev+1),n-(g.length-k));out[p]=c;prev=p});
  let r=0;for(let i=0;i<n;i++)if(!out[i])out[i]=cur[r++];return out}
-const plainOf=w=>decks[w].filter(c=>!c.ln),lineOf=w=>decks[w].filter(c=>c.ln).sort((a,b)=>a.q-b.q);
-const byU=w=>plainOf(w).sort((a,b)=>a.u-b.u);
-const after9=w=>place(byU(w),lineOf(w).filter(c=>c.t===9));
-const after4=w=>place(after9(w),lineOf(w).filter(c=>c.t===4));
-const Y={A:{line:34,deck:150},B:{deck:278,line:392}};
-const nth=n=>n+(['th','st','nd','rd'][n%10>3||[11,12,13].includes(n%100)?0:n%10]);
+function orderAfter(D,lastTier){let cur=D.filter(c=>!c.ln).sort((a,b)=>a.u-b.u);
+ for(const t of[10,9,8,7,6,5,4,3,2,1]){if(t<lastTier)break;const g=D.filter(c=>c.ln&&c.t===t);if(g.length)cur=place(cur,g)}
+ return cur}
+const grid=i=>({x:X0+(i%13)*PX,y:GY+Math.floor(i/13)*RY});
+const lineSpot=c=>({x:X0+40+c.q*(PX+22),y:LY});
+const a33=orderAfter(A,4).findIndex(c=>c.t===4)+1;
 const STEPS=[
- {cap:`Two decks, a few antes in. <b>Player A</b> has a Red-seal Glass J♥, two Steel 6♣ and a Gold K♦. <b>Player B</b> has a Red-seal Glass Q♦, a Lucky 2♥ and a Bonus 10♠.`},
- {cap:`Plain cards you have one of stay as they are. Everything else joins the <b>Line</b>, best first: tier, then bigger stacks, then the tiebreaks. Both Red-seal Glass cards are 1st.`},
- {cap:`Every card gets a number. <b>Twins</b> (same suit and rank) get the same number in both decks, and so do the <b>1st</b> cards in each Line, the <b>2nd</b>, and so on.`},
- {cap:`Plain cards line up by their numbers, lowest first. This is the draw order: <b>left gets drawn first</b>.`},
- {cap:`Then the Line goes in <b>one tier at a time, worst first</b>. Each card goes to its number × the deck's size so far, and the cards already there move over to make room. A's Gold K♦: 0.12 × 13 = 1.6, so it's the <b>2nd card</b>.`},
- {cap:`The best tier goes in last, so it lands exactly where its number says. A's J♥: 0.62 × 14 = 8.7, so it's the <b>9th card</b>. B's Q♦: 0.62 × 12 = 7.4, so it's the <b>8th</b>.`},
- {cap:`Stretch both decks to the same length. <b>Partners land in about the same place</b>, whatever else is in each deck: 9th of 14 and 8th of 12 are both about two-thirds of the way through.`}];
-// where every card goes at each step
-function layout(step){const L={},labs=[];
- const put=(c,x,y,o={})=>L[c.id]={x,y,...o};
- if(step===0){
-  for(const w of['A','B']){const gx=w==='A'?X0:X0+352;labs.push({t:`Player ${w}'s deck`,x:gx,y:6});
-   SO.split('').forEach((s,row)=>decks[w].filter(c=>c.s===s).sort(handSort).forEach((c,i)=>put(c,gx+i*30,44+row*76)))}
-  return{L,labs}}
- const n=step>=2,rows={};
- for(const w of['A','B']){
-  const deck=step<=2?plainOf(w).sort(handSort):step===3?byU(w):step===4?after9(w):after4(w);
-  const inDeck=new Set(deck.map(c=>c.id));
-  if(step<6){
-   deck.forEach((c,i)=>put(c,X0+i*P,Y[w].deck,{nums:n,isNew:(step===4&&c.ln)||(step===5&&c.t===4)}));
-   lineOf(w).filter(c=>!inDeck.has(c.id)).forEach((c,i)=>put(c,X0+(c.q)*P,Y[w].line,{nums:n,ords:true}));
-  }else{const span=13*P;deck.forEach((c,i)=>put(c,X0+i/(deck.length-1)*span,Y[w].deck,{nums:true,dim:!c.ln&&!(w==='A'?decks.B:decks.A).some(o=>!o.ln&&o.r===c.r&&o.s===c.s)}))}
-  rows[w]=deck;
-  labs.push({t:w,x:8,y:Y[w].deck+12,big:1});
-  if(step<6)labs.push({t:`${w}'s Line`,x:X0+4.6*P,y:Y[w].line+18,hide:lineOf(w).every(c=>inDeck.has(c.id))});
- }
- return{L,labs,rows}}
-// build the stage
+ {cap:`<b>Player A's deck</b>, a few antes in. They've made a Red-seal Glass J♥, a Glass 7♦, Steel K♠ and K♣, a Lucky 9♠ and a Gold Q♦, and used Death to turn their 5♣ into a second Steel 6♣.`},
+ {cap:`Plain cards you have one of stay put: each one is partnered with its <b>twin</b>, the same card in your opponent's deck. Everything else joins the <b>Line</b>, best first.`},
+ {cap:`Every card gets a number. A twin's number is shared with the same card in your opponent's deck. A Line card's number is shared with the <b>same place in your opponent's Line</b>: their 1st gets .62 too.`},
+ {cap:`Plain cards go in order of their numbers. This is the <b>draw order</b>: left to right, top to bottom. The first 8 are your first hand.`},
+ {cap:`Now the Line goes in, <b>one tier at a time, worst first</b>. Each card goes to its number × the deck's size so far, and everything else moves over. First the <b>other upgrades</b>: the Steel, Lucky and Gold cards.`},
+ {cap:`Then the <b>Glass</b> 7♦: 0.21 × 51 = 10.7, so it's the 11th card.`},
+ {cap:`The best tier goes in last, so it lands exactly where its number says. Red-seal Glass J♥: 0.62 × 52 = 32.2, so it's the <b>${nth(a33)} card</b>.`},
+ {cap:`Here's <b>Player B</b>: different upgrades, and only 48 cards after a Hanged Man. Same steps. Stretch both decks to the same length and <b>each Line card lands about where its partner does</b>: both Red-seal Glass cards about 60% of the way through.`}];
+function nth(n){return n+(['th','st','nd','rd'][n%10>3||[11,12,13].includes(n%100)?0:n%10])}
+function layout(step){const L={},labs=[];let hand=null;
+ const put=(c,o)=>L[c.id]=o;
+ B.forEach(c=>put(c,{x:X0+300,y:H+80,hide:1}));
+ if(step===0){SUITS.split('').forEach((s,row)=>A.filter(c=>c.s===s).forEach((c,i)=>put(c,{x:X0+i*PX,y:GY+row*RY})));return{L,labs,hand}}
+ if(step<=2){A.forEach(c=>{if(c.ln)put(c,{...lineSpot(c),nums:step===2,ords:1,line:1});
+   else{const row=A.filter(o=>o.s===c.s);put(c,{x:X0+row.indexOf(c)*PX,y:GY+SUITS.indexOf(c.s)*RY,nums:step===2})}});
+  labs.push({t:'Line',x:X0-20,y:LY+16});return{L,labs,hand}}
+ if(step<=6){const last=[10,9,7,4][step-3];const ord=orderAfter(A,last);const inn=new Set(ord.map(c=>c.id));
+  ord.forEach((c,i)=>put(c,{...grid(i),nums:1,isNew:c.ln&&c.t===last,line:c.ln}));
+  A.filter(c=>!inn.has(c.id)).forEach(c=>put(c,{...lineSpot(c),nums:1,ords:1,line:1}));
+  if(A.some(c=>!inn.has(c.id)))labs.push({t:'Line',x:X0-20,y:LY+16});
+  hand=1;return{L,labs,hand}}
+ // step 7: both decks as stretched strips
+ for(const [D,y]of[[A,150],[B,330]]){const ord=orderAfter(D,1);
+  ord.forEach((c,i)=>put(c,{x:X0+i/(ord.length-1)*(STRIP-CW),y:y-(c.ln?14:0),z:c.ln?200+i:i,nums:c.ln,line:c.ln,dim:!c.ln}));
+  labs.push({t:`Player ${D[0].who}: ${D.length} cards`,x:X0,y:y-62})}
+ labs.push({t:'drawn first',x:X0,y:440,small:1},{t:'drawn last',x:X0+STRIP-80,y:440,small:1});
+ return{L,labs,hand}}
 root.innerHTML=`<h2>Watch it work</h2>
-<div class="wstage-wrap"><div class="winner"><div class="wstage"><svg class="wlinks" aria-hidden="true"></svg></div></div></div>
+<div class="wstage-wrap"><div class="winner"><div class="wstage"><div class="whand"><span>First hand</span></div><svg class="wlinks" aria-hidden="true"></svg></div></div></div>
 <p class="wcap" aria-live="polite"></p>
 <div class="wbar"><button class="back" aria-label="Back one step">‹ Back</button><button class="go next">Next ›</button><button class="play">Play all</button><div class="dots" aria-hidden="true">${STEPS.map(()=>'<span></span>').join('')}</div></div>`;
-const wrap=root.querySelector('.wstage-wrap'),inner=root.querySelector('.winner'),stage=root.querySelector('.wstage'),svg=root.querySelector('svg'),cap=root.querySelector('.wcap');
+const wrap=root.querySelector('.wstage-wrap'),inner=root.querySelector('.winner'),stage=root.querySelector('.wstage'),svg=root.querySelector('svg'),cap=root.querySelector('.wcap'),handEl=root.querySelector('.whand');
+handEl.style.cssText=`left:${X0-6}px;top:${GY-28}px;width:${7*PX+CW+12}px;height:${CH+38}px`;
 const els={};
-for(const w in decks)decks[w].forEach(c=>{const d=document.createElement('div');d.className=`ac ${w}${c.ln?' ln':''}`;
- d.innerHTML=card(c)+`<div class="tg">${fx(c.u)}</div>`+(c.ln?`<div class="od">${ORD[c.q]}</div>`:'');stage.appendChild(d);els[c.id]=d});
-const labEls=[];
-let step=0,timer=null;
+for(const c of[...A,...B]){const d=document.createElement('div');d.className=`ac ${c.ln?'ln':''}`;
+ d.innerHTML=card(c)+`<div class="tg">${fx(c.u)}</div>`+(c.ln?`<div class="od">${ORD[c.q]}</div>`:'');stage.appendChild(d);els[c.id]=d}
+const labEls=[];let step=0,timer=null;
 function fit(){const s=Math.max(.62,Math.min(1,wrap.clientWidth/W));stage.style.transform=`scale(${s})`;wrap.style.height=H*s+'px';inner.style.width=W*s+'px'}
-function render(){const {L,labs,rows}=layout(step);
- for(const k in L){const o=L[k],d=els[k];d.style.transform=`translate(${o.x}px,${o.y}px)`;
+function render(){const {L,labs,hand}=layout(step);
+ for(const k in L){const o=L[k],d=els[k];d.style.transform=`translate(${o.x}px,${o.y}px)`;d.style.zIndex=o.z??(o.line?100:1);d.style.opacity=o.hide?0:'';
   d.classList.toggle('nums',!!o.nums);d.classList.toggle('ords',!!o.ords);d.classList.toggle('new',!!o.isNew);d.classList.toggle('fade',!!o.dim)}
  labEls.forEach(e=>e.remove());labEls.length=0;
- labs.forEach(l=>{const e=document.createElement('div');e.className='wl'+(l.big?' big':'');e.textContent=l.t;e.style.transform=`translate(${l.x}px,${l.y}px)`;e.style.opacity=l.hide?0:1;stage.appendChild(e);labEls.push(e)});
+ labs.forEach(l=>{const e=document.createElement('div');e.className='wl'+(l.small?' sm':'');e.textContent=l.t;e.style.transform=`translate(${l.x}px,${l.y}px)`;stage.appendChild(e);labEls.push(e)});
+ handEl.style.opacity=hand?1:0;
  svg.innerHTML='';
- if(step===6){const at=(w,c)=>L[c.id].x+20;
-  setTimeout(()=>{if(step!==6)return;
-   lineOf('A').forEach(a=>{const b=lineOf('B').find(x=>x.q===a.q);if(!b)return;
-    svg.insertAdjacentHTML('beforeend',`<line x1="${at('A',a)}" y1="${Y.A.deck+CH+6}" x2="${at('B',b)}" y2="${Y.B.deck-6}" stroke="#f6c453" stroke-width="3"/>`)});
-   plainOf('A').forEach(a=>{const b=plainOf('B').find(x=>x.r===a.r&&x.s===a.s);if(!b)return;
-    svg.insertAdjacentHTML('beforeend',`<line x1="${at('A',a)}" y1="${Y.A.deck+CH+6}" x2="${at('B',b)}" y2="${Y.B.deck-6}" stroke="#8ccbff" stroke-width="1.5" opacity=".45"/>`)})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:850)}
+ if(step===7)setTimeout(()=>{if(step!==7)return;
+  A.filter(c=>c.ln).forEach(a=>{const b=B.find(x=>x.ln&&x.q===a.q);if(!b)return;const pa=L[a.id],pb=L[b.id];
+   svg.insertAdjacentHTML('beforeend',`<line x1="${pa.x+CW/2}" y1="${pa.y+CH+4}" x2="${pb.x+CW/2}" y2="${pb.y-22}" stroke="#f6c453" stroke-width="2.5"/>`)})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:850);
  cap.innerHTML=STEPS[step].cap;
  root.querySelectorAll('.dots span').forEach((s,i)=>s.classList.toggle('on',i===step));
  root.querySelector('.back').disabled=step===0;
- const nx=root.querySelector('.next');nx.textContent=step===STEPS.length-1?'Start over':'Next ›'}
+ root.querySelector('.next').textContent=step===STEPS.length-1?'Start over':'Next ›'}
 const stop=()=>{clearInterval(timer);timer=null;root.querySelector('.play').textContent='Play all'};
 root.querySelector('.next').onclick=()=>{stop();step=(step+1)%STEPS.length;render()};
 root.querySelector('.back').onclick=()=>{stop();if(step>0){step--;render()}};
