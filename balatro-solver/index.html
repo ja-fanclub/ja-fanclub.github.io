@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solving Balatro's first blind</title>
-<meta name="description" content="An optimal-discard solver for Balatro's first blind, and the maths behind it: exact counting, symmetry, branch and bound, betting-based certification, racing and control variates.">
+<meta name="description" content="A solver that finds the best discards for Balatro's first blind, and a macOS overlay that shows them while you play. How it works, in plain words, with the maths one tab away.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -9,16 +9,18 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 <style>
-/* VOICE: a technical explainer for a curious reader with some maths; plain sentences, every claim measured.
-   IDEA: one question (which cards to discard?), then the tools that answer it, each in its own panel.
-   PICTURE: cards as cream chips, formulas in KaTeX, a few figures: deck win rates, a live betting test.
+/* VOICE: written for Balatro players, not maths majors. Plain words first, in the game's own terms
+   (keeps, draws, chips, seeds); formulas live one tab away for readers who want them.
+   IDEA: one question (which cards to discard?), then the tricks that answer it, one panel each.
+   PICTURE: cards as cream chips, a decision tree, worked examples with real counts, a live betting demo,
+   a deck win-rate chart. Every section: tabs "In plain words" / "The maths" / "Learn more".
    COLOUR and TYPE: the same midnight swirl and slate panels as the sibling pages; Chips blue and Mult red
-   carry the two series; gold marks headings and key numbers. Jersey 10 + Inter.
-   LAYOUT: hero, overlay, the problem, six tool panels, results, what failed. */
+   carry the two chart series; gold marks headings and key numbers. Jersey 10 + Inter. */
 :root{color-scheme:dark;--chips:#1f9cff;--mult:#fe5f55;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--grid:#3a4b5c;--px:"Jersey 10",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#141d27}
-body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:12px}
+body{margin:0;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
 .swirl{position:fixed;inset:-30%;z-index:-1;background:radial-gradient(40% 35% at 30% 30%,#5b3474dd,transparent 70%),radial-gradient(45% 40% at 72% 62%,#1d6a72dd,transparent 70%),radial-gradient(30% 30% at 60% 20%,#7a3a4acc,transparent 70%),conic-gradient(from 0deg,#17222e,#1d2c3a,#1a2433,#17222e)}
 @media(prefers-reduced-motion:no-preference){.swirl{animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
 .wrap{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,12px) 40px}
@@ -29,6 +31,7 @@ h2 .n{color:var(--gold);margin-right:10px}
 p,li{max-width:72ch}p{margin:.35em 0 .8em}
 .mute{color:var(--mute)}.small{font-size:14px}
 .one{font-size:clamp(18px,2.2vw,21px);font-weight:600;margin:.2em 0 .6em}
+.lead{font-size:17.5px;margin-bottom:1em}
 a{color:#8ccbff}a:hover{color:#fff}
 code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);border:1px solid var(--edge);border-radius:5px;padding:1px 5px}
 .tag{display:inline-block;background:#f2a541;color:#2a1a05;font:400 20px var(--px);border-radius:8px;padding:0 10px;box-shadow:0 3px 0 #b2741f;text-shadow:none;vertical-align:middle;margin-left:6px}
@@ -41,18 +44,43 @@ code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 .tile span{font-size:14px;color:var(--mute)}
 .box{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:12px 16px;margin:12px 0}
 .box>b:first-child{display:block;font:400 22px/1 var(--px);color:var(--gold);margin-bottom:6px}
+.box.tip-box{border-color:#6b5a1e;background:#2c2a20}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:720px){.two{grid-template-columns:1fr}}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:8px 0 0;padding:0}
+.gloss div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.gloss dt{font:400 22px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.gloss dd{margin:0}
+/* tabs */
+.tabs{margin-top:6px}
+.tablist{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--edge);margin-bottom:14px}
+.tablist button{font:400 21px/1 var(--px);color:var(--mute);background:var(--panel2);border:3px solid var(--edge);border-bottom:0;border-radius:10px 10px 0 0;padding:9px 14px 7px;margin-bottom:-3px;cursor:pointer;min-height:44px}
+.tablist button:hover{color:var(--ink)}
+.tablist button[aria-selected=true]{color:var(--gold);background:var(--panel);border-bottom:3px solid var(--panel)}
+.tablist button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[role=tabpanel]:focus-visible{outline:2px dashed #ffffff44;outline-offset:6px;border-radius:6px}
+/* learn more */
+.links{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px}
+.links li{background:var(--panel2);border:2px solid var(--edge);border-radius:10px;padding:9px 13px;max-width:none}
+.links a{font-weight:600}
+.links .kind{display:inline-block;font:400 16px/1 var(--px);color:#2a1a05;background:#a9b8c6;border-radius:5px;padding:2px 6px;margin-right:8px;vertical-align:1px}
+.links .kind.paper{background:var(--gold)}.links .kind.tool{background:#8ccbff}
+.links span.d{display:block;font-size:14px;color:var(--mute)}
 /* cards */
 .hand{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
 .c{display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:34px;height:44px;padding:0 4px;border-radius:6px;background:var(--card);color:#2c3440;box-shadow:0 3px 0 #0009,inset 0 0 0 2px #fff8;font:400 22px/1 var(--px)}
 .c.r{color:#c8322a}.c.dim{opacity:.35}
 .c.k{outline:3px solid var(--gold);outline-offset:1px}
+.c.sm{min-width:28px;height:36px;font-size:19px}
 .hands{display:grid;gap:10px;margin:10px 0}
 .hands>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 12px}
 .hands .v{font:400 30px/1 var(--px);color:var(--gold);text-align:right}
 .hands .v small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.ex{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;margin:10px 0}
+.ex .say{font-size:15px;flex:1 1 240px}
+.eq{font:400 26px/1 var(--px);color:var(--gold)}
 /* overlay mock */
 .ov{display:inline-block;background:#1b2530ee;border:3px solid #0b1118;border-radius:10px;padding:8px 14px;font:400 26px/1.15 var(--px);box-shadow:0 5px 0 #0b1118}
 .ov .a{color:var(--mult)}.ov .p{color:var(--gold)}.ov .se{color:var(--mute);font-size:20px}
@@ -62,6 +90,14 @@ code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 .pipe b::before{counter-increment:s;content:counter(s) ". ";color:var(--mute)}
 @media(max-width:820px){.pipe{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.pipe{grid-template-columns:1fr}}
+/* decision tree */
+.tree{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin:12px 0}
+.tree .lvl{font:400 19px/1.1 var(--px);color:var(--gold);white-space:nowrap}
+.tree .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.node{background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:4px 9px;font-size:14px}
+.node.win{background:#3b3315;border-color:#7a6420}.node.more{color:var(--mute);font-style:italic}
+.tree .x{color:var(--mute);font-size:14px}
+@media(max-width:560px){.tree{grid-template-columns:1fr}}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:separate;border-spacing:0 4px;width:100%;font-size:14px}
@@ -94,7 +130,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px;max-width:72ch}
 button.btn{font:400 20px/1 var(--px);background:var(--gold);color:#2a1a05;border:0;border-radius:8px;padding:7px 14px;box-shadow:0 3px 0 #b2741f;cursor:pointer}
 button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b2741f}
 .out{font-variant-numeric:tabular-nums;color:var(--ink)}
-ol.steps{padding-left:1.3em}ol.steps li{margin:.25em 0}
+ol.steps{padding-left:1.3em}ol.steps li{margin:.35em 0}
 .foot{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
 </style></head><body>
 <div class="swirl" aria-hidden="true"></div>
@@ -104,245 +140,470 @@ ol.steps{padding-left:1.3em}ol.steps li{margin:.25em 0}
 <header class="panel">
 <h1>Solving Balatro's first blind <span class="tag">Solver + overlay</span></h1>
 <p class="one">You're dealt 8 cards and have a few discards. Which cards should you throw away so that the first hand you play scores 300 on its own?</p>
-<p>This page describes a program that answers that question exactly, or with a stated error bound, for every starting hand. It also describes a small macOS overlay that reads the game from a screenshot and shows the answer while you play. Most of the page is about the solver: the problem is small enough to state in one line, but far too big to search naively. Solving it fast takes a mix of combinatorics, group theory, dynamic programming and sequential statistics.</p>
+<p>Every Balatro run starts the same way: Ante 1, Small Blind, 300 chips, no jokers yet. Most players feel their way through it: hold the pair, chase the flush, dump the low cards. This page is about a program that works it out <em>exactly</em>. For any starting hand it finds the discards that give the highest chance of clearing the blind with your very first hand, and tells you that chance.</p>
+<p>There is also a small macOS overlay that reads your game from a screenshot and shows the advice while you play. Most of this page explains how the solver works. Every section starts <strong>in plain words</strong>, with card examples. If you want more, the <strong>The maths</strong> tab has the formulas, and <strong>Learn more</strong> has links to good outside explanations. No maths background is needed for the plain-words tabs.</p>
 <div class="tiles">
- <div class="tile"><b>86.4%</b><span>average chance to clear the Small Blind with one hand, Standard deck, 3 discards, following the solver (95% CI 85.0–87.9%)</span></div>
- <div class="tile"><b>6,841</b><span>minimal winning card sets in a 52-card deck: every winning hand contains at least one</span></div>
- <div class="tile"><b>2.6 s</b><span>mean time for a certified-optimal 2-discard answer (an exhaustive proof takes 100–380 s)</span></div>
- <div class="tile"><b>~1 s</b><span>typical total solver time for a whole 3-discard round in the overlay</span></div>
+ <div class="tile"><b>86.4%</b><span>how often the first hand clears the Small Blind when you follow the solver (Standard deck, 3 discards)</span></div>
+ <div class="tile"><b>6,841</b><span>different "winning cores" in a 52-card deck: every winning hand contains at least one</span></div>
+ <div class="tile"><b>2.6 s</b><span>average time for an answer that is provably the best with 2 discards</span></div>
+ <div class="tile"><b>~1 s</b><span>typical total thinking time for a whole 3-discard round in the overlay</span></div>
 </div>
 <ul class="toc" aria-label="Contents">
- <li><a href="#overlay">The overlay</a></li><li><a href="#problem">The problem</a></li>
- <li><a href="#hypergraph">1 · Winning sets</a></li><li><a href="#symmetry">2 · Symmetry</a></li>
- <li><a href="#counting">3 · Exact counting</a></li><li><a href="#bnb">4 · Branch and bound</a></li>
- <li><a href="#betting">5 · Betting proofs</a></li><li><a href="#racing">6 · Racing &amp; variance reduction</a></li>
+ <li><a href="#words">Words used here</a></li><li><a href="#overlay">The overlay</a></li><li><a href="#problem">The problem</a></li>
+ <li><a href="#hypergraph">1 · Winning cores</a></li><li><a href="#symmetry">2 · Symmetry</a></li>
+ <li><a href="#counting">3 · Counting</a></li><li><a href="#bnb">4 · Skipping bad keeps</a></li>
+ <li><a href="#betting">5 · Proof by betting</a></li><li><a href="#racing">6 · Tournaments of keeps</a></li>
  <li><a href="#results">Results</a></li><li><a href="#failed">What didn't work</a></li>
 </ul>
 </header>
 
+<!-- ============ GLOSSARY ============ -->
+<section class="panel" id="words">
+<h2>Words used on this page</h2>
+<p>A few words come up again and again. Here is what they mean, in Balatro terms.</p>
+<dl class="gloss">
+ <div><dt>Keep</dt><dd>The cards you hold on to when you discard. Discarding 5 of 8 cards is the same as keeping 3. With 8 cards there are 218 different keeps (you must discard 1 to 5 cards).</dd></div>
+ <div><dt>Draw</dt><dd>The cards that come in to replace your discards. Which cards those are is luck, but you can count how many possible draws there are and how many of them help.</dd></div>
+ <div><dt>Probability, P(win)</dt><dd>Out of every way the deck could be shuffled, the share where you win. 60% means: replay this exact spot on many different seeds and you win about 6 times in 10.</dd></div>
+ <div><dt>Expected value (average)</dt><dd>What you get on average over all the luck. When the solver "values a keep", it averages your win chance over every possible draw.</dd></div>
+ <div><dt>Points</dt><dd>Percentage points: going from 60% to 61% is "1 point". Small numbers like 0.1 points are differences of one game in a thousand.</dd></div>
+ <div><dt>Exact vs estimated</dt><dd>Exact means every possible draw was counted. Estimated means the solver tried many random draws, like playing many seeds, and averaged them. An estimate comes with a ± (its <em>standard error</em>), which says how far off it is likely to be.</dd></div>
+</dl>
+</section>
+
 <!-- ============ OVERLAY ============ -->
 <section class="panel" id="overlay">
 <h2>The overlay</h2>
-<p>The overlay is how the solver gets used in a real game. While playing, press <code>ctrl+opt+S</code>. A small click-through panel appears under the consumables counter, in a pixel font, with the advice:</p>
+<p class="lead">The overlay is how you actually use the solver in a game. While playing, press <code>ctrl+opt+S</code>. A small click-through panel appears under the consumables counter with the advice.</p>
+<div class="tabs">
+<div data-tab="What you see">
 <div style="margin:10px 0"><div class="ov"><span class="a">DISCARD</span>&nbsp; 8♦ 5♠ 5♣ 4♣ 2♥ &nbsp;<span class="p">83.1%</span> <span class="se">±0.2</span></div></div>
-<p class="small mute">An illustration of the panel (the real one lists up to three discards, best first). The ± is the standard error of the estimate. With one discard left the answer is exact and has no ±; if you already hold a winner, it says <code>PLAY</code> and shows the cards.</p>
-<div class="pipe">
- <div><b>Capture</b>ScreenCaptureKit grabs the game window. The overlay never appears in its own capture.</div>
- <div><b>Read</b>Apple's Vision OCR reads the counters (discards, hand size). Each hand card's corner is straightened and matched against the 52 card sprites, which are loaded from your own install of the game.</div>
- <div><b>Deck</b>The draw pile's card back is matched against every deck back. The remaining cards come from the View Deck table (hover the deck), or are worked out from the previous scan.</div>
- <div><b>Solve</b>The hand and draw pile become 64-bit card masks and go to the solver, <code>v2</code>, with a time cap of 5 s.</div>
- <div><b>Show</b>The advice and P(win) are drawn in the panel. Reading takes ~0.25 s and solving 0.1–1.5 s.</div>
+<p class="small mute">An illustration of the panel. The real one can list up to three different discards, best first, each with its own win chance.</p>
+<ul>
+<li><strong>DISCARD</strong> lists the cards to throw away. Discard them, draw, and press the key again for the next step.</li>
+<li><strong>83.1%</strong> is your chance of clearing the blind if you follow the advice from here on, every discard.</li>
+<li><strong>±0.2</strong> says how precise that number is (see "Exact vs estimated" above). With one discard left the answer is exact and has no ±.</li>
+<li>If you already hold a winning hand it says <strong>PLAY</strong> and shows which five cards to play.</li>
+</ul>
+<p>You never need to type anything in. Mid-round, the overlay remembers what you had: if you followed its last advice, it can work out what's left in the deck by itself.</p>
 </div>
-<p>One detail makes it pleasant to use mid-round. After you follow an advised discard, the app compares the two screenshots: the kept cards are still in hand, and the deck counter dropped by the number of cards drawn. From that it infers the new draw pile without re-reading the deck. Reading the screenshot is tested against a game-driving test mod, which plays random round-1 states and writes out the true state for each one.</p>
+<div data-tab="How it reads the screen">
+<div class="pipe">
+ <div><b>Capture</b>Takes a screenshot of the game window. The overlay never appears in its own capture.</div>
+ <div><b>Read</b>Reads the numbers on screen (discards left, hand size) with Apple's built-in text recognition. Each card's corner is straightened and compared against the 52 card images.</div>
+ <div><b>Deck</b>Works out which deck you're using from the card back. The cards left in the draw pile come from the View Deck screen (hover the deck), or from the previous scan.</div>
+ <div><b>Solve</b>Hands the cards to the solver, with a time cap of 5 seconds.</div>
+ <div><b>Show</b>Draws the advice in the panel. Reading takes about a quarter of a second, and solving 0.1–1.5 seconds.</div>
+</div>
+<p>The card images and the pixel font aren't shipped with the overlay. It loads them from your own copy of the game when it starts, so it matches exactly what's on your screen, including the high-contrast card option.</p>
+<p>To check that it reads correctly, a test-only mod drives the real game. It plays random first-round situations (every deck, high contrast on and off, cards raised, mid-round), saves a screenshot and the true game state each time, and the overlay's reading is compared against that.</p>
+<p>The hardest part is knowing what's left in the deck. After you follow an advised discard, the app compares the two screenshots: the kept cards are still in your hand, and the deck counter has gone down by the number of cards you drew. That is enough to work out the new draw pile without asking you to open View Deck.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind tool">docs</span><a href="https://developer.apple.com/documentation/screencapturekit">ScreenCaptureKit</a><span class="d">Apple's framework for capturing windows and screens, used for the screenshot.</span></li>
+ <li><span class="kind tool">docs</span><a href="https://developer.apple.com/documentation/vision">Vision</a><span class="d">Apple's image-analysis framework; its text recognition reads the counters.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Optical_character_recognition">Optical character recognition</a><span class="d">How computers read text from pictures.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Template_matching">Template matching</a><span class="d">Finding a known picture (here, a card corner) inside a bigger one, which is how the cards are recognised.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ PROBLEM ============ -->
 <section class="panel" id="problem">
 <h2>The problem</h2>
-<p>With no jokers and base hand levels, a hand scores \((\text{base chips} + \text{card chips}) \times \text{mult}\). Cards 2–10 give their face value in chips, J/Q/K give 10 and A gives 11. Clearing the first blind means scoring at least 300, which turns each hand type into a simple inequality on card chips \(c\):</p>
+<p class="lead">Before any cleverness: what exactly is being solved, and why can't a computer just try everything?</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<h3>Which hands can even score 300?</h3>
+<p>With no jokers and no planet cards, a hand scores <em>(the hand's base chips + the chips on the scored cards) × the hand's mult</em>. Cards 2–10 are worth their number, J/Q/K are worth 10 and an ace 11. Run that against 300 and most hands are out:</p>
 <div class="scroll"><table>
-<thead><tr><th>Hand</th><th>Score</th><th>Wins iff</th><th>In words</th></tr></thead>
+<thead><tr><th>Hand</th><th>Score</th><th>Clears 300?</th></tr></thead>
 <tbody>
-<tr><td>Three of a kind</td><td>\((30+c)\times 3\)</td><td>\(c\ge 70\)</td><td>never (at most 33 chips)</td></tr>
-<tr><td>Straight</td><td>\((30+c)\times 4\)</td><td>\(c\ge 45\)</td><td>only 8–Q, 9–K, 10–A</td></tr>
-<tr><td>Flush</td><td>\((35+c)\times 4\)</td><td>\(c\ge 40\)</td><td>five suited cards worth 40+</td></tr>
-<tr><td>Full house</td><td>\((40+c)\times 4\)</td><td>\(c\ge 35\)</td><td>9-9-9-3-3 scores 292 and loses; 9-9-9-4-4 scores exactly 300 and wins</td></tr>
-<tr><td>Four of a kind</td><td>\((60+c)\times 7\)</td><td>always</td><td></td></tr>
-<tr><td>Straight flush</td><td>\((100+c)\times 8\)</td><td>always</td><td></td></tr>
+<tr><td>Pair, Two Pair, Three of a Kind</td><td>at most (30 + 33) × 3 = 189</td><td>never</td></tr>
+<tr><td>Straight</td><td>(30 + cards) × 4</td><td>only 8–Q, 9–K and 10–A (cards worth 45+)</td></tr>
+<tr><td>Flush</td><td>(35 + cards) × 4</td><td>if the five cards add up to 40+</td></tr>
+<tr><td>Full House</td><td>(40 + cards) × 4</td><td>if the five cards add up to 35+. 9-9-9-3-3 scores 292 and fails; 9-9-9-4-4 scores exactly 300 and passes</td></tr>
+<tr><td>Four of a Kind, Straight Flush</td><td>(60 + cards) × 7, (100 + cards) × 8</td><td>always</td></tr>
 </tbody></table></div>
-<p>The policy is simple. If you hold a winning hand, play it. Otherwise discard 1–5 cards and draw back up to hand size. If you run out of discards without a winner, you lose. The number of discards \(d\) is 3 on most decks, 4 on the Red deck and 2 at Blue stake or higher. The solver also covers the Painted (10-card hand), Abandoned (no face cards), Checkered (two suits, two copies of each card) and Plasma (different scoring) decks.</p>
+<p>So the question is really: <strong>how do I maximise the chance of ending up with a high straight, a good flush, a big full house, quads, or a straight flush?</strong> You play a winner as soon as you hold one. Until then you discard and draw. If the discards run out first, you lose. Most decks give 3 discards, the Red deck 4, and Blue stake and up take one away.</p>
 
-<h3>The Bellman recursion</h3>
-<p>Let \(H\) be the hand and \(R\) the draw pile. Choose to keep \(K\subset H\). You then draw \(m=|H|-|K|\) cards \(X\), a uniformly random \(m\)-subset of \(R\). The best achievable win probability with \(d\) discards left is</p>
+<h3>Thinking a few moves ahead</h3>
+<p>To judge a discard you have to think the way a chess player does. If I keep these cards, what could I draw? For each of those draws, what would I keep next? And for each of <em>those</em>, what could I draw then? The value of a discard is your win chance averaged over everything that could come next, <em>assuming you keep playing perfectly afterwards</em>.</p>
+<div class="tree" aria-label="Decision tree of keeps and draws">
+ <div class="lvl">Your hand</div><div class="row"><span class="hand"><span class="c sm r">3♥</span><span class="c sm">3♣</span><span class="c sm">4♠</span><span class="c sm">6♠</span><span class="c sm r">8♥</span><span class="c sm">9♠</span><span class="c sm r">J♦</span><span class="c sm r">K♦</span></span></div>
+ <div class="lvl">You choose a keep</div><div class="row"><span class="node">keep 9♠ J♦ K♦</span><span class="node">keep 3♥ 3♣</span><span class="node">keep 8♥ 9♠ J♦</span><span class="node more">… 218 choices</span></div>
+ <div class="lvl">The deck chooses a draw</div><div class="row"><span class="x">for "keep 9♠ J♦ K♦":</span><span class="node win">10♣ Q♥ … straight, win</span><span class="node">2♣ 5♥ 7♦ 7♣ A♠</span><span class="node more">… 1,086,008 possible draws</span></div>
+ <div class="lvl">You choose again</div><div class="row"><span class="x">after each draw that doesn't win:</span><span class="node more">another ~218 keeps, another ~million draws each …</span></div>
+</div>
+<p>That tree gets very big very quickly. Keeping 3 cards means drawing 5 from the 44 left in the deck, which can happen 1,086,008 different ways. After each of those you have another 218 keeps to choose from, each with up to a million draws of its own. With just 2 discards, a naive search would have to judge around fifty billion last-discard choices <em>for one starting hand</em>, each needing its own count over up to a million draws. With 3 discards, a computer would be at it for thousands of years.</p>
+<p>The rest of the page is six tricks that make it fast. Each one cuts that tree down without losing accuracy (or, for the last two, with a clearly stated, tiny error).</p>
+</div>
+<div data-tab="The maths">
+<p>Card chips \(c\) (sum over the scored cards) against the target 300:</p>
+\[ \text{Straight: } (30+c)\cdot4\ge300\iff c\ge45,\quad \text{Flush: } c\ge40,\quad \text{Full house: } c\ge35,\quad \text{Trips: } c\ge70\ (\text{impossible}). \]
+<p>Let \(H\) be the hand and \(R\) the draw pile. Choosing a keep \(K\subset H\) means drawing \(m=|H|-|K|\) cards \(X\), a uniformly random \(m\)-subset of \(R\). The best achievable win probability with \(d\) discards left satisfies the <strong>Bellman recursion</strong></p>
 \[
 V_d(H,R)=\begin{cases}1 & \text{if } H \text{ already wins},\\[2pt]
 \displaystyle\max_{K\subset H,\;1\le |H\setminus K|\le 5}\ \ \mathbb{E}_X\Big[\,V_{d-1}\big(K\cup X,\ R\setminus X\big)\Big] & \text{otherwise,}\end{cases}
 \qquad V_0(H,R)=\mathbf 1[H\text{ wins}].
 \]
-<p>The recursion itself is easy; its size is the problem. An 8-card hand has 218 possible keeps. Keeping 3 cards means drawing 5 from 44, which is \(\binom{44}{5}=1{,}086{,}008\) possible draws. Each draw lands in a new state with 218 keeps of its own, and so on. With 2 discards that is already about \(10^{11}\) leaf evaluations per opening. With 3 it is out of reach by many orders of magnitude. Each of the next sections removes one factor from that product.</p>
+<p>This is a finite-horizon Markov decision process whose transitions are hypergeometric draws. An 8-card hand has \(\sum_{k=1}^{5}\binom{8}{k}=218\) keeps, and keeping 3 cards gives \(\binom{44}{5}=1{,}086{,}008\) draws. A two-discard solve therefore needs on the order of \(218\cdot10^6\cdot218\approx5\times10^{10}\) last-discard keep evaluations without any pruning, each itself a count over up to \(10^6\) draws.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/Poker_Hands">Poker Hands (Balatro Wiki)</a><span class="d">Base chips and mult for every hand type.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Expected_value">Expected value</a><span class="d">The "average over all the luck" that the solver maximises.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Combination">Combination</a><span class="d">"n choose k": how many ways there are to draw k cards from n. Every count on this page is one of these.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Bellman_equation">Bellman equation</a><span class="d">The "best choice now = best average over what comes next" rule, from dynamic programming.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Markov_decision_process">Markov decision process</a><span class="d">The general framework for "choose, then luck happens, then choose again" problems.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ 1 HYPERGRAPH ============ -->
 <section class="panel" id="hypergraph">
-<h2><span class="n">1</span>Winning sets as a hypergraph</h2>
-<p>A hand of up to 10 cards wins if and only if some subset of at most 5 of its cards wins. A brute-force pass over every multiset of at most 5 cards keeps the <em>minimal</em> winning ones: those that win, but stop winning if any card is removed. These form a <strong>hypergraph</strong> on the 52 cards, where each "edge" is a set of 2–5 cards rather than a pair:</p>
+<h2><span class="n">1</span>Winning cores</h2>
+<p class="lead">The first trick is to stop thinking about whole hands and look only at the few cards that actually win.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>Look at this hand:</p>
+<div class="ex"><span class="hand"><span class="c">2♠</span><span class="c">9♠</span><span class="c k">10♣</span><span class="c k r">J♥</span><span class="c k">Q♠</span><span class="c k r">K♦</span><span class="c k">A♣</span><span class="c r">4♥</span></span><span class="say">It wins because of the five highlighted cards, a 10–A straight. The 2♠, 9♠ and 4♥ are along for the ride: take them away and it still wins. Take away any highlighted card and it doesn't.</span></div>
+<p>Call a set of cards like the highlighted five a <strong>winning core</strong>: it wins on its own, and it stops winning if you remove any card from it. A core can be smaller than five cards. Four aces are a core of four.</p>
+<p>A computer can list every winning core once, by brute force over every group of up to five cards. A standard deck has exactly <strong>6,841</strong> of them:</p>
 <div class="scroll"><table>
-<thead><tr><th>Deck</th><th class="num">Edges</th><th>Made of</th></tr></thead>
+<thead><tr><th>Kind</th><th class="num">How many</th><th>Example</th></tr></thead>
 <tbody>
-<tr><td>Standard / Painted</td><td class="num">6,841</td><td>3,060 straights, 1,520 flushes, 2,208 full houses, 40 straight flushes, 13 quads</td></tr>
-<tr><td>Abandoned</td><td class="num">1,018</td><td>no straight can win without face cards</td></tr>
-<tr><td>Checkered</td><td class="num">4,155</td><td>type multisets (47,873 physical card sets)</td></tr>
-<tr><td>Plasma</td><td class="num">17,944</td><td>Plasma scores differently, so trips and two pair can win</td></tr>
+<tr><td>High straights (8–Q, 9–K, 10–A)</td><td class="num">3,060</td><td>8♣ 9♦ 10♠ J♠ Q♥</td></tr>
+<tr><td>Full houses worth 35+</td><td class="num">2,208</td><td>9♠ 9♥ 9♦ 4♣ 4♦</td></tr>
+<tr><td>Flushes worth 40+</td><td class="num">1,520</td><td>3♥ 7♥ 9♥ J♥ K♥</td></tr>
+<tr><td>Straight flushes</td><td class="num">40</td><td>A♠ 2♠ 3♠ 4♠ 5♠</td></tr>
+<tr><td>Four of a kind</td><td class="num">13</td><td>7♠ 7♥ 7♣ 7♦</td></tr>
 </tbody></table></div>
-<p>From here on, "win" just means <strong>the hand contains an edge</strong>. That is a monotone property: adding cards can never turn a win into a loss. Several bounds below depend on it. The hand-scoring rules are needed only once, to build the edge list, and are checked by tests against the brute-force evaluator.</p>
-<p>Each edge is stored as a 64-bit mask, one bit per card, so "does \(H\) contain edge \(e\)?" is the single instruction <code>(H &amp; e) == e</code>.</p>
+<p>From then on the solver never needs Balatro's scoring rules again. <strong>A hand wins if and only if it contains at least one winning core.</strong> That has a useful consequence: drawing more cards can never hurt. A hand that contains a core still contains it after you add cards. Several tricks later on depend on that.</p>
+<div class="box tip-box"><b>Cards as light switches</b>The computer stores a hand as a row of 52 on/off switches, one per card. A winning core is also a row of 52 switches. Checking whether a hand contains a core is then a single comparison of the two rows, which a processor does in one step. Checking all 6,841 cores takes microseconds.</div>
+<p>Other decks get their own list: Abandoned has 1,018 cores (without face cards, no straight is worth enough), Checkered 4,155 and Plasma 17,944, because Plasma's scoring lets two pair and three of a kind win.</p>
+</div>
+<div data-tab="The maths">
+<p>Let the deck be the vertex set. The family of <em>minimal</em> winning sets (inclusion-minimal subsets of size \(\le5\) that score \(\ge300\)) forms a <strong>hypergraph</strong> \(\mathcal E\): each edge is a set of 2–5 cards. Since a hand's best poker hand uses at most 5 cards,</p>
+\[ H \text{ wins} \iff \exists\, e\in\mathcal E:\ e\subseteq H. \]
+<p>Winning is therefore a <em>monotone</em> property: \(H\subseteq H'\) and \(H\) wins imply \(H'\) wins. Monotonicity is what makes the see-ahead bound in section 4 valid.</p>
+<p>Each edge is stored as a 64-bit mask, one bit per card, so \(e\subseteq H\) is the single instruction <code>(H &amp; e) == e</code>.</p>
+<p>The edge counts are checked against closed forms. Straights: \(3\cdot4^5-12=3{,}060\) (all suit choices for the three winning rank windows, minus the 12 straight flushes, which are counted separately). The hand-evaluation code is the single source of truth: every rule in the solver is derived from edges that it generated.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Hypergraph">Hypergraph</a><span class="d">Like a network, but each "connection" can join any number of points. Here, each connection is a winning core.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Bitboard">Bitboard</a><span class="d">The "row of switches" trick, as used by chess engines to represent a board in one number.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ 2 SYMMETRY ============ -->
 <section class="panel" id="symmetry">
-<h2><span class="n">2</span>Symmetry: group actions and Burnside's lemma</h2>
-<p>Swapping two suits never changes whether a hand wins, so the four suits can be permuted freely: a group of \(4!=24\) symmetries. There is one less obvious symmetry. Every winning straight (8–Q, 9–K, 10–A) contains <em>all three</em> of 10, J and Q, and all three are worth 10 chips. So the ranks {10, J, Q} can also be permuted without changing any edge. The full symmetry group of the Standard hypergraph is</p>
+<h2><span class="n">2</span>Symmetry: spades aren't special</h2>
+<p class="lead">Many hands that look different are really the same problem. Solve one, and you've solved them all.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>Swap every spade for a heart and every heart for a spade. Nothing about your chances changes, because no Balatro rule cares which suit is which. These two hands have exactly the same best play, with the suits swapped:</p>
+<div class="ex"><span class="hand"><span class="c">3♠</span><span class="c">7♠</span><span class="c">9♠</span><span class="c r">J♥</span><span class="c r">Q♥</span><span class="c">K♣</span><span class="c r">K♦</span><span class="c r">A♦</span></span><span class="eq">=</span><span class="hand"><span class="c r">3♥</span><span class="c r">7♥</span><span class="c r">9♥</span><span class="c">J♠</span><span class="c">Q♠</span><span class="c">K♣</span><span class="c r">K♦</span><span class="c r">A♦</span></span></div>
+<p>There are 24 ways to shuffle the four suits around. There is also a less obvious symmetry: <strong>10, J and Q can be swapped with each other</strong>. All three are worth 10 chips. And every straight that can win (8–Q, 9–K, 10–A) contains all three of them, so swapping them can't break a straight. Turn every J into a Q and every Q into a J, and every hand's chance stays the same. Together that makes <strong>144 symmetries</strong> (24 suit shuffles × 6 orders of 10, J, Q).</p>
+<p>Nobody found these by hand. A program compared every winning core with every other one and searched for all the relabellings that leave the list of cores unchanged. It found exactly these 144, which also proves there are no others.</p>
+
+<h3>How many really different starting hands are there?</h3>
+<p>There are 752,538,150 ways to be dealt 8 cards. You might expect 144 times fewer really different ones, about 5.2 million. The true number is <strong>11,232,816</strong>, more than twice that. Why? Some hands look the same after a swap. Four 7s, for example, are unchanged by any suit shuffle. Those hands don't come in groups of 144, so simple division undercounts them. A classic counting rule, <em>Burnside's lemma</em> (see the maths tab), gives the exact number.</p>
+<p>Even so, 11 million hands at a few seconds each would take about a year on one computer. That's why the solver works on demand: it solves the hand you actually have.</p>
+
+<h3>Symmetry inside one solve</h3>
+<p>Symmetry also helps in the middle of a solve. Suppose you keep 9♠ J♦ K♦. Then hearts and clubs play the same role (neither is in your keep), so a draw with 4♥ is just as good as the same draw with 4♣. The solver works out each such pair once and counts it twice. That cuts the number of draws to check, sometimes by a lot.</p>
+</div>
+<div data-tab="The maths">
+<p>The automorphism group of the Standard win hypergraph is</p>
 \[ G \;=\; S_4\ (\text{suits}) \times S_3\ (\{10,J,Q\}),\qquad |G| = 144. \]
-<p>This was found automatically, not by hand. The hypergraph is encoded as a coloured bipartite graph (cards on one side, edges on the other), and its automorphism group is computed with the graph-canonisation tool <em>bliss</em> (through igraph). That also proves there is no hidden symmetry beyond these 144.</p>
-
-<h3>How many distinct openings are there?</h3>
-<p>Two hands in the same <strong>orbit</strong> (related by some \(g\in G\)) have the same answer, so only one per orbit needs solving. Dividing \(\binom{52}{8}\) by 144 undercounts the orbits by about 2×, because many hands are fixed by some symmetries. The exact count comes from <strong>Burnside's lemma</strong>: the number of orbits is the average number of points each group element fixes,</p>
-\[ \#\text{orbits} \;=\; \frac{1}{|G|}\sum_{g\in G}\big|\{H : gH = H\}\big|. \]
-<p>For 8-card Standard hands this gives exactly <strong>11,232,816</strong> distinct openings (Painted: 194,538,058; Plasma: 32,819,436). At ~2.6 s each, a full table would take about a year on one machine, so the solver runs on demand instead.</p>
-
-<h3>Inside a solve: weighting orbits</h3>
-<p>Symmetry also shrinks the inner sums. Fix a hand \(H\) and a keep \(K\). Only symmetries that fix both, the stabiliser \(\operatorname{Stab}(H)\cap\operatorname{Stab}(K)\), map draws to equally good draws. The solver enumerates one canonical draw per orbit and weights it by the orbit size. By the orbit–stabiliser theorem, that size is \(|\text{Stab}|/|\text{Stab}_X|\). An assertion checks that the weights add up to exactly \(\binom{n}{m}\). For Checkered, swapping the two copies of the same card adds another \(2^{26}\) symmetries. Those are handled analytically rather than listed, which cuts the orbit count by another 6.6–9.8×.</p>
+<p>It was computed by encoding the hypergraph as a vertex-coloured bipartite graph (cards ↔ edges) and running the canonical-labelling tool <em>bliss</em> (through igraph). That gives the full automorphism group, so there is no hidden symmetry.</p>
+<p>The number of orbits of 8-card hands under \(G\) follows from <strong>Burnside's lemma</strong>:</p>
+\[ \#\text{orbits} \;=\; \frac{1}{|G|}\sum_{g\in G}\big|\operatorname{Fix}(g)\big|,\qquad \operatorname{Fix}(g)=\{H : gH = H\}. \]
+<p>This gives 11,232,816 (Painted, 10-card hands: 194,538,058; Plasma, where only suits are symmetric: 32,819,436), against \(\binom{52}{8}/144\approx5.23\times10^6\).</p>
+<p>Inside a solve with hand \(H\) and keep \(K\), the relevant group is the stabiliser \(S=\operatorname{Stab}(H)\cap\operatorname{Stab}(K)\). The solver enumerates one canonical draw \(X\) per \(S\)-orbit (the smallest mask in the orbit) and weights it by the orbit size \(|S|/|S_X|\) (the <strong>orbit–stabiliser theorem</strong>). An assertion checks that the weights sum to exactly \(\binom{n}{m}\). For Checkered, swapping the two copies of one card is an extra symmetry \((\mathbb Z_2)^{26}\). It is handled analytically rather than listed, and cuts orbit counts by another 6.6–9.8×.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Group_action">Group action</a><span class="d">The maths of "relabellings that don't change anything", and of orbits (families of equivalent hands).</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Burnside%27s_lemma">Burnside's lemma</a><span class="d">How to count genuinely different objects when some are symmetric. The classic example is counting necklace colourings.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Orbit%E2%80%93stabilizer_theorem">Orbit–stabiliser theorem</a><span class="d">Why each canonical draw is weighted by its orbit size.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Graph_automorphism">Graph automorphism</a><span class="d">Symmetries of a network, which is what the program searched for.</span></li>
+ <li><span class="kind tool">tool</span><a href="https://users.aalto.fi/~tjunttil/bliss/">bliss</a><span class="d">The open-source tool that found the 144 symmetries.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ 3 COUNTING ============ -->
 <section class="panel" id="counting">
-<h2><span class="n">3</span>Exact counting: dynamic programming, inclusion–exclusion and zeta transforms</h2>
-<p>The innermost question is: given kept cards \(K\) and a pile \(R\) of \(n\) cards, what is the probability that \(m\) random draws complete an edge? With one discard left, this <em>is</em> the value of a keep:</p>
-\[ V_1(H,R)=\max_K\ \frac{\#\{X\subseteq R:\ |X|=m,\ K\cup X \text{ contains an edge}\}}{\binom{n}{m}}. \]
+<h2><span class="n">3</span>Counting instead of simulating</h2>
+<p class="lead">At the very end of the tree, with one discard left, the question is simple: if I keep these cards, what fraction of draws give me a winning core? The solver answers that by counting, exactly.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<h3>A flush draw, counted by hand</h3>
+<p>Say you hold four hearts and keep them, throwing away the other four cards:</p>
+<div class="ex"><span class="hand"><span class="c k r">K♥</span><span class="c k r">Q♥</span><span class="c k r">9♥</span><span class="c k r">8♥</span><span class="c dim">2♣</span><span class="c dim">5♠</span><span class="c dim r">6♦</span><span class="c dim">7♣</span></span><span class="say">Keep the four hearts (10 + 10 + 9 + 8 = 37 chips), draw 4 from the 44 cards left.</span></div>
+<p>A flush needs 40+ chips, so any fifth heart worth 3 or more completes it. The 2♥ would only bring you to 39 and fail. That leaves <strong>8 good hearts</strong> among the 44 cards. Now count:</p>
+<ol class="steps">
+<li>Ways to draw 4 cards from 44: <strong>135,751</strong>.</li>
+<li>Ways to draw 4 cards with <em>none</em> of the 8 good hearts, i.e. all from the other 36: <strong>58,905</strong>.</li>
+<li>So 135,751 − 58,905 = <strong>76,846</strong> draws complete the flush: <strong>56.6%</strong>.</li>
+</ol>
+<p>(This counts the flush only; a few extra draws make a full house or a straight instead.) No simulation and no rounding: that is the exact answer.</p>
 
-<h3>A rank-sweep DP</h3>
-<p>Counting draws one at a time would be far too slow. Instead the DP walks the ranks from ace down to 2. At each rank it chooses how many cards to draw from that rank (and which suits), and multiplies by the number of ways to do so. The state carries only what the rest of the sweep can still use: cards drawn so far, the current straight run, the best trips and pair chips seen, and per suit the count and top chip sum. Several rules keep the state space small:</p>
-<ul>
-<li>a suit that can no longer reach 5 cards collapses to "dead";</li>
-<li>a flush whose chip sum is certain to reach 40 collapses to "will win on count alone";</li>
-<li>a straight run that can't reach Q-high is dropped after rank 8;</li>
-<li>a pair or trip value that can no longer make a 35-chip full house is forgotten.</li>
+<h3>Doing that for every possible hand</h3>
+<p>Counting by hand works for one flush. The solver needs it for any mix of straights, flushes, full houses and quads at once. It uses a <strong>dynamic programme</strong>: a way of counting a huge number of possibilities by building them up piece by piece and only remembering what still matters.</p>
+<p>Imagine dealing the draw in order of rank, aces first, then kings, and so on down to twos. At each rank you note how many cards of that rank you drew. You don't need to remember <em>which</em> cards came earlier, only a short summary: how long my current straight run is, my best pair or three of a kind so far, and how many cards and chips I have in each suit. Many different early draws lead to the same summary, so they get counted together instead of one by one. As soon as a summary can no longer win (a suit that can't reach five cards, a straight run that can't reach Q-high), the program forgets that detail, which keeps the number of summaries small: rarely more than 290 at a time.</p>
+<div class="box tip-box"><b>Why exact matters</b>Every number in this counting is a whole number of card combinations, never a rounded decimal. The biggest is about 5 billion, which a computer stores perfectly. So the answer doesn't depend on the order of the sums. That means every speed-up can be checked to give exactly the same answer, to the last digit, as before. Any difference at all is a bug, and this rule caught several.</div>
+
+<h3>Splitting the question</h3>
+<p>One more simplification. With 9 or fewer cards in your final hand, you can't hold two different 5-card flushes. So "do I win?" splits cleanly into "do I win without needing a flush?" plus, for each suit, "do I win <em>only</em> thanks to a flush in that suit?". Each piece is a smaller count, and the pieces repeat a lot between hands, so the solver keeps their answers in a memory table and reuses them.</p>
+</div>
+<div data-tab="The maths">
+<p>With one discard left, the value of a hand is</p>
+\[ V_1(H,R)=\max_K\ \frac{\#\{X\subseteq R:\ |X|=m,\ \exists e\in\mathcal E,\ e\subseteq K\cup X\}}{\binom{n}{m}}. \]
+<p>In the worked example, \(\Pr = 1-\binom{36}{4}\big/\binom{44}{4} = 76{,}846/135{,}751\approx0.566\), a <strong>hypergeometric</strong> tail.</p>
+<h3>Rank-sweep DP</h3>
+<p>The DP sweeps ranks A→2. Its state is (cards drawn, straight run, best trips/pair chips, and per suit the count and top-\(k\) chip sum), with exact collapses: dead suits, flushes guaranteed to reach 40, runs that can't reach Q-high, and pair/trip values that can't make a 35-chip full house. Reaching a win at rank \(r\) adds \(w\binom{\text{cards below } r}{m-\text{drawn}}\) and stops that path. All values are integer counts, at most \(\binom{47}{10}\approx5.2\times10^9<2^{53}\), so floating-point sums are exact and order-independent.</p>
+<h3>Inclusion–exclusion</h3>
+<p>Write \(W=U\cup\bigcup_sF_s\) with \(U\) = rank hands ∪ straights, \(F_s\) = winning flush in suit \(s\). With \(\le9\) final cards the \(F_s\) are pairwise disjoint, so</p>
+\[ P(W)=P(U)+\sum_s\big[P(F_s\cup U)-P(U)\big]. \]
+<p>Each term tracks at most one suit explicitly and is memoised under a key holding exactly what it depends on. For Painted's 10–14-card hands, two flushes can co-occur, and the pairwise term \(P(F_a\cap F_b\setminus U)\) is subtracted.</p>
+<h3>Zeta transform</h3>
+<p>For the bounds of section 4, the solver tabulates \(F[k][j]=\sum_{k'\subseteq k}f[k'][j]\): the number of edges whose hand part lies within the subset \(k\) of the hand and which need \(j\) more deck cards. This is a subset-sum (zeta) transform over \(2^8\) masks, computed in \(O(n2^n)\) and updated incrementally as draws are enumerated.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Hypergeometric_distribution">Hypergeometric distribution</a><span class="d">The probability rule for drawing without putting cards back, the basis of every flush-draw calculation.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Dynamic_programming">Dynamic programming</a><span class="d">Solving a big counting problem by building it from smaller ones and remembering the answers.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Memoization">Memoization</a><span class="d">Remembering answers you've already computed so you never compute them twice.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle">Inclusion–exclusion principle</a><span class="d">How to count "A or B" without double-counting the overlap.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a><span class="d">The alternative, estimating by random simulation, which the solver avoids wherever it can count instead.</span></li>
 </ul>
-<p>Reaching a win adds \(w\cdot\binom{\text{cards below}}{m-\text{drawn}}\), the number of ways to fill the remaining draws arbitrarily, and stops that path. The live state set rarely exceeds 290 states per rank. With a single tracked suit, a state packs into 29 bits.</p>
-<div class="box"><b>Exactness for free</b>Every value in the DP is an integer count of card subsets until the final division. The largest count is \(\binom{47}{10}\approx 5.2\times10^9\), far below \(2^{53}\), so double-precision arithmetic is exact. Summation order therefore never matters, and memoising, reordering or vectorising the code changes no output bit. The regression suite relies on this: every speed-up must reproduce the previous results exactly.</div>
-
-<h3>Inclusion–exclusion over flushes</h3>
-<p>Write the win event as \(W = U\cup F_\spadesuit\cup F_\heartsuit\cup F_\clubsuit\cup F_\diamondsuit\), where \(U\) is "a rank hand or a straight" and \(F_s\) is "a winning flush in suit \(s\)". With at most 9 final cards, two suits can't both hold 5, so the \(F_s\) are disjoint, and</p>
-\[ P(W) \;=\; P(U) + \sum_{s}\Big[P(F_s\cup U) - P(U)\Big]. \]
-<p>Each term is a DP that tracks at most one suit explicitly (all other suits only as counts per rank), and is cached under a key holding exactly what it depends on. Painted's 10–14-card hands can hold two flushes, so the pairwise correction \(P(F_a\cap F_b\setminus U)\) is subtracted. At exactly 10 cards that correction is counted directly by bucketing rank patterns. These changes made Painted 9× faster.</p>
-
-<h3>Subset sums by the zeta transform</h3>
-<p>For bounds (section 4) the solver needs, for every subset \(k\) of the hand, the number of edges whose hand part is contained in \(k\) and which need \(j\) more cards from the deck. Over the \(2^8\) subsets of an 8-card hand, that is a <strong>zeta transform</strong> on the subset lattice:</p>
-\[ F[k][j] \;=\; \sum_{k'\subseteq k} f[k'][j], \]
-<p>computed in \(O(n\,2^n)\) by adding one bit dimension at a time. During exhaustive enumeration, a new draw changes only the edges touching the drawn cards, so the table is updated incrementally instead of rebuilt.</p>
+</div>
+</div>
 </section>
 
 <!-- ============ 4 BNB ============ -->
 <section class="panel" id="bnb">
-<h2><span class="n">4</span>Branch and bound</h2>
-<p>Most keeps are obviously bad, and proving that is cheaper than computing their exact value. Branch and bound evaluates choices best-first and stops once no remaining choice can beat the best found so far.</p>
+<h2><span class="n">4</span>Skipping obviously bad keeps</h2>
+<p class="lead">Most of the 218 keeps are bad, and it's much cheaper to prove a keep is bad than to work out exactly how bad.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<h3>Best case versus a sure thing</h3>
+<p>Suppose you already know that keeping 9♠ J♦ K♦ wins 59.7% of the time. Another keep, say 3♥ 3♣ 4♠, can be ruled out without exact counting if you can quickly show that <em>even in the most optimistic estimate</em> it wins less than 59.7%. Why compute its exact value when you already know it loses the comparison?</p>
+<p>This idea is called <strong>branch and bound</strong>. You need two things:</p>
+<ul>
+<li><strong>A quick optimistic estimate</strong> for each keep: a number that's guaranteed to be at least its true value. For example, add up the chance of completing each winning core separately. That overcounts, because draws that complete two cores are counted twice, so it can only be too high, never too low.</li>
+<li><strong>A good keep found early</strong>, to compare against.</li>
+</ul>
+<p>The solver lines all 218 keeps up by optimistic estimate, best first. It takes the top one and, if it's only been estimated roughly, re-estimates it more carefully and puts it back in line. If a keep reaches the front with its careful estimate, it gets counted exactly. The moment the best estimate left in line is below the best exact value found, every remaining keep is ruled out at once. On a typical 8-card hand, <strong>only about 3 of the 218 keeps ever need exact counting.</strong></p>
+<p>One more shortcut, at the last discard only: keeping a card that can't be part of any winning core you could still reach is never better than throwing it away. A keep with such a "junk" card is skipped.</p>
+
+<h3>The "see-ahead" estimate</h3>
+<p>With two discards left, the optimistic estimate needs a different idea. Remember from section 1 that more cards never hurt. Whatever you do after keeping some cards, your final hand is made from those cards plus at most the next \(m+5\) cards from the deck: the \(m\) you draw now, plus up to 5 after your second discard. So imagine you got to see all those cards and keep the best of them. That clairvoyant player can't do worse than you, and their win chance is a single count. Any keep whose clairvoyant chance is already below the best keep is ruled out.</p>
+<p>The order you try keeps in matters, because a good early leader rules out more. The solver starts with the keep that has the best chance of winning <em>straight after the next draw</em>. That's usually a good guess, but not always: in one test hand the best keep was only 13th by that measure.</p>
+</div>
+<div data-tab="The maths">
 <h3>At the last discard</h3>
 <ol class="steps">
-<li><strong>Dominance.</strong> Keeping a card that lies in no edge reachable with the draws left is never better than discarding it. That keep is skipped. This is proven only for the last discard, and only used there.</li>
-<li><strong>A cheap bound.</strong> The union bound \(P(\bigcup_e A_e)\le\sum_e P(A_e)\) over edges, read straight from the zeta table \(F\).</li>
-<li><strong>A tighter bound.</strong> The sum of the cached per-category probabilities (flush per suit, rank hands, straights). It is still an upper bound, and much tighter.</li>
-<li><strong>Lazy re-keying.</strong> All keeps go into a max-heap keyed by the cheap bound. When a keep reaches the top, it is re-keyed with the tighter bound and pushed back. When it reaches the top again, its exact value is computed. The search stops when the top key is at most the best exact value.</li>
+<li><strong>Dominance.</strong> Skip a keep \(K\) containing a card in no edge usable with \(m\) draws (proven exactly at the last discard).</li>
+<li><strong>Union bound</strong> (Boole's inequality), from the zeta table: \(P\big(\bigcup_eA_e\big)\le\sum_eP(A_e)\).</li>
+<li><strong>Category bound</strong> \(\text{catUB}=P(U_\text{rank})+P(U_\text{straight})+\sum_sP(F_s)\), cached and much tighter.</li>
+<li><strong>Lazy re-keying.</strong> A max-heap keyed by the union bound. A popped keep is re-keyed with catUB and pushed back. When it pops again it is evaluated exactly. Stop when the top key \(\le\) the best exact value.</li>
 </ol>
-<p>On an 8-card hand this evaluates only <strong>2.8 of the 218 keeps exactly</strong> on average.</p>
-<h3>At the first discard: a see-ahead bound</h3>
-<p>Whatever you do after keeping \(K\), your final hand is drawn from \(K\) plus at most \(m+5\) further cards: \(m\) now and up to 5 after the second discard. Winning is monotone, so</p>
-\[ \text{value}(K)\ \le\ P\big(K\cup Y \text{ contains an edge}\big),\qquad Y \text{ a random } (m{+}5)\text{-subset of } R. \]
-<p>This is one DP call instead of a million-draw enumeration. Any keep whose bound is at most the best exact value is discarded without being solved.</p>
-<p>Ordering matters too. Keeps are tried in order of \(p_0\), the exact probability of winning right after the first draw. \(p_0\) is a good heuristic but not a reliable one: in one opening the optimal keep was only 13th by \(p_0\).</p>
+<p>Measured: on average 2.8 exact evaluations out of 218 keeps on 8-card hands.</p>
+<h3>Two discards left</h3>
+<p>Because winning is monotone (section 1), for any continuation policy</p>
+\[ \text{value}(K)\ \le\ P\big(K\cup Y \text{ contains an edge}\big),\qquad Y\ \text{a uniform } (m{+}5)\text{-subset of } R. \]
+<p>A keep is pruned if catUB\((K,m+5)\) or this see-ahead bound is \(\le\) the incumbent's exact value. Keeps are ordered by \(p_0=P(K\cup X\text{ wins})\), the immediate win probability.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Branch_and_bound">Branch and bound</a><span class="d">The general method: rule out whole groups of options with a bound instead of checking each one.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Boole%27s_inequality">Boole's inequality (the union bound)</a><span class="d">"The chance of A or B is at most the chance of A plus the chance of B": the quick optimistic estimate.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Heap_(data_structure)">Heap</a><span class="d">The data structure behind "line them up and always take the best one next".</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ 5 BETTING ============ -->
 <section class="panel" id="betting">
-<h2><span class="n">5</span>Certified pruning: testing by betting</h2>
-<p>Some keeps survive every bound and are still clearly worse than the incumbent. Solving them exhaustively costs a million draws each. Sampling a few hundred random draws would show they are worse, but "probably worse" is not a proof. The solver instead uses a <strong>sequential test with a guaranteed error rate</strong>, from the recent "testing by betting" line of work (Waudby-Smith &amp; Ramdas).</p>
+<h2><span class="n">5</span>Proof by betting</h2>
+<p class="lead">Some keeps survive every estimate yet are clearly worse than the leader. Counting them exactly means checking a million draws each. Instead, the solver bets against them, and wins the bet so convincingly that being wrong has odds of less than one in a billion.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<h3>Why not just play a few hundred seeds?</h3>
+<p>The obvious shortcut is to try the keep on a few hundred random draws and see that it does worse. But random samples can be unlucky, and the solver checks thousands of keeps across a session. It needs a way to say "this keep is worse" with a <em>guaranteed</em> tiny chance of being wrong. It also wants to stop sampling as soon as it's sure, without that early stopping spoiling the guarantee.</p>
 
-<h3>The game</h3>
-<p>Let \(x_1,x_2,\dots\in[0,1]\) be the values of independent random draws for keep \(K\) (each \(x_i\) is the exact \(V_1\) after that draw). We want to reject the hypothesis \(H_0:\ \mathbb E[x]\ge \theta\), where \(\theta\) is the threshold that would make \(K\) as good as the incumbent. Start with capital 1 and, before each draw, bet a fraction \(\lambda_i\ge0\) that \(x_i\) comes out below \(\theta\):</p>
-\[ \mathcal K_n \;=\; \prod_{i=1}^{n}\big(1+\lambda_i(\theta - x_i)\big). \]
-<p>If \(H_0\) is true, every factor has expectation \(\le 1\). As long as \(\lambda_i\) depends only on earlier draws, \(\mathcal K_n\) is a non-negative <strong>supermartingale</strong>: a fair-or-worse game for the bettor. <strong>Ville's inequality</strong> then bounds the chance of ever getting rich:</p>
-\[ \Pr_{H_0}\Big(\sup_{n}\ \mathcal K_n \ \ge\ 1/\delta\Big)\ \le\ \delta . \]
-<p>So we may keep sampling, look at the capital after every draw, and stop the moment it reaches \(1/\delta\). There is no fixed sample size and no penalty for peeking. The solver uses \(\delta=10^{-9}\): each pruned keep has at most a one-in-a-billion chance of being wrongly pruned, and by the union bound the whole answer is wrong with probability at most (number of pruned keeps)\(\times 10^{-9}\). The chosen keep's value is always computed exactly.</p>
-<p>The bet size is a plug-in estimate of the growth-optimal (Kelly-like) fraction, clipped so that capital can never fall below half in one step:</p>
-\[ \lambda_i=\operatorname{clip}\!\left(\frac{g}{\hat\sigma^2+g^2},\ 0,\ \frac{0.5}{1-\theta}\right),\qquad g=\theta-\hat\mu_{i-1}, \]
-<p>with \(\hat\mu,\hat\sigma^2\) the running mean and variance, started from a prior pseudo-observation. Two further details: draws that win immediately are excluded by rejection sampling, which sharpens the test; and each sample has its own seeded random stream, so results don't depend on the number of threads.</p>
-
+<h3>The casino argument</h3>
+<p>Picture a casino game that is fair <em>if the keep is as good as the leader</em>. You start with $1. Before each random draw you bet some fraction of your money that the keep will do worse than the leader's bar on that draw. The payout is set up so that if the keep really is as good as the leader, the game is fair or tilted against you, and on average your money can't grow.</p>
+<p>A 1939 result in probability (<em>Ville's inequality</em>) says that in such a game, your chance of <em>ever</em> turning $1 into $1,000,000,000 is at most 1 in a billion. That holds however you choose your bets and however long you play, even if you decide when to stop by watching your balance.</p>
+<p>So the solver plays this game against each doubtful keep. If its money climbs to a billion, either it hit a one-in-a-billion fluke, or the keep really is worse. It declares the keep worse and stops. If the keep is truly worse, the bets pay off steadily and the money grows fast. If it's close to the leader, the money never takes off, and the keep gets counted exactly instead.</p>
+<p>How much to bet each time? Like the classic advice for betting on an edge (the <em>Kelly criterion</em>), it bets more when the draws so far suggest a big edge and less when they're noisy. It also never bets so much that one bad draw could halve its money.</p>
 <figure>
 <div class="ctrl">
- <label>True gap below threshold <input type="range" id="gap" min="0" max="10" step="0.5" value="4"> <span class="out" id="gapv">4.0 pts</span></label>
+ <label>How much worse the keep is <input type="range" id="gap" min="0" max="10" step="0.5" value="4"> <span class="out" id="gapv">4.0 points</span></label>
  <button class="btn" id="rerun" type="button">Run again</button>
  <span class="out" id="betstat"></span>
 </div>
 <div class="chart" id="betchart"></div>
-<figcaption><strong>Simulated</strong> runs of the betting test with the bet size above: 12 independent runs, \(\theta = 0.6\), draws from a Beta distribution with mean \(\theta-\text{gap}\) and standard deviation about 0.11, close to the solver's typical spread (not real solver data). The dashed line is \(1/\delta=10^9\). A run that crosses it proves the keep is worse. At a gap of 0 the hypothesis is true and the capital should stay low.</figcaption>
+<figcaption><strong>Simulated</strong> (not real solver data): 12 runs of the betting game, each line one run, showing its money on a log scale. The draws come from a made-up distribution with roughly the spread the solver sees. A dot marks a run reaching $10⁹, where the keep is ruled out. Slide to 0 and the keep is as good as the leader: the money should almost never take off. The bigger the gap, the sooner the proof arrives.</figcaption>
 </figure>
-<p>The previous version used an empirical-Bernstein confidence bound and needed about <strong>7× more samples</strong> for the same \(\delta\). Its \(\tfrac{7\ln(1/\delta)}{3n}\) term dominates at small \(n\). In 922 checks of certified bounds against exact values there were no violations, and on every test opening it reproduced the fully exact answer: the same keep and the same value to the last digit.</p>
+<p>The guarantee adds up simply: if 50 keeps are ruled out this way, the chance that <em>any</em> of them was wrongly ruled out is at most 50 in a billion. The keep the solver finally picks always has its value counted exactly. In 922 checks against exact values the certified bounds were never wrong, and on every test hand this "certified" mode gave the same pick and the same win chance, to the last digit, as the full count, in a few seconds instead of several minutes.</p>
+</div>
+<div data-tab="The maths">
+<p>Let \(x_1,x_2,\dots\in[0,1]\) be the exact \(V_1\) values of independent random draws for keep \(K\), drawn conditional on no immediate win. We test \(H_0:\ \mathbb E[x]\ge\theta\), where \(\theta=(\text{best}-p_0)/(1-p_0)\) is the level that would make \(K\) as good as the incumbent. The bettor's capital is</p>
+\[ \mathcal K_n \;=\; \prod_{i=1}^{n}\big(1+\lambda_i(\theta - x_i)\big),\qquad \lambda_i\ \text{chosen from } x_1,\dots,x_{i-1}. \]
+<p>Under \(H_0\), \(\mathbb E[1+\lambda_i(\theta-x_i)\mid\mathcal F_{i-1}]\le1\), so \((\mathcal K_n)\) is a non-negative <strong>supermartingale</strong>. <strong>Ville's inequality</strong> gives</p>
+\[ \Pr_{H_0}\Big(\sup_{n\ge0}\ \mathcal K_n \ \ge\ 1/\delta\Big)\ \le\ \delta, \]
+<p>valid at any stopping time ("anytime-valid"). The solver uses \(\delta=10^{-9}\), and a union bound over pruned keeps gives P(wrong answer) \(\le\) (#pruned)\(\cdot\delta\). The bet is a plug-in growth-rate-optimal fraction, clipped so that each factor is \(\ge\tfrac12\):</p>
+\[ \lambda_i=\operatorname{clip}\!\left(\frac{g}{\hat\sigma^2+g^2},\ 0,\ \frac{0.5}{1-\theta}\right),\qquad g=\theta-\hat\mu_{i-1}, \]
+<p>with running mean and variance started from a prior pseudo-observation \((\mu=\theta,\ \sigma^2=0.25)\). Up to 1,024 samples run on one core, then up to 131,072 in parallel batches, with \(\lambda\) fixed within a batch so that it stays predictable. Each sample has its own seeded stream, so results don't depend on the thread count. This method (Waudby-Smith &amp; Ramdas) needed about 7× fewer samples than the empirical-Bernstein bound it replaced, whose \(\tfrac{7\ln(1/\delta)}{3n}\) term dominates at small \(n\).</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind paper">paper</span><a href="https://arxiv.org/abs/2010.09686">Waudby-Smith &amp; Ramdas, "Estimating means of bounded random variables by betting"</a><span class="d">The method the solver uses. The introduction is readable without the proofs.</span></li>
+ <li><span class="kind paper">paper</span><a href="https://arxiv.org/abs/2210.01948">Ramdas et al., "Game-theoretic statistics and safe anytime-valid inference"</a><span class="d">A survey of the whole "statistics as betting" idea.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Ville%27s_inequality">Ville's inequality</a><span class="d">The "you can't get rich in a fair game" guarantee.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Martingale_(probability_theory)">Martingale</a><span class="d">The maths of fair games, where your expected fortune never changes.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Kelly_criterion">Kelly criterion</a><span class="d">How much to bet when you have an edge: the idea behind the bet size.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Sequential_analysis">Sequential analysis</a><span class="d">Statistics where you decide after each sample whether to stop.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ 6 RACING ============ -->
 <section class="panel" id="racing">
-<h2><span class="n">6</span>Three and four discards: racing and variance reduction</h2>
-<p>An exact 3-discard answer would need an exact 2-discard solve for each of the ~\(10^5\)–\(10^6\) possible first draws: days per keep. So with \(d\ge3\) the solver switches to estimation, framed as a <strong>best-arm identification</strong> problem. Each keep is a slot-machine arm, and one pull is one random draw followed by the solver's own play with one discard fewer (recursively, down to the exact \(V_1\)). The goal is to find the best arm with as few pulls as possible, and to report an honest estimate of its value.</p>
+<h2><span class="n">6</span>Three and four discards: tournaments of keeps</h2>
+<p class="lead">With three discards even the tricks above aren't enough: an exact answer would take days per hand. So the solver switches from counting to well-designed experiments, run as a tournament.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<h3>Testing a keep = playing it on random seeds</h3>
+<p>To test a keep, the solver deals a random draw, then plays the rest of the round itself (with one discard fewer, using the same method one level down, until the last discard, which is counted exactly), and notes the win chance. Repeat on many random draws and average. Each test is like playing the keep on a fresh seed. With enough seeds the average settles near the true value.</p>
 
-<h3>Shortlist, then Sequential Halving</h3>
-<p>A cheap proxy, \(P(K\cup Y\text{ wins})\) for \(m+5\) random cards \(Y\), keeps the 16 most promising keeps. <strong>Sequential Halving</strong> (Karnin, Koren &amp; Somekh, 2013) then splits the time into \(\lceil\log_2 16\rceil = 4\) rounds. Each round samples all surviving keeps equally and drops the worse half by mean.</p>
+<h3>A bracket instead of a round-robin</h3>
+<p>Testing all 218 keeps thoroughly would waste most of the time on hopeless ones. So the solver runs a tournament:</p>
+<ol class="steps">
+<li><strong>Qualifiers.</strong> A quick estimate (the clairvoyant chance from section 4) picks the 16 most promising keeps.</li>
+<li><strong>Knockout rounds.</strong> The time is split into 4 rounds. In each round every surviving keep is tested on the same number of seeds, and the worse half is knocked out: 16 → 8 → 4 → 2 → 1. This is called <em>Sequential Halving</em>.</li>
+<li><strong>Early finish.</strong> After each batch, any keep that is clearly behind the leader is dropped. As soon as every remaining rival is either clearly worse or within 0.1 points of the leader (too close to matter), the tournament ends. That's why most answers arrive in well under 2 seconds.</li>
+</ol>
 
+<h3>Same seeds for everyone</h3>
+<p>Balatro players know that comparing two strategies on different seeds is unfair: one might just get a luckier deck. The solver tests every keep <strong>on the same seeds</strong>. A deck that is lucky for one keep tends to be lucky for the others too, so that luck cancels out when the keeps are compared. Far fewer seeds are needed to tell two keeps apart.</p>
+
+<h3>Adjusting for luck</h3>
+<p>Two more tricks remove luck from each test:</p>
+<ul>
+<li><strong>Skip the draws you already understand.</strong> The chance that the very next draw wins outright can be counted exactly. So the solver only simulates the draws that <em>don't</em> win immediately, and adds the counted part back in. The coin-flip of "did I hit immediately?" no longer adds noise.</li>
+<li><strong>Measure the luck and subtract it.</strong> For each test draw, the solver also computes a cheap "luck score": how good that draw looked, measured by a quick count whose average over all draws is known exactly. If a draw's luck score was above average, its result is nudged down a little, and vice versa. On average the nudges cancel, so the answer stays honest, but the noise drops by 2–3×. Statisticians call this a <em>control variate</em>.</li>
+</ul>
+
+<div class="box tip-box"><b>The winner's curse</b>The keep that wins a tournament is partly the keep that got the luckiest seeds, so its tournament score is too high (by 0.4–0.9 points, measured). The same thing happens when you pick the best of several runs and expect it to repeat. So after the tournament, the winning keep is <strong>re-tested on fresh seeds</strong> it has never seen. That fresh number is what the overlay shows. It is honest on average, and if anything slightly modest, since the solver's own later choices are also estimates.</div>
+
+<h3>Making each test cheaper</h3>
+<p>About 80% of the time goes into the exact counting at the bottom of each test, so every speed-up there means more seeds per second. The tests run on all 14 processor cores at once. The helper processes are started once per solve and keep their memory tables warm between batches. That alone gave 16× more tests per second with two discards, compared with starting fresh helpers for every batch.</p>
+</div>
+<div data-tab="The maths">
+<p>Each keep is an arm of a <strong>best-arm identification</strong> problem. A pull is one draw \(X\) followed by the solver's own recursive policy, giving \(v\in[0,1]\).</p>
+<h3>Sequential Halving</h3>
+<p>Karnin, Koren &amp; Somekh (2013): with \(A=16\) arms and budget \(T\), run \(\lceil\log_2A\rceil\) rounds of equal time, sample the survivors uniformly, and keep the better half by mean.</p>
 <h3>Common random numbers</h3>
-<p>All keeps are evaluated on the <em>same</em> shuffles of the deck. What decides the race is the difference between two keeps, and</p>
-\[ \operatorname{Var}(\bar v_a-\bar v_b)=\tfrac1n\big(\operatorname{Var}v_a+\operatorname{Var}v_b-2\operatorname{Cov}(v_a,v_b)\big). \]
-<p>Shared draws make the covariance large and positive: a lucky deck is lucky for both keeps.</p>
-
-<h3>Conditioning out the easy part</h3>
-<p>Let \(p_0\) be the exact probability that the first draw wins immediately; it is cheap to compute. Then \(\text{value}=p_0+(1-p_0)\,\mathbb E[v\mid\text{no immediate win}]\). The solver samples only non-winning draws, which removes the variance of the win/no-win coin flip entirely.</p>
-
+\[ \operatorname{Var}(\bar v_a-\bar v_b)=\tfrac1n\big(\operatorname{Var}v_a+\operatorname{Var}v_b-2\operatorname{Cov}(v_a,v_b)\big), \]
+<p>and shared draws make \(\operatorname{Cov}(v_a,v_b)\) large and positive.</p>
+<h3>Conditioning</h3>
+<p>\(\text{value}=p_0+(1-p_0)\,\mathbb E[v\mid\text{no immediate win}]\), with \(p_0\) exact. Only non-winning draws are sampled, by rejection.</p>
 <h3>Control variates</h3>
-<p>Each sample \(v\) also returns a cheap, correlated number \(c\): the probability that the hand right after the draw would win with \(m'\) more random cards. Its exact mean \(\mathbb E[c]=P(K, m+m')\) is a single DP call. The adjusted sample</p>
-\[ \tilde v = v-\beta\,(c-\mathbb E[c]),\qquad \beta^*=\frac{\operatorname{Cov}(v,c)}{\operatorname{Var}(c)},\qquad \operatorname{Var}(\tilde v)=(1-\rho^2)\operatorname{Var}(v) \]
-<p>has the same mean and less variance. \(\beta\) is fitted once across all keeps and refitted after every batch. With correlation \(\rho\approx0.84\), the variance of the paired differences fell 2.6–2.8× at \(d=2\) and 1.85× at \(d=3\). At \(d=2\) the control is an exact count from a single scan over the edges, 50× cheaper than the DP.</p>
-
-<h3>Stopping early, honestly</h3>
-<p>After each batch, a rival keep is dropped when its paired difference to the leader satisfies \(\bar\Delta+2.5\,\widehat{\mathrm{SE}}<0\). The race stops when every remaining rival is either clearly worse or within an <em>indifference zone</em> of 0.1 percentage points, where the choice no longer matters. Most 3-discard solves end in 0.1–1.5 s; the 5 s budget is only a cap.</p>
-<div class="box"><b>The winner's curse, and re-scoring</b>The leader of a race is, partly, the keep whose samples came out luckiest, so its in-sample mean is biased upward (measured at 0.4–0.9 points). After the race the chosen keep is <strong>re-scored on fresh draws</strong> with independent seeds. The resulting value is an unbiased estimate of the policy actually played. That policy is itself approximate, so in expectation the displayed number is a slight <em>under</em>-estimate of the true optimum, never an over-estimate. This is the percentage and ± that the overlay shows.</div>
-
-<h3>Engineering that turns into samples</h3>
-<p>About 80% of the time goes to the exact \(V_1\) leaves, so every kernel speed-up buys more samples. The top level forks a <strong>persistent worker pool</strong> once per solve, so the memo tables stay warm between batches. The old code forked fresh workers for every batch, and the new pool gives 16× more leaf evaluations per second at \(d=2\). Work is handed out dynamically, so the slower efficiency cores don't hold up each round.</p>
+<p>Alongside each \(v\), the sample returns \(c=P(K\cup X\text{ wins with } m'\text{ more cards})\), whose mean \(\mathbb E[c]=P(K,m+m')\) is one exact DP call:</p>
+\[ \tilde v = v-\beta\,(c-\mathbb E[c]),\qquad \beta^*=\frac{\operatorname{Cov}(v,c)}{\operatorname{Var}(c)},\qquad \operatorname{Var}(\tilde v)=(1-\rho^2)\operatorname{Var}(v). \]
+<p>\(\beta\) is one pooled within-keep fit, refitted after every batch. Measured with \(\rho\approx0.84\): the variance of paired differences fell 2.6–2.8× at \(d=2\) and 1.85× at \(d=3\). At \(d=2\) the control is an exact edge-scan count, 50× cheaper than the DP.</p>
+<h3>Stopping and re-scoring</h3>
+<p>A rival is dropped when \(\bar\Delta+2.5\,\widehat{\mathrm{SE}}(\bar\Delta)<0\). The race stops when every rival is dropped or within \(\varepsilon=0.001\) (an indifference zone), after at least 16 samples. The chosen keep is then re-scored on independent draws. That gives an unbiased estimate of the value of the policy actually played, which in expectation is a lower bound on the optimum.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Multi-armed_bandit">Multi-armed bandit</a><span class="d">The "which slot machine pays best?" problem that the tournament solves.</span></li>
+ <li><span class="kind paper">paper</span><a href="https://proceedings.mlr.press/v28/karnin13.html">Karnin, Koren &amp; Somekh, "Almost optimal exploration in multi-armed bandits"</a><span class="d">The paper that introduced Sequential Halving.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Variance_reduction">Variance reduction</a><span class="d">An overview of tricks for getting more accurate simulations, including common random numbers ("same seeds").</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Control_variates">Control variates</a><span class="d">The "measure the luck and subtract it" trick.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Winner%27s_curse">Winner's curse</a><span class="d">Why the best-looking option is usually a bit worse than it looks.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Law_of_large_numbers">Law of large numbers</a><span class="d">Why averaging many seeds settles on the true value.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ RESULTS ============ -->
 <section class="panel" id="results">
 <h2>Results</h2>
-<h3>Exact answers, Standard deck, 2 discards</h3>
-<p>The highlighted cards are the optimal keep. These are three of the nine reference openings that were solved fully exhaustively and then reproduced by the certified mode:</p>
+<p class="lead">What the solver actually says, how often you can win, and how fast it is.</p>
+<div class="tabs">
+<div data-tab="Best plays">
+<p>Three of the nine test hands that were solved completely, by counting every draw. The highlighted cards are the best keep with 2 discards. The percentage is the exact chance of clearing the blind from there, playing perfectly.</p>
 <div class="hands" id="exact"></div>
-<p class="small mute">The first one is counter-intuitive: the best play throws away a pair of threes and five cards in total, keeping three high cards that work towards a Q-high-or-better straight or a flush.</p>
-
-<h3>How often can you win at all?</h3>
-<p>100 random deals per deck, each solved with the overlay's settings. Each point is the mean of the re-scored, unbiased win probabilities. Deals that already hold a winner count as 1.</p>
+<p>The first hand is surprising. The best play throws away the pair of 3s, five cards in total, and keeps 9♠ J♦ K♦, which work toward a 9–K straight. A pair of 3s only helps through quads or a full house with three 10s or better (3-3-3 plus any pair is worth too few chips), and both are less likely. The second hand shows why the solver can't rely on rules of thumb: its best keep ranks only 13th by "chance to win on the very next draw".</p>
+</div>
+<div data-tab="Win rate by deck">
+<p>100 random deals per deck, each played with the overlay's advice. Each point is the average chance to clear the Small Blind with the first hand. Deals that are already winners count as 100%.</p>
 <figure>
 <div class="legend"><span><i style="background:var(--mult)"></i>2 discards</span><span><i style="background:var(--chips)"></i>3 discards</span></div>
 <div class="chart" id="deckchart"></div>
-<figcaption>Mean P(clear the Small Blind) over the same 100 deals per deck. Hover a point for its 95% confidence interval and worst deal. A third discard is worth 16.9 points on Standard and 19.3 on Abandoned, but under 5 on decks that already almost always win. With 4 discards (Red deck), Standard reaches 94.9%. As a check, following the advice in 160 real played rounds won 142 (88.8% ± 2.5).</figcaption>
+<figcaption>Hover a point for its 95% confidence interval (the range the true average very likely lies in) and the worst deal in the sample. A third discard is worth 16.9 points on Standard and 19.3 on Abandoned, but under 5 on decks that win almost always anyway. With 4 discards (Red deck), Standard reaches 94.9%. As a real-world check, following the advice in 160 actual Standard rounds won 142 (88.8% ± 2.5).</figcaption>
 <details><summary>Table view</summary><div class="scroll" id="decktable"></div></details>
 </figure>
-
-<h3>Speed</h3>
-<p>Benchmarked as <em>combined time</em>: the total solver time over a whole round played by following the advice (re-solving after each discard). Accuracy is measured as regret against a 20-second reference, on the same states.</p>
+</div>
+<div data-tab="Speed">
+<p>The speed that matters in play is <em>how long you wait over a whole round</em>, since you ask again after every discard. The latest version was compared against the earlier setting and against a slow 20-second reference, on the same situations. "Regret" is how many points of win chance a setting gives up compared with the reference (smaller is better).</p>
 <div class="scroll"><table>
-<thead><tr><th>Setting</th><th class="num">3 discards: s / round</th><th class="num">regret (pts / round)</th><th class="num">4 discards: s / round</th><th class="num">regret</th></tr></thead>
+<thead><tr><th>Setting</th><th class="num">3 discards: seconds per round</th><th class="num">regret (points)</th><th class="num">4 discards: seconds per round</th><th class="num">regret</th></tr></thead>
 <tbody>
-<tr><td>Reference (20 s per solve)</td><td class="num">24.0</td><td class="num">0</td><td class="num">31.1</td><td class="num">0</td></tr>
-<tr><td>Before: fixed 5 s per solve</td><td class="num">6.18</td><td class="num">0.003</td><td class="num">7.58</td><td class="num">0.203</td></tr>
-<tr class="hl"><td>Now: pool + control variates + adaptive stop</td><td class="num">0.90</td><td class="num">0.021</td><td class="num">4.52</td><td class="num">−0.004</td></tr>
+<tr><td>Reference (20 s per answer)</td><td class="num">24.0</td><td class="num">0</td><td class="num">31.1</td><td class="num">0</td></tr>
+<tr><td>Before: fixed 5 s per answer</td><td class="num">6.18</td><td class="num">0.003</td><td class="num">7.58</td><td class="num">0.203</td></tr>
+<tr class="hl"><td>Now: warm helpers + luck adjustment + early finish</td><td class="num">0.90</td><td class="num">0.021</td><td class="num">4.52</td><td class="num">−0.004</td></tr>
 </tbody></table></div>
-<p class="small mute">6.9× less time at 3 discards, 1.7× at 4 discards, where the regret also fell to about zero. Differences under ~0.03 points per round are within the measurement noise. Checking each piece by switching it off: removing any one of them costs 1.6–5.5× the time at 3 discards, or worse picks at 4.</p>
-
-<h3>How it was validated</h3>
+<p>So about 7× less waiting with 3 discards and 1.7× less with 4, where the picks also got better. Differences under about 0.03 points per round are within the measurement noise. Switching off any one of the three improvements made it 1.6–5.5× slower at 3 discards, or gave worse picks at 4.</p>
+</div>
+<div data-tab="How it was checked">
 <ul>
-<li>The DP, a direct independent-set counter and inclusion–exclusion agree on ~60,000 random keeps across four decks, plus 30,000 Painted and 3,000 Checkered keeps.</li>
-<li>A golden regression suite covers every mode. After any code change, the outputs must match it byte for byte. Speed-ups that are meant to be exact are required to reproduce values to the last bit.</li>
-<li>Exact values are always compared across a tuning knob's settings. That is how a 64-bit key overflow, which silently changed one value from 0.5261 to 0.5183, was caught.</li>
+<li>Three completely different ways of counting (the rank-by-rank count, a direct search over winning cores, and the split-by-suit formula) agree on about 93,000 random situations across all decks.</li>
+<li>A fixed set of reference answers covers every mode. After any change, the solver must reproduce them byte for byte. Speed-ups that are meant to be exact must give identical win chances to the last digit.</li>
+<li>Exact values are always compared across a setting's different values. That is how one bug was caught: a memory key that silently overflowed, changing one answer from 52.61% to 51.83%.</li>
 </ul>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Confidence_interval">Confidence interval</a><span class="d">What the "95% CI" range in the chart means.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Standard_error">Standard error</a><span class="d">What the ± after each overlay percentage means.</span></li>
+</ul>
+</div>
+</div>
 </section>
 
 <!-- ============ FAILED ============ -->
 <section class="panel" id="failed">
 <h2>What didn't work</h2>
-<p>Some of the ideas that were measured and dropped are mathematically interesting:</p>
+<p class="lead">Plenty of good-sounding ideas were tried, measured and dropped. A few of them:</p>
 <div class="two">
-<div class="box"><b>Information-relaxation bound</b>Brown, Smith &amp; Sun (2010): an upper bound from letting a "clairvoyant" see the deck order, minus a zero-mean penalty for using that information. It is valid but loose: 0.72 against an exact 0.597. Taking the max over ~200 keeps picks out the luckiest one, and a penalty that cancels that would need near-exact action values.</div>
-<div class="box"><b>Star1/Star2 cutoffs</b>Pruning from expectimax search in backgammon-style games. Rejected on arithmetic: with a per-draw bound of 1, a keep trailing by 1.75 points at value 0.6 can only be cut after 95.6% of its draws, saving under 1% overall.</div>
-<div class="box"><b>Stratified sampling</b>Stratifying by suit counts and rank pattern explains at most 28% of the variance (median). That is at most a 1.4× variance cut, on a part of the run that takes under 3% of the time.</div>
-<div class="box"><b>Multifidelity control variates</b>Using a cheap one-discard-shorter value with an <em>estimated</em> mean (approximate control variates) gave correlation 0.9 and a 3–5.6× variance cut. It still made the solve slower: at 4 discards the races end on near-ties, not on noise.</div>
+<div class="box"><b>Letting a clairvoyant set the bar</b>Imagine a player who sees the whole deck order, then charge them for that knowledge, and use their score as an upper limit. It's a real technique (Brown, Smith &amp; Sun, 2010) and it gives a valid limit, but a loose one: 72% when the true answer was 59.7%. Too loose to rule anything out.</div>
+<div class="box"><b>Cutting off draws early</b>A pruning trick from backgammon programs stops checking a keep's draws once it can no longer catch up. The arithmetic killed it: a keep behind by under 2 points can only be cut after 95% of its draws are checked, which saves under 1% overall.</div>
+<div class="box"><b>Grouping draws by type</b>Sorting draws into groups (by suit counts or rank patterns) and sampling each group separately sounded promising. The groups explained too little of the luck, at most a 1.4× gain, on a part of the run that takes under 3% of the time.</div>
+<div class="box"><b>A second luck score</b>A second, slower-to-compute luck score did cut the noise by 3–5×. The solver still got slower: with 4 discards the tournaments end on near-ties, not on noise, so less noise didn't help.</div>
 </div>
+<ul class="links" style="margin-top:12px">
+ <li><span class="kind paper">paper</span><a href="https://doi.org/10.1287/opre.1090.0796">Brown, Smith &amp; Sun, "Information relaxations and duality in stochastic dynamic programs"</a><span class="d">The clairvoyant-bound technique (Operations Research, 2010).</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Expectiminimax">Expectiminimax</a><span class="d">Search with chance nodes, the family that the backgammon pruning tricks (Star1/Star2) come from.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Stratified_sampling">Stratified sampling</a><span class="d">The "grouping draws by type" idea.</span></li>
+</ul>
 </section>
 
 <p class="foot">Unofficial fan project, not affiliated with LocalThunk or Playstack. No game files are used on this page; the overlay loads the game's sprites from the player's own install at runtime. Measurements are from an Apple M4 Pro (14 cores).</p>
@@ -350,16 +611,32 @@ V_d(H,R)=\begin{cases}1 & \text{if } H \text{ already wins},\\[2pt]
 
 <script>
 {
+// ---------- tabs: each .tabs holds panels with data-tab="Label"; build an accessible tablist ----------
+let tid=0;
+document.querySelectorAll('.tabs').forEach(box=>{
+ const panels=[...box.children].filter(p=>p.dataset.tab);
+ const list=document.createElement('div');list.className='tablist';list.setAttribute('role','tablist');
+ const sec=box.closest('section');list.setAttribute('aria-label',(sec&&sec.querySelector('h2')?sec.querySelector('h2').textContent:'Section')+' views');
+ const btns=panels.map((p,i)=>{const n=++tid,b=document.createElement('button');b.type='button';b.id='tab'+n;p.id='panel'+n;
+  b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);b.textContent=p.dataset.tab;
+  p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;list.appendChild(b);return b});
+ const sel=i=>btns.forEach((b,j)=>{const on=i===j;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[j].hidden=!on});
+ btns.forEach((b,i)=>{b.addEventListener('click',()=>sel(i));b.addEventListener('keydown',e=>{
+  let k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:btns.length-1}[e.key];if(k===undefined)return;e.preventDefault();
+  k=(k+btns.length)%btns.length;sel(k);btns[k].focus()})});
+ box.insertBefore(list,panels[0]);sel(0);
+});
+
 // ---------- cards ----------
 const SUIT={S:'♠',H:'♥',C:'♣',D:'♦'};
 const card=(t,keep)=>{const r=t.slice(0,-1).replace('T','10'),s=t.slice(-1);return `<span class="c${'HD'.includes(s)?' r':''}${keep?' k':''}">${r}${SUIT[s]}</span>`};
 const EX=[
- ['3H 3C 4S 6S 8H 9S JD KD','9S JD KD',59.7,'1st by p₀'],
- ['3C 6C 8C 8D 9S JS JH QH','9S JS JH QH',65.4,'13th by p₀'],
- ['6S 8H TC TD JS QD KS KH','TD JS QD KS',86.0,'1st by p₀'],
+ ['3H 3C 4S 6S 8H 9S JD KD','9S JD KD',59.7,'1st'],
+ ['3C 6C 8C 8D 9S JS JH QH','9S JS JH QH',65.4,'13th'],
+ ['6S 8H TC TD JS QD KS KH','TD JS QD KS',86.0,'1st'],
 ];
 document.getElementById('exact').innerHTML=EX.map(([h,k,v,r])=>{const ks=new Set(k.split(' '));
- return `<div><span class="hand" role="img" aria-label="Hand ${h}; keep ${k}">${h.split(' ').map(t=>card(t,ks.has(t))).join('')}</span><span class="v">${v.toFixed(1)}%<small>exact · keep was ${r}</small></span></div>`}).join('');
+ return `<div><span class="hand" role="img" aria-label="Hand ${h}; keep ${k}">${h.split(' ').map(t=>card(t,ks.has(t))).join('')}</span><span class="v">${v.toFixed(1)}%<small>exact · ${r} by next-draw chance</small></span></div>`}).join('');
 
 // ---------- shared chart helpers ----------
 const NS='http://www.w3.org/2000/svg';
@@ -378,17 +655,17 @@ const DECKS=[ // name, d2 mean, d2 CI, d2 worst, d3 mean, d3 CI, d3 worst
  const box=document.getElementById('deckchart'),tip=tipFor(box);
  const W=720,L=96,Rm=52,T=8,row=40,H=T+row*DECKS.length+28,x0=60,x1=100;
  const X=v=>L+(v-x0)/(x1-x0)*(W-L-Rm);
- const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Mean win probability per deck with 2 and 3 discards'},box);
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Average win chance per deck with 2 and 3 discards'},box);
  for(let v=60;v<=100;v+=10){el('line',{x1:X(v),x2:X(v),y1:T,y2:H-24,stroke:'#3a4b5c','stroke-width':1},svg);el('text',{x:X(v),y:H-8,'text-anchor':'middle'},svg).textContent=v+'%'}
  const surf='#2a3a49';
  DECKS.forEach(([n,a,ac,aw,b,bc,bw],i)=>{
   const y=T+row*i+row/2;
   el('text',{x:L-12,y:y+4,'text-anchor':'end',class:'lab'},svg).textContent=n;
   el('line',{x1:X(a),x2:X(b),y1:y,y2:y,stroke:'#8193a5','stroke-width':2,'stroke-linecap':'round'},svg);
-  [[a,ac,aw,'var(--mult)','2 discards'],[b,bc,bw,'var(--chips)','3 discards']].forEach(([v,ci,w,col,lab],j)=>{
+  [[a,ac,aw,'var(--mult)','2 discards'],[b,bc,bw,'var(--chips)','3 discards']].forEach(([v,ci,w,col,lab])=>{
    el('circle',{cx:X(v),cy:y,r:6,fill:col,stroke:surf,'stroke-width':2},svg);
-   const hit=el('circle',{cx:X(v),cy:y,r:14,fill:'transparent',style:'cursor:default'},svg);
-   const html=`<b>${n}</b>, ${lab}<br>mean ${v.toFixed(1)}% (95% CI ${ci}%)<br>worst deal ${w}%`;
+   const hit=el('circle',{cx:X(v),cy:y,r:14,fill:'transparent'},svg);
+   const html=`<b>${n}</b>, ${lab}<br>average ${v.toFixed(1)}% (95% CI ${ci}%)<br>worst deal ${w}%`;
    hit.addEventListener('pointerenter',()=>{const s=box.clientWidth/W;tip.show(html,X(v)*s,y*s)});
    hit.addEventListener('pointerleave',tip.hide);
   });
@@ -401,7 +678,6 @@ const DECKS=[ // name, d2 mean, d2 CI, d2 worst, d3 mean, d3 CI, d3 worst
 
 // ---------- betting test simulation ----------
 {
- // Marsaglia–Tsang gamma, for Beta draws
  const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const gam=a=>{if(a<1)return gam(a+1)*Math.pow(Math.random(),1/a);const d=a-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{x=rn();v=1+c*x}while(v<=0);v=v*v*v;const u=Math.random();if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}};
  const beta=(m,k)=>{const a=gam(m*k),b=gam((1-m)*k);return a/(a+b)};
@@ -413,22 +689,23 @@ const DECKS=[ // name, d2 mean, d2 CI, d2 worst, d3 mean, d3 CI, d3 worst
    const nm=(mu*n+x)/(n+1);s2=(s2*n+(x-mu)*(x-nm))/(n+1);mu=nm;n++}
   return{out,hit}};
  const box=document.getElementById('betchart'),gap=document.getElementById('gap'),gv=document.getElementById('gapv'),st=document.getElementById('betstat');
- const W=720,Hh=280,L=44,R=16,T=10,B=30,ymin=-3,ymax=11;
+ const W=720,Hh=280,L=48,R=16,T=10,B=30,ymin=-3,ymax=11;
  const X=i=>L+i/N*(W-L-R),Y=v=>T+(ymax-Math.max(ymin,Math.min(ymax,v)))/(ymax-ymin)*(Hh-T-B);
+ const LBL={'-3':'$0.001',0:'$1',3:'$1,000',6:'$1M',9:'$1B'};
  const draw=()=>{
-  const g=gap.value/100;gv.textContent=(+gap.value).toFixed(1)+' pts';
-  box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${Hh}`,role:'img','aria-label':'Log capital of simulated betting tests against sample count'},box);
-  for(let v=-3;v<=9;v+=3){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'#3a4b5c','stroke-width':1},svg);el('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent={'-3':'10⁻³',0:'1',3:'10³',6:'10⁶',9:'10⁹'}[v]}
+  const g=gap.value/100;gv.textContent=(+gap.value).toFixed(1)+' points';
+  box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${Hh}`,role:'img','aria-label':'Money in simulated betting games against number of draws'},box);
+  for(let v=-3;v<=9;v+=3){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'#3a4b5c','stroke-width':1},svg);el('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=LBL[v]}
   for(let i=0;i<=N;i+=256)el('text',{x:X(i),y:Hh-8,'text-anchor':'middle'},svg).textContent=i;
-  el('text',{x:W-R,y:Hh-8,'text-anchor':'end'},svg).textContent='samples →';
+  el('text',{x:W-R,y:Hh-8,'text-anchor':'end'},svg).textContent='draws →';
   el('line',{x1:L,x2:W-R,y1:Y(LOGT),y2:Y(LOGT),stroke:'#b5c3cf','stroke-width':1.5,'stroke-dasharray':'6 4'},svg);
-  el('text',{x:L+6,y:Y(LOGT)-6,fill:'#b5c3cf'},svg).textContent='1/δ = 10⁹: prune';
+  el('text',{x:L+6,y:Y(LOGT)-6,fill:'#b5c3cf'},svg).textContent='$1 billion: keep ruled out';
   const hits=[];
   for(let r=0;r<RUNS;r++){const {out,hit}=run(g);if(hit)hits.push(hit);
    el('polyline',{points:out.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' '),fill:'none',stroke:'var(--chips)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round',opacity:.75},svg);
    if(hit)el('circle',{cx:X(hit),cy:Y(LOGT),r:4,fill:'var(--chips)',stroke:'#2a3a49','stroke-width':2},svg)}
   hits.sort((a,b)=>a-b);
-  st.textContent=hits.length?`${hits.length} of ${RUNS} runs pruned within ${N} samples; median ${hits[Math.floor(hits.length/2)]} samples`:`0 of ${RUNS} runs pruned within ${N} samples`;
+  st.textContent=hits.length?`${hits.length} of ${RUNS} runs ruled the keep out; median ${hits[Math.floor(hits.length/2)]} draws`:`0 of ${RUNS} runs ruled the keep out within ${N} draws`;
  };
  gap.addEventListener('input',draw);document.getElementById('rerun').addEventListener('click',draw);draw();
 }
