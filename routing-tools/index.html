@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning a whole Balatro run</title>
+<meta name="description" content="Programs that look for the best possible run on one known Balatro seed: what they do, in plain words, with the details one tab away.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<style>
+/* Same design, voice and tabs as balatro-solver/. */
+:root{color-scheme:dark;--chips:#1f9cff;--mult:#fe5f55;--ink:#f3f1ea;--mute:#b5c3cf;--panel:#2a3a49;--panel2:#22303d;--edge:#121b24;--gold:#f6c453;--card:#f6f1e6;--grid:#3a4b5c;--px:"Jersey 10",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#141d27}
+html{scroll-padding-top:12px}
+body{margin:0;color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.swirl{position:fixed;inset:-30%;z-index:-1;background:radial-gradient(40% 35% at 30% 30%,#5b3474dd,transparent 70%),radial-gradient(45% 40% at 72% 62%,#1d6a72dd,transparent 70%),radial-gradient(30% 30% at 60% 20%,#7a3a4acc,transparent 70%),conic-gradient(from 0deg,#17222e,#1d2c3a,#1a2433,#17222e)}
+@media(prefers-reduced-motion:no-preference){.swirl{animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,12px) 40px}
+.panel{background:var(--panel);border:3px solid var(--edge);border-radius:14px;box-shadow:0 6px 0 #0b1118;padding:clamp(16px,2.8vw,28px);margin-bottom:22px}
+h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1;margin:0 0 .45em;text-wrap:balance;text-shadow:0 3px 0 #0b1118}
+h1{font-size:clamp(44px,7vw,68px)}h2{font-size:clamp(30px,4vw,38px)}h3{font-size:25px;color:var(--gold);margin-top:1.2em}
+h2 .n{color:var(--gold);margin-right:10px}
+p,li{max-width:72ch}p{margin:.35em 0 .8em}
+.mute{color:var(--mute)}.small{font-size:14px}
+.one{font-size:clamp(18px,2.2vw,21px);font-weight:600;margin:.2em 0 .6em}
+.lead{font-size:17.5px;margin-bottom:1em}
+a{color:#8ccbff}a:hover{color:#fff}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);border:1px solid var(--edge);border-radius:5px;padding:1px 5px}
+.tag{display:inline-block;background:#f2a541;color:#2a1a05;font:400 20px var(--px);border-radius:8px;padding:0 10px;box-shadow:0 3px 0 #b2741f;text-shadow:none;vertical-align:middle;margin-left:6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;background:var(--panel2);border:2px solid var(--edge);border-radius:8px;padding:4px 10px;font:400 19px/1.1 var(--px);color:var(--ink);text-decoration:none}
+.toc a:hover{border-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 4px}
+.tile{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font:400 40px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.tile span{font-size:14px;color:var(--mute)}
+.box{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;font:400 22px/1 var(--px);color:var(--gold);margin-bottom:6px}
+.box.tip-box{border-color:#6b5a1e;background:#2c2a20}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:8px 0 0;padding:0}
+.gloss div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.gloss dt{font:400 22px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.gloss dd{margin:0}
+/* tabs */
+.tabs{margin-top:6px}
+.tablist{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--edge);margin-bottom:14px}
+.tablist button{font:400 21px/1 var(--px);color:var(--mute);background:var(--panel2);border:3px solid var(--edge);border-bottom:0;border-radius:10px 10px 0 0;padding:9px 14px 7px;margin-bottom:-3px;cursor:pointer;min-height:44px}
+.tablist button:hover{color:var(--ink)}
+.tablist button[aria-selected=true]{color:var(--gold);background:var(--panel);border-bottom:3px solid var(--panel)}
+.tablist button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[role=tabpanel]:focus-visible{outline:2px dashed #ffffff44;outline-offset:6px;border-radius:6px}
+/* learn more */
+.links{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px}
+.links li{background:var(--panel2);border:2px solid var(--edge);border-radius:10px;padding:9px 13px;max-width:none}
+.links a{font-weight:600}
+.links .kind{display:inline-block;font:400 16px/1 var(--px);color:#2a1a05;background:#a9b8c6;border-radius:5px;padding:2px 6px;margin-right:8px;vertical-align:1px}
+.links .kind.paper{background:var(--gold)}.links .kind.tool{background:#8ccbff}
+.links span.d{display:block;font-size:14px;color:var(--mute)}
+/* cards */
+.hand{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.c{display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:34px;height:44px;padding:0 4px;border-radius:6px;background:var(--card);color:#2c3440;box-shadow:0 3px 0 #0009,inset 0 0 0 2px #fff8;font:400 22px/1 var(--px)}
+.c.r{color:#c8322a}.c.dim{opacity:.35}
+.c.k{outline:3px solid var(--gold);outline-offset:1px}
+.c.sm{min-width:28px;height:36px;font-size:19px}
+.ex{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;margin:10px 0}
+.ex .say{font-size:15px;flex:1 1 240px}
+.eq{font:400 26px/1 var(--px);color:var(--gold)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0;counter-reset:s}
+.pipe div{background:var(--panel2);border:3px solid var(--edge);border-radius:12px;padding:10px 12px;font-size:14px;position:relative}
+.pipe b{display:block;font:400 21px/1 var(--px);color:var(--gold);margin-bottom:4px}
+.pipe b::before{counter-increment:s;content:counter(s) ". ";color:var(--mute)}
+@media(max-width:820px){.pipe{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.pipe{grid-template-columns:1fr}}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 4px;width:100%;font-size:14px}
+th{font:400 19px/1 var(--px);color:var(--gold);text-align:left;padding:4px 10px;white-space:nowrap}
+td{background:var(--panel2);padding:7px 10px;border-top:2px solid var(--edge);border-bottom:2px solid var(--edge)}
+td:first-child{border-left:2px solid var(--edge);border-radius:8px 0 0 8px}td:last-child{border-right:2px solid var(--edge);border-radius:0 8px 8px 0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:#2f3f2e}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+figure{margin:14px 0 6px}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;max-width:72ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px;margin:6px 0 4px}
+.ctrl label{display:inline-flex;gap:8px;align-items:center}
+.ctrl input[type=range]{width:180px;accent-color:var(--chips)}
+button.btn{font:400 20px/1 var(--px);background:var(--gold);color:#2a1a05;border:0;border-radius:8px;padding:7px 14px;box-shadow:0 3px 0 #b2741f;cursor:pointer}
+button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b2741f}
+.out{font-variant-numeric:tabular-nums;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin:.35em 0}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+/* draw order */
+.draw{display:flex;flex-wrap:wrap;gap:14px 22px;margin:10px 0}
+.draw>div>span{display:block;font:400 19px/1 var(--px);color:var(--gold);margin-bottom:8px}
+.draw .hand{gap:7px}
+.draw button.c{border:0;cursor:pointer}
+.draw button.c[aria-pressed=true]{outline:3px solid var(--chips);outline-offset:1px}
+.draw .c.new{outline:3px dashed var(--mult);outline-offset:1px}
+button.btn:disabled{opacity:.4;cursor:default}
+.status{min-height:3.3em;margin:8px 0 0}
+.note{font-size:15px;flex:1 1 240px}
+/* ends of a blind */
+.ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.ends .tile.on{border-color:var(--gold)}
+.ends .tile em{display:block;font:400 21px/1.1 var(--px);color:var(--ink);margin-top:8px;min-height:1.1em}
+@media(max-width:480px){.ends{grid-template-columns:1fr}.ends .tile em{min-height:0}}
+</style></head><body>
+<div class="swirl" aria-hidden="true"></div>
+<div class="wrap">
+
+<!-- ============ HERO ============ -->
+<header class="panel">
+<h1>Planning a whole Balatro run <span class="tag">Routing tools</span></h1>
+<p class="one">If you know the seed, you know every shop, every pack and every draw before you start. So what is the best run that seed allows?</p>
+<p>That's a much bigger question than "which cards do I discard?". A run has 30 blinds and 29 shops, and a Tarot used in Ante 3 changes which cards you hold in Ante 8. This page explains the programs we wrote to answer it for one seed, <strong>W5TE7RN8</strong>, on Plasma Deck and White Stake.</p>
+<p>The best route so far is called <strong>Juggler 142</strong>, after its 142 Cryptids. It has been played in the game from a new run up to the last blind. Its final score, about e9,604, is <strong>calculated, not played</strong>.</p>
+<p>Every section starts <strong>in plain words</strong>. The other tabs go deeper, and you can skip all of them.</p>
+<div class="tiles">
+ <div class="tile"><b>30</b><span>blinds in the route, from Ante 1 Small Blind to the last boss</span></div>
+ <div class="tile"><b>1</b><span>draw order per blind and deck size, whatever is printed on the cards</span></div>
+ <div class="tile"><b>196</b><span>Cryptids, Ectoplasms and Wraiths ready for the last blind</span></div>
+ <div class="tile"><b>e9,604</b><span>calculated score of the last hand: a 1 with about 9,604 zeros</span></div>
+</div>
+<ul class="toc" aria-label="Contents">
+ <li><a href="#words">Words used here</a></li>
+ <li><a href="#seed">1 · A seed is a script</a></li><li><a href="#simulator">2 · The simulator</a></li>
+ <li><a href="#blind">3 · One blind</a></li><li><a href="#decks">4 · Which decks</a></li>
+ <li><a href="#shop">5 · One shop</a></li><li><a href="#last">6 · Perkeo and the last blind</a></li>
+ <li><a href="#together">7 · Putting it together</a></li><li><a href="#mistakes">Mistakes</a></li>
+</ul>
+</header>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="panel" id="words">
+<h2>Words used on this page</h2>
+<dl class="gloss">
+ <div><dt>Route</dt><dd>A full plan for one seed: every hand, discard, purchase and reroll, from the first blind to the last hand.</dd></div>
+ <div><dt>State</dt><dd>Everything that matters at one moment: dollars, levels, jokers, held cards, the deck, and how far each random list has been read.</dd></div>
+ <div><dt>End of a blind, way out of a shop</dt><dd>A state you can be in once that blind or shop is over. Most have more than one worth keeping.</dd></div>
+ <div><dt>Shop pair</dt><dd>The two cards for sale in a shop. One reroll shows the next pair.</dd></div>
+ <div><dt>Proven / tested</dt><dd>"Proven" means nothing better exists under the limits that are printed with it. "Tested" means we looked at some of the options and says how many.</dd></div>
+ <div><dt>Bound</dt><dd>A quick estimate that can only be too good. If even that isn't good enough, the option can go.</dd></div>
+</dl>
+</section>
+
+<!-- ============ 1 SEED ============ -->
+<section class="panel" id="seed">
+<h2><span class="n">1</span>A seed is a script</h2>
+<p class="lead">You can only plan a run ahead if the luck is already decided. In Balatro it is.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>On a set seed, every random event reads the next entry of a fixed list. There's a list for shop jokers in Ante 4, one for Arcana Packs in Ante 4, one for what Wraith makes, one for what Perkeo copies, and so on. You can't change what's on a list. You can only choose which entries you get to, and when.</p>
+<p>The deck works the same way, with one big surprise: <strong>the shuffle only looks at how many cards you have</strong>, not at what they are. Turn a 9 into a King and the King is drawn exactly when the 9 would have been. Add or destroy a card and the draws change.</p>
+<figure>
+<div class="draw" id="draw"></div>
+<div class="ctrl">
+ <button class="btn" type="button" id="king">Turn it into K♥</button>
+ <button class="btn" type="button" id="kill">Destroy it</button>
+ <button class="btn" type="button" id="add">Add a K♥</button>
+ <button class="btn" type="button" id="reset">Reset</button>
+</div>
+<p class="status" id="drawsay" role="status"></p>
+<figcaption>The real draw order of Ante 2 Big Blind on seed W5TE7RN8 with an unchanged 52-card deck and hand size 9. Pick a card, then change or destroy it. A dashed red outline marks every place that shows another card than before. Each button starts from the unchanged deck.</figcaption>
+</figure>
+</div>
+<div data-tab="How it works">
+<p>Each list has a name, and most names include the ante. That has consequences you can plan with:</p>
+<ul>
+<li><strong>An ante you play again goes on where it stopped.</strong> After Hieroglyph or Petroglyph you go back one ante, but its shops don't repeat. You read further down the same lists.</li>
+<li><strong>Each blind shuffles once.</strong> The packs of a shop deal from one more shuffle, made at the cash-out, so opening a second pack in the same shop deals the next cards of it.</li>
+<li><strong>The shop after a boss</strong> already belongs to the next ante.</li>
+</ul>
+<h3>Cards have an age</h3>
+<p>Before a shuffle, the game sorts the deck by when each card was created. The shuffle then says "the 2nd oldest first, then the 34th oldest, …". A card changed by Death, Strength or a suit Tarot keeps its age, so it keeps its place in every later blind. A card from Cryptid or a Standard Pack is new, so it is the youngest.</p>
+<p>With one card fewer, every younger card moves up by one age, and the shuffle itself comes out a little different. That's why destroying a card doesn't scramble everything. In this blind it changes between 3 and 15 of the first 20 places, depending on the card. Adding one changes 16 of them.</p>
+<h3>What a seed doesn't decide</h3>
+<p>A few things depend on more than the seed: the hand To Do List asks for, the hand Orbital Tag levels up, and which hand The Ox picks if two are tied for most played. They can differ each time you start the game, so the route avoids all three.</p>
+</div>
+<div data-tab="The maths">
+<p>Every list has its own number \(x\) between 0 and 1. It starts from a hash of the list's name and the seed. Each use moves it on, rounded to 13 decimals:</p>
+\[ x \;\leftarrow\; \operatorname{frac}(2.134453429141 + 1.72431234\,x). \]
+<p>The average of \(x\) and the seed's own hash then starts a fresh random generator, which gives the roll. Lists don't influence each other, which is why a plan can move one of them and leave the rest alone.</p>
+<h3>The shuffle</h3>
+<p>For \(n\) cards sorted by age, the game does a <strong>Fisher-Yates shuffle</strong>: for \(i=n,n-1,\dots,2\) it swaps card \(i\) with card \(\lfloor r\,i\rfloor+1\), where \(r\) is the next roll. The only inputs are the rolls and \(n\). So the draw order is a function of (seed, ante, how often that ante has been shuffled, \(n\)), and what's printed on the cards isn't in it.</p>
+<p>With \(n+1\) cards the same rolls are used, but each is multiplied by a number that is one larger. Early on that shifts the pick by at most one place. The differences add up as the swaps go on.</p>
+<p>All of this has to match to the last binary digit. One differently rounded multiplication is enough to get another run.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/Seeds">Seeds (Balatro Wiki)</a><span class="d">What a seed fixes in the game.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle">Fisher-Yates shuffle</a><span class="d">The standard way to shuffle a list with random numbers.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Pseudorandom_number_generator">Pseudorandom number generator</a><span class="d">Why a computer's "random" numbers repeat exactly from the same start.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 2 SIMULATOR ============ -->
+<section class="panel" id="simulator">
+<h2><span class="n">2</span>The simulator</h2>
+<p class="lead">Before you can search for the best run, you need a copy of the game's rules that is fast and doesn't get anything wrong.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>At the centre is a program that plays Balatro without pictures. It knows the jokers, cards, vouchers and bosses, and it reads the seed's lists like the game does. You tell it "discard these, buy that, reroll twice" and it answers with the exact state you'd be in.</p>
+<p>All the other tools ask this one program. If it is wrong about one joker, every plan with that joker is wrong. So it's tested against the real game: both play the same random runs, action by action, and everything is compared after every action.</p>
+</div>
+<div data-tab="How it's tested">
+<ol class="steps">
+<li><strong>Random runs, side by side.</strong> A script makes random but legal actions. The simulator plays them, and so does the real game without mods. After every action both report their cards, jokers, dollars, shop, packs, score and how far each list has been read. The first difference is a bug. As of 2026-12-27, more than 100,000 actions have been compared this way.</li>
+<li><strong>Coverage.</strong> The report also counts how often each joker, card and boss was compared. "Never" is on that list too, so a joker nobody tested can't hide.</li>
+<li><strong>Every bug stays as a test.</strong> Each one found this way became a tiny plan that is played again later. There were 28 on 2026-12-27.</li>
+<li><strong>Real save files.</strong> For the Juggler 142, the simulator's state was compared with 58 saves from the played run, taken after blinds and shops up to the last blind. No differences.</li>
+</ol>
+<div class="box tip-box"><b>Why random runs?</b>We'd only test what we thought of. A random player does things nobody plans, like destroying the last card in hand in the middle of a blind. The game then draws a new hand. The simulator didn't know that.</div>
+</div>
+<div data-tab="The details">
+<ul>
+<li><strong>Randomness.</strong> The tools don't draw random numbers of their own for a plan. They compute the game's, so a plan has one result, not an average.</li>
+<li><strong>Unknowns are printed.</strong> The three things a seed doesn't decide (see section 1) can be typed in by hand. Until then To Do List earns nothing in a plan, and a route with a tie before The Ox is refused.</li>
+<li><strong>One rule book.</strong> Some searches use a simplified fast model to look ahead. Whatever they find is then played by the simulator, and only that result counts.</li>
+<li><strong>A second opinion.</strong> A separate, slower checker, written in another language, plays the finished route again.</li>
+</ul>
+<p>The tests can't show that no bug is left. They show that nothing differed in what was compared, and they say what that was.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Differential_testing">Differential testing</a><span class="d">Give two programs the same input and look for different answers.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Fuzzing">Fuzzing</a><span class="d">Finding bugs with random input.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Regression_testing">Regression testing</a><span class="d">Keeping every old bug as a test.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 3 BLIND ============ -->
+<section class="panel" id="blind">
+<h2><span class="n">3</span>One blind: every good way out</h2>
+<p class="lead">Winning isn't the hard part. The question is what you want to have when it's over.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>With the draws known, a blind is a puzzle with no luck in it. But it has no single best answer. You could finish with more dollars, or with more levels, or with an extra Planet from a Blue Seal, or with a Tarot from 8 Ball. Usually you can't have all of it.</p>
+<p>So the blind tool doesn't pick a winner. It hands back <strong>every end that isn't simply worse than another one</strong>. Which of them is right depends on the shops and blinds after it.</p>
+<p>A real example is Ante 4 Boss in an earlier route for this seed. The most money you can leave with is $250. Keep a King with a Blue Seal in hand to the end and you get a Pluto, but have $220. For two Plutos it's $191.</p>
+</div>
+<div data-tab="How it works">
+<p>Trying everything is out of the question. With 8 cards in hand there are 218 ways to choose 1 to 5 of them. Four hands and three discards make about 470 quadrillion sequences, and that's before the order of the jokers, which decides what Blueprint and Brainstorm copy.</p>
+<ol class="steps">
+<li><strong>Sort the ends into groups</strong> by what you leave with: hands left, levels gained, cards made.</li>
+<li><strong>Put a bound on each group.</strong> Forget the score for a moment and only ask how much money the drawn cards could pay at the very best.</li>
+<li><strong>Search the most promising group first.</strong> Once the best line found in a group equals its bound, that group is finished.</li>
+<li><strong>Play the winners in the simulator</strong>, to be sure they really clear the blind.</li>
+</ol>
+<p>This is what comes out for that Ante 4 Boss (20,000 points needed, High Card 10 after it in every case):</p>
+<div class="scroll"><table>
+<thead><tr><th>Cards made in the blind</th><th class="num">No hands left</th><th class="num">1 hand left</th></tr></thead>
+<tbody>
+<tr><td>none</td><td class="num">$250</td><td class="num">$221</td></tr>
+<tr><td>The Fool</td><td class="num">$250</td><td class="num">$221</td></tr>
+<tr><td>Pluto</td><td class="num">$220</td><td class="num">$191</td></tr>
+<tr><td>The Fool, Pluto</td><td class="num">$220</td><td class="num">$191</td></tr>
+<tr><td>2 Plutos</td><td class="num">$190</td><td class="num">$161</td></tr>
+<tr><td>2 Plutos, The Fool made and sold</td><td class="num">$191</td><td class="num">$162</td></tr>
+</tbody></table></div>
+<p>The tool reports twelve ends and calls them proven, for the jokers and held cards of that route and looking only at High Card levels and Plutos. Even The Fool for free isn't simply better than nothing. While you hold The Fool, the next shop can't offer it, and something else takes its place.</p>
+</div>
+<div data-tab="The details">
+<p>Let \(E\) be the set of ends. For each group \(g\) the search looks for the most dollars \(d^*(g)\), with an upper bound \(U(g)\ge d^*(g)\) that ignores the score. This is <strong>branch and bound</strong>: partial lines are extended in order of their bound, and a group is closed when</p>
+\[ \max_{\text{open lines in } g} U \;\le\; \text{best end found in } g. \]
+<p>If a search stops before that, the answer isn't called proven. It then prints how much is open and how high it could still go.</p>
+<p>Ends can also differ in less visible ways: which hands were played (The Ox), which cards were played (The Pillar), chips from Hiker, places in the random lists. A quick search may treat such ends as equal. It then has to say so, because "proven" only covers what was compared.</p>
+<p>The search is tested on small random blinds where a much slower program really does try everything. Both have to find the same ends.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">page</span><a href="../balatro-solver/">Solving Balatro's first blind</a><span class="d">The opposite problem: one blind when you don't know the seed, so every draw is a matter of chance.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Branch_and_bound">Branch and bound</a><span class="d">Ruling out whole groups of options with a bound.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Pareto_front">Pareto front</a><span class="d">The name for "all options that no other option beats".</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 4 DECKS ============ -->
+<section class="panel" id="decks">
+<h2><span class="n">4</span>Which decks can get there?</h2>
+<p class="lead">Some blinds need more than good play. They need the right deck, and you have to start building it several blinds earlier.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>In Ante 5 Small Blind the route plays <strong>four Straight Flushes with four hands</strong>. No normal deck does that. Nine of the twenty cards were changed by Tarots on the way:</p>
+<div class="ex"><span class="hand"><span class="c">A♣</span><span class="c">2♣</span><span class="c k">3♣</span><span class="c k">4♣</span><span class="c k">5♣</span></span><span class="note">3♣, 4♣ and 5♣ were Hearts until The Moon.</span></div>
+<div class="ex"><span class="hand"><span class="c r">6♥</span><span class="c r">7♥</span><span class="c r k">8♥</span><span class="c r">9♥</span><span class="c r">10♥</span></span><span class="note">8♥ was a Spade until The Sun.</span></div>
+<div class="ex"><span class="hand"><span class="c">9♠</span><span class="c">10♠</span><span class="c k">J♠</span><span class="c k">Q♠</span><span class="c k">K♠</span></span><span class="note">J♠, Q♠ and K♠ came from The World.</span></div>
+<div class="ex"><span class="hand"><span class="c r k">10♥</span><span class="c r">J♥</span><span class="c r k">Q♥</span><span class="c r">K♥</span><span class="c r">A♥</span></span><span class="note">10♥ and Q♥ were Clubs until The Sun.</span></div>
+<p>Trying one deck after another would take forever. But the draw order is the same for all decks of one size. So the tool takes that single order and asks: <strong>what would these cards have to be?</strong> Then it checks if the Tarots on offer can make them that.</p>
+</div>
+<div data-tab="How it works">
+<p>Here is how much one draw order covers. The Moon turns up to 3 cards into Clubs. In a 52-card deck that alone gives <strong>9,919</strong> different decks. They're all drawn in the same order.</p>
+<h3>Working backwards</h3>
+<ol class="steps">
+<li>Write down the draw order as places, not as cards.</li>
+<li>Find every way to fit the wanted Straight Flushes into those places, with the hands and discards you have. Each place gets a card it <em>would have to be</em>.</li>
+<li>For each place compare that with the card that's really there. Is it right already? Does it need another suit, one rank more, or a whole new card?</li>
+<li>Give each change a Tarot that's on offer in time, used while the card is in hand.</li>
+</ol>
+<p>Working from the goal also finds chains that are easy to miss. Say you need a Q♣ and own none:</p>
+<div class="ex"><span class="hand"><span class="c r">2♦</span></span><span class="eq">Death →</span><span class="hand"><span class="c">J♣</span></span><span class="eq">Strength →</span><span class="hand"><span class="c k">Q♣</span></span><span class="say">Death turns a useless 2♦ into a copy of your J♣. Strength then raises <em>the copy</em>. You have your Q♣ and still have the J♣.</span></div>
+<p>Destroyed and added cards change the number of cards, so each deck size gets its own draw order and its own search.</p>
+</div>
+<div data-tab="The details">
+<p>For a deck size \(n\) let \(\pi_n\) be the draw order. A deck is a function \(c\) from age to card. The game draws \(c(\pi_n(1)), c(\pi_n(2)),\dots\), so the search runs over what \(c\) has to be on a few ages, not over whole decks. For The Moon on up to three of the 39 cards that aren't Clubs:</p>
+\[ \binom{39}{1}+\binom{39}{2}+\binom{39}{3} = 39+741+9{,}139 = 9{,}919. \]
+<p>An example run, as of 2026-12-27: start with the Juggler 142's deck for Ante 5 Small Blind and allow one more Tarot from the lists. The tool went through 24,989 combinations and found 88 decks with room for four Straight Flushes, the route's own included.</p>
+<p>These are candidates, not finished plans. The tool doesn't check money, consumable slots or the score. Each deck still has to be played by the blind tool. In the other direction it is strict: if it finds no deck, none exists within the Tarots and limits it lists.</p>
+<p>It's checked against a program that tries every move and every use of the Tarots on small random blinds. We ran 100 of those again while writing this page: 24 were possible, and both agreed on all 100.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/Tarot_Cards">Tarot Cards (Balatro Wiki)</a><span class="d">What each Tarot does and how many cards it takes.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Backward_induction">Backward induction</a><span class="d">Solving a problem by starting at the end.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 5 SHOP ============ -->
+<section class="panel" id="shop">
+<h2><span class="n">5</span>One shop</h2>
+<p class="lead">You know every pair the shop will ever show. What's left is which ones to pay for, and in which order.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>The shop tool tries the purchases, sales, rerolls, packs and card uses of one shop in every order that makes a difference. It returns the ways out that no other way beats, like the blind tool does.</p>
+<p>Order matters more than you'd think, because <strong>a card you hold or see can't show up a second time</strong>. The game puts another one in its place. That also counts for a card that is just lying in the shop, unbought.</p>
+<div class="two">
+<div class="box"><b>Open the pack first</b>In the shop after Ante 3 Boss, the Arcana Pack has Temperance, Death and Judgement.</div>
+<div class="box"><b>Reroll to Temperance first</b>With Temperance on display, the same pack has Judgement, Death and The Tower.</div>
+</div>
+<p>Same seed, same pack, other cards. So holding a card you don't need can be a move, and so can using one early to make room for its twin.</p>
+</div>
+<div data-tab="How it works">
+<h3>The second list</h3>
+<p>When a list lands on a card that's blocked, the game rolls again on a separate list, then on a third, and so on. The entries of those lists are fixed too. The tools can show for every pair and pack what would come instead. If you own Showman, nothing is blocked.</p>
+<h3>Things that change what a shop is worth</h3>
+<ul>
+<li><strong>Wraith sets your money to $0.</strong> So before a Wraith you buy what lasts: levels, vouchers, jokers. Sell value survives, dollars don't.</li>
+<li><strong>Temperance pays the sell value of your jokers</strong>, up to $50. Used after the Wraith, that money is yours to keep.</li>
+<li><strong>Packs move the lists on.</strong> Sometimes you open a Celestial Pack and skip it, only to get closer to the next Pluto.</li>
+<li><strong>Perkeo copies when you leave.</strong> A useless card still in your slots can be the one that's copied.</li>
+</ul>
+</div>
+<div data-tab="The details">
+<p>The search goes step by step. A step is one action, played by the simulator. States that turn out equal are merged, and a state is dropped if another one covers it (section 7 explains when that's allowed). For a very large shop there's a limit on how many states are kept after each step. If the limit cuts something, the tool says so and doesn't call the result proven.</p>
+<p>How big is it? In our table of states, one starting point led to between 5,000 and 100,000 different ways out of a single shop, as of 2026-12-27. That's why a whole run can't be solved by listing everything.</p>
+<p>You can narrow it down: only these jokers, at most this many rerolls, never sell Perkeo. Such limits are printed next to the result, because the answer only holds within them.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/The_Shop">The Shop (Balatro Wiki)</a><span class="d">Prices, rerolls, packs and vouchers.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Dynamic_programming">Dynamic programming</a><span class="d">Merging equal states so that nothing is solved twice.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 6 LAST BLIND ============ -->
+<section class="panel" id="last">
+<h2><span class="n">6</span>Perkeo and the last blind</h2>
+<p class="lead">The whole run serves one hand: High Card with a single King played, and hundreds of Red Seal Steel Kings held.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>Perkeo makes a Negative copy of a card you hold each time you leave a shop. Blueprints and Brainstorms copy Perkeo. By the last blind that has filled the stash with <strong>196</strong> cards of three kinds that matter:</p>
+<div class="tiles">
+ <div class="tile"><b>142</b><span><strong>Cryptids</strong>. Each one makes 2 copies of the Red Seal Steel King, so 284 more Kings.</span></div>
+ <div class="tile"><b>47</b><span><strong>Wraiths</strong>. Each makes a random Rare joker. We know which: seven are worth keeping, 2 Barons and 5 Brainstorms.</span></div>
+ <div class="tile"><b>7</b><span><strong>Ectoplasms</strong>. Each turns a joker Negative, which makes room for one of those seven.</span></div>
+</div>
+<p>One card more or less matters. One Cryptid is worth about 67 zeros at the end of the score. One Wraith less costs a whole Brainstorm, which is several hundred zeros. So 142 Cryptids need exactly 142 + 47 + 7 = 196 cards, and the route has exactly 196.</p>
+<p>Nobody has played this last hand. The score is worked out with the formula in the next tab. The game itself can't show it either: past about 1.8e308 an unmodded game only shows "naneinf".</p>
+</div>
+<div data-tab="How it works">
+<h3>Why 47 Wraiths?</h3>
+<p>The Wraith list for Ante 8 is fixed. The jokers worth keeping are number 3 (Baron), 7 (Baron), 15, 25, 45, 46 and 47 (Brainstorms). After that there's nothing until 71. So you stop at 47 or go on to at least 71, and never stop in between. This is what the tool gives for 196 cards:</p>
+<div class="scroll"><table>
+<thead><tr><th class="num">Cryptids</th><th class="num">Ectoplasms</th><th class="num">Wraiths</th><th class="num">Each King counts</th><th class="num">Score, about</th></tr></thead>
+<tbody>
+<tr class="hl"><td class="num">142</td><td class="num">7</td><td class="num">47</td><td class="num">96 times</td><td class="num">e9,601</td></tr>
+<tr><td class="num">113</td><td class="num">9</td><td class="num">74</td><td class="num">120 times</td><td class="num">e9,551</td></tr>
+<tr><td class="num">98</td><td class="num">10</td><td class="num">88</td><td class="num">132 times</td><td class="num">e9,111</td></tr>
+<tr><td class="num">144</td><td class="num">6</td><td class="num">46</td><td class="num">88 times</td><td class="num">e8,925</td></tr>
+<tr><td class="num">117</td><td class="num">8</td><td class="num">71</td><td class="num">108 times</td><td class="num">e8,900</td></tr>
+</tbody></table></div>
+<p>This table leaves out the level of High Card. With High Card 33 it adds about 3 to the exponent, which gives the e9,604.</p>
+<h3>Getting Perkeo to copy the right cards</h3>
+<p>Perkeo's picks are a fixed list too, but each entry is a <em>place</em> in your stash, like "about 80% of the way from oldest to newest". Which card lies there depends on how many you hold. So you can steer by using a card a shop earlier, or by holding an extra card through one shop to shift everything after it.</p>
+<p>One tool tries all of this and lists every way to end with the wanted numbers. For an earlier route with 109 Cryptids it found 2,865 ways, all from the same starting stash.</p>
+<div class="scroll"><table>
+<thead><tr><th>Leaving the shop after</th><th class="num">Copies in that shop</th><th class="num">Cards held</th></tr></thead>
+<tbody>
+<tr><td>Ante 3 Boss</td><td class="num">3</td><td class="num">13</td></tr>
+<tr><td>Ante 4 Boss</td><td class="num">7</td><td class="num">22</td></tr>
+<tr><td>Ante 5 Boss</td><td class="num">11</td><td class="num">46</td></tr>
+<tr><td>Ante 6 Boss, first time</td><td class="num">11</td><td class="num">79</td></tr>
+<tr><td>Ante 7 Boss, first time</td><td class="num">11</td><td class="num">145</td></tr>
+<tr><td>Ante 8 Big Blind</td><td class="num">10</td><td class="num">196</td></tr>
+</tbody></table></div>
+</div>
+<div data-tab="The maths">
+<p>A Steel Card held in hand gives \(\times1.5\) mult. Red Seal, Mime and Baron repeat or add to that. With \(M\) Mimes and \(B\) Barons, copies included, each held Red Seal Steel King counts</p>
+\[ P=(2+M)(1+B) \]
+<p>times. The last lineup has 1 Mime, 2 Barons, 5 Blueprints and 9 Brainstorms. All Brainstorms copy Mime on the far left, and the Blueprints copy Baron: \(M=10,\ B=7,\ P=12\cdot8=96\).</p>
+<p>Plasma Deck balances chips and mult, so with enormous mult the score is close to \((\text{mult}/2)^2\). With \(H\) Kings held and High Card level \(L\), the exponent is about</p>
+\[ 2\,\big(H\,P\,\log_{10}1.5+\log_{10}L-\log_{10}2\big). \]
+<p>For \(H=2\cdot142=284,\ P=96,\ L=33\) that's 9,604.3. One more Cryptid adds two Kings, so \(4\cdot96\cdot\log_{10}1.5\approx67.6\).</p>
+<h3>The split</h3>
+<p>If \(w_k\) is the number of the \(k\)-th useful Wraith, stopping there costs \(w_k\) Wraiths and \(k\) Ectoplasms, one for each joker kept. From \(T\) cards that leaves \(C=T-w_k-k\) Cryptids. The tool computes the exponent for every \(k\) and takes the best.</p>
+<h3>Perkeo's pick</h3>
+<p>With a roll \(r\in[0,1)\) and \(m\) cards held, oldest first, the copied card is number \(\lfloor r\,m\rfloor+1\). One card more shifts the pick by at most one place. That's enough to turn a Cryptid into something else, and every later pick depends on it.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/Perkeo">Perkeo (Balatro Wiki)</a><span class="d">The Legendary Joker behind all of this.</span></li>
+ <li><span class="kind">wiki</span><a href="https://balatrowiki.org/w/Spectral_Cards">Spectral Cards (Balatro Wiki)</a><span class="d">Cryptid, Ectoplasm and Wraith.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 7 TOGETHER ============ -->
+<section class="panel" id="together">
+<h2><span class="n">7</span>Putting it together</h2>
+<p class="lead">Each blind and shop hands thousands of states to the next one. You have to throw most of them away without throwing away the one you needed. That's the hardest part.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<p>The obvious way is to give everything a price: a level is worth so many dollars, a Tarot so many. Then keep the state with the highest total. It doesn't work, and the three ends of Ante 4 Boss from section 3 show why. Choose what a Pluto is worth to you:</p>
+<figure>
+<div class="ctrl"><label for="price">One Pluto is worth <input type="range" id="price" min="0" max="60" step="1" value="20"> <span class="out" id="pricev"></span></label></div>
+<div class="ends" id="ends"></div>
+<p class="status" id="endsay" role="status"></p>
+<figcaption>Three real ends of the same blind, all with no hands left. The Fool is left out, except where it was made and sold for $1.</figcaption>
+</figure>
+<p>Prices also change during the run. $50 before a Wraith is $0 after it. A Tarot can be worth more than $40 if it builds a Straight Flush, or nothing if the right card isn't in hand. High Card levels win the late blinds. But a level too many can end an earlier blind before you've played all your Straight Flushes.</p>
+<p>So there's only one safe rule: <strong>drop a state only if another one is at least as good in everything.</strong> Same deck, same jokers, same cards, same levels, and at least as many dollars: that one can go. More dollars but one Tarot fewer: keep both.</p>
+</div>
+<div data-tab="How it works">
+<h3>"In everything" is longer than it sounds</h3>
+<p>These all have to be equal, or at least as good, before a state may go:</p>
+<div class="scroll"><table>
+<thead><tr><th>What</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Dollars and sell value</td><td>More is better, unless you own a joker like Vagabond, which wants you poor.</td></tr>
+<tr><td>Levels</td><td>More isn't always better, so they have to be equal.</td></tr>
+<tr><td>The deck, card by card, with ages</td><td>One card more or less changes the later draws.</td></tr>
+<tr><td>Held cards and their order</td><td>Perkeo picks by place.</td></tr>
+<tr><td>Joker ages</td><td>Ectoplasm and Invisible Joker choose by them.</td></tr>
+<tr><td>Places in the random lists</td><td>One reroll more, and the next Pluto is gone or closer.</td></tr>
+<tr><td>How often each hand was played</td><td>The Ox takes your money if you play your most played hand.</td></tr>
+<tr><td>Which cards were played this ante</td><td>The Pillar debuffs them.</td></tr>
+</tbody></table></div>
+<p>The last ones only count while they can still matter. Once The Pillar can't come any more, it's forgotten which cards were played, and more states become equal.</p>
+<h3>From the end to the start, then forwards</h3>
+<p>A strict rule keeps too many states to simply run from Ante 1 to Ante 8. So the work goes in both directions. First pick an ending, such as 196 cards, and work out what every spot before it needs: this High Card level, that many dollars, these slots. Then compare that with what the route has there and only search where something is missing. In the end the whole run is played again from a new game.</p>
+</div>
+<div data-tab="Proven or tested?">
+<p>"We found nothing better" can mean two very different things, so every answer has to say which.</p>
+<div class="two">
+<div class="box"><b>Proven for …</b>The search was complete, or everything it skipped had a bound that rules it out. It names its limits: these jokers, these decks, this start.</div>
+<div class="box"><b>Tested X of Y</b>Some states were cut to save time. The answer counts them. Something better may be among them.</div>
+</div>
+<p>If a search has to cut, it shouldn't use one total. It keeps the best states <em>separately</em> for each kind of thing: the most dollars at each level, each number of Tarots, each deck. That way a state with little money and a good deck isn't pushed out by rich ones.</p>
+<p>The Juggler 142 itself is <strong>not proven</strong> to be the best run on this seed. It's the best one we've found. Single blinds, shops and splits in it are proven within their limits. The whole run isn't.</p>
+</div>
+<div data-tab="The maths">
+<p>Write a state as \((k, v)\): \(k\) is everything that has to be equal, \(v\) a vector of things where more is never worse. State \(a\) <strong>dominates</strong> \(b\) if</p>
+\[ k_a = k_b \quad\text{and}\quad v_a \ge v_b \text{ in every component.} \]
+<p>It's safe to drop \(b\) because anything you can do from \(b\) you can also do from \(a\), with the same draws, and end at least as well. This only holds if nothing in the rest of the run punishes a larger \(v\). Dollars are in \(v\) only while no joker like Vagabond is owned. If such a joker is only bought later, the argument has a gap, so lines like that aren't covered.</p>
+<h3>Why prices fail</h3>
+<p>A fixed price \(p\) per Pluto maximises \(d+p\cdot n\). With \((d,n)=(250,0),(220,1),(191,2)\), the middle end beats the first only for \(p>30\), and the third only for \(p<29\). No price does both. It lies inside the <strong>convex hull</strong> of the other two, and a weighted sum can only ever find corners. If the plan needs exactly one Pluto and $215, a priced search has already deleted the answer.</p>
+</div>
+<div data-tab="Learn more">
+<ul class="links">
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Pareto_front">Pareto front</a><span class="d">All the options that aren't beaten in everything by another.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Convex_hull">Convex hull</a><span class="d">Why adding things up with fixed prices misses some of them.</span></li>
+ <li><span class="kind">wiki</span><a href="https://en.wikipedia.org/wiki/Beam_search">Beam search</a><span class="d">Searching with a limit on how many states are kept.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section class="panel" id="mistakes">
+<h2>Mistakes that testing found</h2>
+<p class="lead">A wrong tool doesn't look wrong. It says "nothing better exists" and you believe it.</p>
+<div class="tabs">
+<div data-tab="In plain words">
+<div class="two">
+<div class="box"><b>Five Kings at once</b>A plan played Five of a Kind. That unlocks Planet X for the rest of the run, so a later Celestial Pack can have other cards. The simulator didn't know. The game did.</div>
+<div class="box"><b>Interest a moment too late</b>The game adds up interest when the blind is won. The simulator did it at the cash-out, so selling something in between looked like it paid interest.</div>
+<div class="box"><b>"You need High Card 38"</b>A search said nothing below that gets past The Serpent. It had left out most ways to make a strong card. The Juggler 142 beats The Serpent at High Card 29, with chips from Hiker.</div>
+<div class="box"><b>Counting money you don't have</b>An early way of rating plans took it for granted that The Ox wouldn't take the money. Plans that won with it lost without it.</div>
+</div>
+</div>
+<div data-tab="In the searches">
+<p>The mistakes above are about the rules. These are harder to notice, because each one only hides good answers:</p>
+<ul>
+<li><strong>Asking too early.</strong> The deck tool needed a certain card in hand after the <em>last</em> Straight Flush. It threw out plans that were only half finished because the card wasn't there yet.</li>
+<li><strong>A fixed order.</strong> It assumed that the first discard comes before the first hand. Sometimes you play first.</li>
+<li><strong>A card that isn't there yet.</strong> It assumed that the card a Death is used on has already been drawn by then.</li>
+<li><strong>Taking the first Tarot.</strong> It always used the earliest one that fits, and then a later change had none left.</li>
+<li><strong>Counting twice.</strong> For a few hours a search over many decks added old interest a second time.</li>
+</ul>
+<p>All of these were fixed. After each bug, older results that could be affected are no longer trusted until they've been run again.</p>
+</div>
+<div data-tab="How we look for them">
+<ol class="steps">
+<li><strong>Small cases, solved the slow way.</strong> Random small blinds and decks go to the clever search and to a simple one that tries every move. The answers have to match.</li>
+<li><strong>Bounds.</strong> No "at best" may ever be lower than something that was really reached.</li>
+<li><strong>Known lines.</strong> A search has to find the route we already have. If it doesn't, it can't tell us that nothing better exists.</li>
+<li><strong>New random cases after every fix</strong>, until a long run stays clean.</li>
+<li><strong>The real game has the last word.</strong> A route only counts once it's been played there, up to the last blind.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<p class="foot">Unofficial fan project, not affiliated with LocalThunk or Playstack. No game files are used on this page. The tools are still being worked on: counts from tool runs are as of 2026-12-27. The final score is calculated, not played.</p>
+</div>
+
+<script>
+{
+// ---------- tabs: each .tabs holds panels with data-tab="Label"; build an accessible tablist ----------
+let tid=0;
+document.querySelectorAll('.tabs').forEach(box=>{
+ const panels=[...box.children].filter(p=>p.dataset.tab);
+ const list=document.createElement('div');list.className='tablist';list.setAttribute('role','tablist');
+ const sec=box.closest('section');list.setAttribute('aria-label',(sec&&sec.querySelector('h2')?sec.querySelector('h2').textContent:'Section')+' views');
+ const btns=panels.map((p,i)=>{const n=++tid,b=document.createElement('button');b.type='button';b.id='tab'+n;p.id='panel'+n;
+  b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);b.textContent=p.dataset.tab;
+  p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;list.appendChild(b);return b});
+ const sel=i=>btns.forEach((b,j)=>{const on=i===j;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;panels[j].hidden=!on});
+ btns.forEach((b,i)=>{b.addEventListener('click',()=>sel(i));b.addEventListener('keydown',e=>{
+  let k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:btns.length-1}[e.key];if(k===undefined)return;e.preventDefault();
+  k=(k+btns.length)%btns.length;sel(k);btns[k].focus()})});
+ box.insertBefore(list,panels[0]);sel(0);
+});
+
+
+// ---------- draw order: W5TE7RN8, second blind of ante 2, for 51, 52 and 53 cards. Numbers are ages, 1 is the oldest ----------
+const ORDER={
+ 51:[2,34,13,10,32,51,21,40,46,25,44,22,45,33,5,7,16,35,47,18],
+ 52:[2,34,13,10,32,52,21,41,47,25,45,22,42,51,5,7,16,36,33,18],
+ 53:[2,35,14,10,33,53,22,42,48,26,46,23,47,34,5,7,17,16,40,19]};
+const RANKS=['2','3','4','5','6','7','8','9','A','J','K','Q','10'];
+const DECK=['♣','♦','♥','♠'].flatMap(s=>RANKS.map(r=>r+s)),KH='K♥',HAND=9;
+const $=id=>document.getElementById(id);
+let picked=null,done=null;
+const cards=()=>{
+ if(done==='add')return ORDER[53].map(a=>DECK[a-1]||KH);
+ if(done==='kill')return ORDER[51].map(a=>DECK[a<picked?a-1:a]);
+ return ORDER[52].map(a=>done==='king'&&a===picked?KH:DECK[a-1]);
+};
+const drawCards=()=>{
+ const now=cards(),old=ORDER[52].map(a=>DECK[a-1]),moved=now.map((c,i)=>c!==old[i]);
+ const html=(from,to)=>now.slice(from,to).map((c,j)=>{const i=from+j,cls=`c${/[♥♦]/.test(c)?' r':''}${moved[i]?' new':''}`;
+  return done?`<span class="${cls}">${c}</span>`:`<button type="button" class="${cls}" data-i="${i}" aria-pressed="${ORDER[52][i]===picked}">${c}</button>`}).join('');
+ $('draw').innerHTML=`<div><span>First hand</span><div class="hand">${html(0,HAND)}</div></div><div><span>Drawn next, in this order</span><div class="hand">${html(HAND,20)}</div></div>`;
+ $('king').disabled=$('kill').disabled=!picked||!!done;$('add').disabled=!!done;$('reset').disabled=!done&&!picked;
+ const name=picked&&DECK[picked-1],n=moved.filter(Boolean).length;
+ $('drawsay').textContent=done==='king'?`Still 52 cards. Every card comes at the same time as before, and K♥ is where ${name} was.`
+  :done==='kill'?`51 cards without ${name}. ${n} of the first 20 places show another card.`
+  :done==='add'?`53 cards. ${n} of the first 20 places show another card. The new K♥ is the youngest card and comes ${now.indexOf(KH)+1}th.`
+  :picked?`${name} is picked. Change it or destroy it.`:'Pick a card, or add one to the deck.';
+};
+$('draw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const i=b.dataset.i,age=ORDER[52][i];picked=picked===age?null:age;drawCards();$('draw').querySelector(`[data-i="${i}"]`).focus()});
+for(const id of ['king','kill','add'])$(id).addEventListener('click',()=>{done=id;drawCards();$('reset').focus()});
+$('reset').addEventListener('click',()=>{picked=done=null;drawCards();$('add').focus()});
+drawCards();
+
+// ---------- three ends of Ante 4 Boss at a fixed price per Pluto ----------
+const ENDS=[[250,0,'no Pluto'],[220,1,'one Pluto'],[191,2,'two Plutos']];
+const price=()=>{
+ const p=+$('price').value,sums=ENDS.map(([d,n])=>d+p*n),top=Math.max(...sums);
+ $('pricev').textContent='$'+p;
+ $('ends').innerHTML=ENDS.map(([d,,t],i)=>`<div class="tile${sums[i]===top?' on':''}"><b>$${d}</b><span>and ${t}<br>total at this price: $${sums[i]}</span><em>${sums[i]===top?'kept':'thrown away'}</em></div>`).join('');
+ $('endsay').textContent=(p<30?'This price always takes the money.':'This price always takes both Plutos.')+' Move the slider: the end with one Pluto never wins, at any price. But if the next blinds need exactly one level more and the shop needs $215, it\'s the only one that works.';
+};
+$('price').addEventListener('input',price);price();
+}
+</script>
+
+</body></html>
