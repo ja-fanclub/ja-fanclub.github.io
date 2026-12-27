@@ -9,7 +9,7 @@ button,input{font:inherit;color:var(--text);background:var(--panel);border:1px s
 main{padding:16px 24px 60px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr));align-items:start}
 section{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}h2{margin:0;padding:10px 14px 2px;font-size:15px}.note{padding:0 14px 8px;color:var(--dim)}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;color:var(--dim);padding:6px 10px}td{padding:4px 10px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
-td.n{width:30px;text-align:right;color:var(--dim)}small{display:block;color:var(--dim)}.taken{background:#26354a}.key{color:var(--gold);font-weight:600}.na{text-decoration:line-through;color:#777c8c}.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 14px}.chips button{padding:4px 10px}.nums{padding:2px 14px 12px;overflow-wrap:anywhere}
+td.n{width:30px;text-align:right;color:var(--dim)}small{display:block;color:var(--dim)}.taken{background:#26354a}.key{color:var(--gold);font-weight:600}.na{text-decoration:line-through;color:#777c8c}.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 14px}.chips button{padding:4px 10px}.chips .plain{background:none;color:var(--dim)}.nums{padding:2px 14px 12px;overflow-wrap:anywhere}
 </style></head><body>
 <header><h1>W5TE7RN8 queues</h1></header>
 <nav id="nav"></nav><main id="main"></main>
@@ -38,19 +38,18 @@ function ante(i){const a=D.antes[i],m=[],rows=[];
 function rolls(){const m=D.rolls.map(r=>{const s=$("section");s.append($("h2","",r.name),$("div","note",`Used ${r.used} rolls. One roll for each card and each copy`),$("div","nums","Hits on rolls "+r.hits.map(h=>h<=r.used?`<span class="taken">${h}</span>`:h).join(", ")));return s});
  for(const r of D.numbers){const s=$("section");s.append($("h2","",r.name+": which one it picks"),$("div","note",`Used ${r.used}. Number × how many can be hit, rounded down, + 1 = place in the list from the oldest`),$("div","nums",r.values.map((v,k)=>`<span class="${k<r.used?"taken":""}">${k+1}: ${v.toFixed(4)}</span>`).join(" &nbsp; ")));m.push(s)}
  m.push(box("Hallucination makes a Tarot (1 in 2)","One roll for each opened pack and copy",["Ante","Hits on rolls"],D.halu.map((h,k)=>`<tr><td class="n">${k+1}</td><td>${h.join(", ")}</td></tr>`)));return m}
-function find(q){q=q.toLowerCase();const rows=[];D.antes.forEach(a=>{const hit=k=>nice(k).toLowerCase().includes(q);
- a.lists.forEach(l=>l.cols.forEach((c,t)=>c.cards.forEach((k,i)=>{if(k[0]!="!"&&hit(k))rows.push(`<tr><td class="n">${a.ante}</td><td class="${i<c.used?"taken":""}">${nice(k)}</td><td>${l.title}${t?", resample "+(t+1):""}</td><td>${i+1}${!t&&l.marks[i]?" · "+l.marks[i]:""}</td><td>${t||!l.reach?"":i<l.reach?"yes":"no"}</td></tr>`)})))});
+function find(q){const rows=[];D.antes.forEach(a=>{const hit=k=>nice(k).toLowerCase().includes(q);
+ a.lists.forEach(l=>l.cols.forEach((c,t)=>c.cards.forEach((k,i)=>{if(k[0]!="!"&&hit(k))rows.push(`<tr><td class="n">${a.ante}</td><td class="${i<c.used?"taken":""}">${card(k)}</td><td>${l.title}${t?", resample "+(t+1):""}</td><td>${i+1}${!t&&l.marks[i]?" · "+l.marks[i]:""}</td><td>${t||!l.reach?"":i<l.reach?"yes":"no"}</td></tr>`)})))});
  return [box("Where it comes",rows.length+" places",["Ante","Card","List","Number","In reach"],rows.slice(0,600))]}
-const GROUPS=[["Common Jokers",/· Common$/],["Uncommon Jokers",/Uncommon$/],["Rare Jokers",/Rare$/],["Tarots",/^Shop Tarots$/],["Planets",/^Shop Planets$/],["Spectrals",/^Spectral Packs$/]];
-const groups=(()=>{const seen=new Set(),out=GROUPS.map(([name,re])=>{const g=[];D.antes.forEach(a=>a.lists.forEach(l=>{if(re.test(l.title))l.cols.forEach(c=>c.cards.forEach(k=>{const b=k.replace("!","").split(" ")[0];if(!seen.has(b)){seen.add(b);g.push(b)}}))}));return [name,g]});
- out.push(["Other",Object.keys(N).filter(k=>!seen.has(k))]);return out.filter(g=>g[1].length)})();
-function gold(){const top=$("section"),bar=$("div","chips"),chips=[],mark=()=>chips.forEach(([b,k])=>{const on=KEYS.has(k);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
- const set=(name,keys)=>{const b=$("button","",name);b.onclick=()=>{KEYS=new Set(keys);save();mark()};bar.append(b)};set("Back to default",DEFAULT);set("Clear all",[]);
- top.append($("h2","","Gold cards"),$("div","note","Click a card to turn its gold highlight on or off. Your choice is saved in this browser."),bar);
- const parts=groups.map(([name,keys])=>{const s=$("section"),w=$("div","chips");[...keys].sort((x,y)=>nice(x).localeCompare(nice(y))).forEach(k=>{const b=$("button","",nice(k));b.onclick=()=>{KEYS.has(k)?KEYS.delete(k):KEYS.add(k);save();mark()};chips.push([b,k]);w.append(b)});s.append($("h2","",name),w);return s});
- mark();return [top,...parts]}
+const byName=(x,y)=>nice(x).localeCompare(nice(y));
+function gold(q){const s=$("section"),set=keys=>{KEYS=new Set(keys);save();draw()};
+ const row=(note,keys,extra=[])=>{const w=$("div","chips");keys.sort(byName).forEach(k=>{const on=KEYS.has(k),b=$("button",on?"on":"",nice(k));b.setAttribute("aria-pressed",on);b.onclick=()=>{on?KEYS.delete(k):KEYS.add(k);save();draw()};w.append(b)});extra.forEach(([name,f])=>{const b=$("button","plain",name);b.onclick=f;w.append(b)});s.append($("div","note",note),w)};
+ s.append($("h2","","Gold cards"));
+ if(q){const hits=Object.keys(N).filter(k=>nice(k).toLowerCase().includes(q));row(hits.length?"Click a card to make it gold, click again to undo":"No card with that name",hits)}
+ else row("Search for a card to make it gold. Click one here to remove it",[...KEYS].filter(k=>N[k]),[["Back to default",()=>set(DEFAULT)],["Clear all",()=>set([])]]);
+ return s}
 const nav=document.getElementById("nav"),main=document.getElementById("main"),search=$("input");
 const show=(b,parts)=>{nav.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));main.replaceChildren(...parts);scrollTo(0,0)};
 D.antes.forEach((a,i)=>{const b=$("button","","Ante "+a.ante);b.onclick=()=>show(b,ante(i));nav.append(b)});
-const r=$("button","","Rolls");r.onclick=()=>show(r,rolls());search.placeholder="Find a card in every ante";search.setAttribute("aria-label",search.placeholder);search.oninput=()=>search.value.length>1&&show(null,find(search.value));const g=$("button","","Gold cards");g.onclick=()=>show(g,gold());nav.append(r,g,search);nav.firstChild.click();
+const r=$("button","","Rolls");r.onclick=()=>show(r,rolls());search.placeholder="Find a card or make it gold";search.setAttribute("aria-label",search.placeholder);function draw(){const q=search.value.trim().toLowerCase();show(null,[gold(q),...(q.length>1?find(q):[])])}search.oninput=search.onfocus=draw;nav.append(r,search);nav.firstChild.click();
 </script></body></html>
